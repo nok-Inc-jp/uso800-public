@@ -61,7 +61,10 @@ fn header(
     p: &prepare::Prepared,
     o: &Options,
 ) -> Header {
-    let sha = format!("{:x}", Sha256::digest(source.as_bytes()));
+    let sha: String = Sha256::digest(source.as_bytes())
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
     let scope_text = o.scope_note.clone().unwrap_or_else(|| {
         let parts: Vec<String> = p
             .lay
