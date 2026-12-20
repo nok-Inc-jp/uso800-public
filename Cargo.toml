@@ -6,7 +6,7 @@ members = ["crates/*", "examples/order-impl"]
 version = "0.1.0"
 edition = "2024"
 publish = false
-repository = "https://github.com/nok-Inc-jp/uso800"
+repository = "https://github.com/nok-Inc-jp/uso800-public"
 license = "MIT"
 
 [workspace.dependencies]

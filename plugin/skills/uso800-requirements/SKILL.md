@@ -79,4 +79,4 @@ MCP のツールは、Claude Code では `mcp__plugin_uso800_uso800__名前` の
 
 ## uso800 が見つからないとき
 
-`/uso800:doctor` を実行する。入れ方は `cargo install --path crates/uso800-cli`（リポジトリ内）か `cargo install --git https://github.com/nok-Inc-jp/uso800 uso800-cli`。入れる前にユーザーに聞く。
+`/uso800:doctor` を実行する。入れ方は `cargo install --path crates/uso800-cli`（リポジトリ内）か `cargo install --git https://github.com/nok-Inc-jp/uso800-public uso800-cli`。入れる前にユーザーに聞く。

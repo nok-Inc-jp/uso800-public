@@ -48,6 +48,6 @@ uso800 は、仕様の「嘘」（矛盾や反例）を**有界の**探索で見
 `uso800` コマンドが PATH になければ MCP サーバーも起動できません。`/uso800:doctor` を実行するか、次を案内します（入れる前にユーザーに聞く）。
 
 - リポジトリ内: `cargo install --path crates/uso800-cli`
-- それ以外: `cargo install --git https://github.com/nok-Inc-jp/uso800 uso800-cli`
+- それ以外: `cargo install --git https://github.com/nok-Inc-jp/uso800-public uso800-cli`
 
 入れたら `~/.cargo/bin` が PATH にあることを確かめ、Claude Code を再起動する。

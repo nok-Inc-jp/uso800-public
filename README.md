@@ -48,6 +48,21 @@ Claude Code のプラグインは `plugin/` にあります（入れ方は [plug
 - [文法の草案](docs/spec/grammar.md)
 - 開発は Claude Code で進めます（ルールは [CLAUDE.md](CLAUDE.md)）
 
+## 入手と連絡
+
+Rust（stable。1.100 で確かめています）が要ります。次のコマンドで `uso800` が入ります。
+
+```sh
+cargo install --git https://github.com/nok-Inc-jp/uso800-public uso800-cli --locked
+```
+
+手元に取ってきたときは、`cargo install --path crates/uso800-cli --locked` でも入ります。MCP サーバーを外すなら `--no-default-features` を付けます。Claude Code のプラグインの入れ方は [plugin/README.md](plugin/README.md) にあります。
+
+- バグの報告と要望: [GitHub の Issue](https://github.com/nok-Inc-jp/uso800-public/issues)
+- 脆弱性: Issue には書かず、[SECURITY.md](SECURITY.md) の手順で非公開で知らせてください
+- 貢献のしかた: [CONTRIBUTING.md](CONTRIBUTING.md)
+- 版ごとの変更: [CHANGELOG.md](CHANGELOG.md)
+
 ## 謝辞
 
 Alloy・Forge・Electrum・Quint の考え方に着想を得た独自の実装です。これらのコードは使っていません。

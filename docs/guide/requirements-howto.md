@@ -10,7 +10,7 @@
 
 ```sh
 cargo install --path crates/uso800-cli        # このリポジトリの中で
-cargo install --git https://github.com/nok-Inc-jp/uso800 uso800-cli   # それ以外
+cargo install --git https://github.com/nok-Inc-jp/uso800-public uso800-cli   # それ以外
 ```
 
 置き方は、仕様 `X.uso` の隣に、要件ファイル `X.requirements.md` を置きます。`uso800 req check` は、この名前の組で仕様を見つけます。
@@ -231,7 +231,7 @@ added fair giveBack (要承認: assumption_added)
 ### 3.1 プラグインを入れる
 
 ```sh
-claude plugin marketplace add nok-Inc-jp/uso800
+claude plugin marketplace add nok-Inc-jp/uso800-public
 claude plugin install uso800@uso800-marketplace
 ```
 

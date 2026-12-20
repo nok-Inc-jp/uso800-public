@@ -52,7 +52,7 @@ scripts/plugin-test.mjs             検査（CI の check ジョブ）
 
 ## 4. [案] として決めたこと（確認したい）
 
-- **marketplace**: このリポジトリのルートに `marketplace.json` を置く（名前 `uso800-marketplace`、プラグイン 1 つ）。利点は、社内のプラグインの一覧 を待たずに `marketplace add nok-Inc-jp/uso800` で入れられること。社内のプラグインの一覧 に足すときは `git-subdir`（`nok-Inc-jp/uso800` の `plugin`）で指す
+- **marketplace**: このリポジトリのルートに `marketplace.json` を置く（名前 `uso800-marketplace`、プラグイン 1 つ）。利点は、社内のプラグインの一覧 を待たずに `marketplace add nok-Inc-jp/uso800-public` で入れられること。社内のプラグインの一覧 に足すときは `git-subdir`（`nok-Inc-jp/uso800-public` の `plugin`）で指す
 - **バイナリは同梱しない**。`cargo install` で入れてもらい、MCP は PATH の `uso800` を使う。同梱（`bin/` やリリースのバイナリのダウンロード）は、リリースの配り方が決まってから
 - **スキルは 3 つ**（仕様の検査 / 実装との突き合わせ / 要件の段階）に分けた（Round F で、形式化の手助けの `uso800-formalize` を足して 4 つ。0.3.0）。コマンドは `doctor` だけ（公式は新しいものにはスキルを勧めている）
 - **MCP のサーバー名は `uso800`**。スキルではツールを短い名前（`check` など）で書いた（Claude Code 側の接頭辞の付き方は公式の文書で確かめていない）

@@ -14,7 +14,7 @@ uso800 の脆弱性を見つけたときの知らせ方と、こちらの対応�
 
 脆弱性は、**公開の Issue や Pull Request に書かないでください**。
 
-- GitHub のこのリポジトリの「Security」タブから「Report a vulnerability」（非公開の報告）で知らせてください: https://github.com/nok-Inc-jp/uso800/security/advisories/new
+- GitHub のこのリポジトリの「Security」タブから「Report a vulnerability」（非公開の報告）で知らせてください: https://github.com/nok-Inc-jp/uso800-public/security/advisories/new
 - その画面が使えないときは、リポジトリの持ち主（nok Inc.）に、GitHub を通して非公開で連絡してください
 
 報告には、次を入れてもらえると早く直せます。
@@ -42,5 +42,5 @@ uso800 は、手元で仕様を調べる道具です。次のようなものを�
 ## English summary
 
 Please do not report security issues in public issues or pull requests.
-Use GitHub's private vulnerability reporting: https://github.com/nok-Inc-jp/uso800/security/advisories/new
+Use GitHub's private vulnerability reporting: https://github.com/nok-Inc-jp/uso800-public/security/advisories/new
 We acknowledge reports within 7 days and aim to respond with a fix or an assessment within 30 days.
