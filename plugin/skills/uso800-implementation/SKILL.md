@@ -60,4 +60,4 @@ when_to_use: 「Lean に書き出して」「sorry を数えて」「実装が�
 
 ## uso800 が見つからないとき
 
-`/uso800:doctor` を実行する。入れ方は `cargo install --path crates/uso800-cli`（リポジトリ内）か `cargo install --git https://github.com/nok-Inc-jp/uso800 uso800-cli`。Lean は elan（`~/.elan/bin`）が別に要る。
+`/uso800:doctor` を実行する。入れ方は `cargo install --path crates/uso800-cli`（リポジトリ内）か `cargo install --git https://github.com/nok-Inc-jp/uso800-public uso800-cli`。Lean は elan（`~/.elan/bin`）が別に要る。

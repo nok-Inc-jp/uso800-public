@@ -237,7 +237,7 @@ flowchart TB
 
 ```sh
 cargo install --path crates/uso800-cli                 # バイナリ（このリポジトリの中で）
-claude plugin marketplace add nok-Inc-jp/uso800
+claude plugin marketplace add nok-Inc-jp/uso800-public
 claude plugin install uso800@uso800-marketplace
 ```
 

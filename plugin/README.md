@@ -8,7 +8,7 @@ uso800（嘘八百）の MCP サーバーと、「仕様の嘘を洗い出す」
 
    ```sh
    cargo install --path crates/uso800-cli        # このリポジトリの中で
-   cargo install --git https://github.com/nok-Inc-jp/uso800 uso800-cli   # それ以外
+   cargo install --git https://github.com/nok-Inc-jp/uso800-public uso800-cli   # それ以外
    ```
 
    `~/.cargo/bin` が PATH にあることを確かめてください。Lean に書き出すときは、別に elan（`~/.elan/bin`）が要ります。
@@ -16,7 +16,7 @@ uso800（嘘八百）の MCP サーバーと、「仕様の嘘を洗い出す」
 2. **プラグインを入れる**（どちらか）
 
    ```sh
-   claude plugin marketplace add nok-Inc-jp/uso800     # リポジトリを marketplace として追加
+   claude plugin marketplace add nok-Inc-jp/uso800-public     # リポジトリを marketplace として追加
    claude plugin install uso800@uso800-marketplace
    ```
 
@@ -64,7 +64,7 @@ node scripts/plugin-test.mjs        # 形・CLI とツール名の実在・.mcp.
 
 社内のプラグインの一覧 は別のリポジトリなので、まだ触っていません。進め方を確認してから、次を行います（[案]）。
 
-1. 社内のプラグインの一覧 の一覧（marketplace）に、このリポジトリの `plugin/` を指すエントリを足す（`git-subdir` で `nok-Inc-jp/uso800` の `plugin`）
+1. 社内のプラグインの一覧 の一覧（marketplace）に、このリポジトリの `plugin/` を指すエントリを足す（`git-subdir` で `nok-Inc-jp/uso800-public` の `plugin`）
 2. 一覧の README に uso800 の行を足す（`uso800` のバイナリが別途要ることを書く）
 
 詳しくは [docs/spec/plugin.md](../docs/spec/plugin.md)。

@@ -366,12 +366,12 @@ flowchart TB
    cargo install --path crates/uso800-cli
    ```
 
-   リポジトリの外なら、`cargo install --git https://github.com/nok-Inc-jp/uso800 uso800-cli` です。`~/.cargo/bin` が PATH にあることを確かめてください。Lean に書き出すときは、別に Lean の版管理の道具 elan（`~/.elan/bin`）が要ります。
+   リポジトリの外なら、`cargo install --git https://github.com/nok-Inc-jp/uso800-public uso800-cli` です。`~/.cargo/bin` が PATH にあることを確かめてください。Lean に書き出すときは、別に Lean の版管理の道具 elan（`~/.elan/bin`）が要ります。
 
 2. プラグインを入れます。リポジトリのルートに `.claude-plugin/marketplace.json` があるので、リポジトリそのものをマーケットプレイスとして追加できます。
 
    ```sh
-   claude plugin marketplace add nok-Inc-jp/uso800
+   claude plugin marketplace add nok-Inc-jp/uso800-public
    claude plugin install uso800@uso800-marketplace
    ```
 
