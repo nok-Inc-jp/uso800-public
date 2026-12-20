@@ -1,0 +1,5 @@
+// expect: E0201, E0201
+pred P { a = = b }
+sig Ok {}
+invariant I { all x: | F }
+sig AlsoOk {}

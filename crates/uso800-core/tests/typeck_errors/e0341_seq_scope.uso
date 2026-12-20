@@ -1,0 +1,5 @@
+// expect: E0341, E0341
+sig Item {}
+sig Box { items: seq Item }
+run { some Box } for 3 but 9 seq
+run { some Box } for 3 but 5 seq, 3 bits

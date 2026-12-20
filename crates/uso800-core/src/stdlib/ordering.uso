@@ -1,0 +1,42 @@
+// util/ordering: sig `elem` の原子を全順序に並べる（uso800 の標準ライブラリ。Round 16）。
+//
+//   open util/ordering[Time]
+//   check { all t: Time | t != last implies lt[t, t.next] }   // first・last・next・prev・lt などがそのまま使える
+//
+// `exactly elem`: 引数の sig はスコープがちょうどの数になる（`for 4` と書けば、`elem` の原子はちょうど 4 個）。
+// 順序の付け方は elem の原子の入れ替えの数（n!）だけあるが、対称性の除去が 1 つに絞る。
+
+module util/ordering[exactly elem]
+
+// 順序そのもの。`Lt` は elem 上の厳密な全順序（非反射的・推移的・どの 2 つも比べられる）。
+private one sig Ord { Lt: elem -> elem }
+
+invariant {
+  no (Ord.Lt & iden)
+  Ord.Lt >> Ord.Lt in Ord.Lt
+  all a, b: elem | a != b implies (a -> b in Ord.Lt or b -> a in Ord.Lt)
+}
+
+// 先頭と末尾（elem が空なら none）
+fun first: lone elem { elem - (elem >> Ord.Lt) }
+fun last: lone elem { elem - (Ord.Lt >> elem) }
+
+// 次と前（すぐ隣）
+fun next: elem -> elem { Ord.Lt - (Ord.Lt >> Ord.Lt) }
+fun prev: elem -> elem { ~(Ord.Lt - (Ord.Lt >> Ord.Lt)) }
+
+// 前にあるものすべて・後ろにあるものすべて
+fun prevs[e: elem]: set elem { e >> ~(Ord.Lt) }
+fun nexts[e: elem]: set elem { e >> Ord.Lt }
+
+pred lt[a, b: elem] { a -> b in Ord.Lt }
+pred gt[a, b: elem] { b -> a in Ord.Lt }
+pred lte[a, b: elem] { a = b or a -> b in Ord.Lt }
+pred gte[a, b: elem] { a = b or b -> a in Ord.Lt }
+
+fun larger[a, b: elem]: one elem { a -> b in Ord.Lt implies b else a }
+fun smaller[a, b: elem]: one elem { a -> b in Ord.Lt implies a else b }
+
+// 集合の中の最大・最小（空なら none）
+fun max[es: set elem]: lone elem { es - (Ord.Lt >> es) }
+fun min[es: set elem]: lone elem { es - (es >> Ord.Lt) }

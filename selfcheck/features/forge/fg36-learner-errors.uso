@@ -1,0 +1,5 @@
+// 目的: Forge の学習者向けのエラー（習った概念だけで説明する・もしかして）に当たる、型検査の診断を確かめます。
+// 知らないフィールド名には E0303 と「もしかして」の候補が付きます。
+sig Person { friend: set Person }
+pred P { some p: Person | some p.frend }
+run P for 2

@@ -1,0 +1,10 @@
+// expect: unsupported
+// `option stutter = off` で action があるときは、安全性と同じく、活性の無界の検査も断る
+// （行き止まりの状態から無限のトレースが続かないので、到達できることと反例があることが食い違う）。
+option stutter = off
+enum Bit { O, I }
+one sig C { var b0: one Bit }
+init { C.b0 = O }
+action inc[c: C] { c.b0 = O  c.b0' = I }
+assert E { eventually (C.b0 = I) }
+check E for 1 C, unbounded steps

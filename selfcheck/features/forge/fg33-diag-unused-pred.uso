@@ -1,0 +1,6 @@
+// 目的: Forge の診断「使われていない述語」に当たる警告 E0351 を確かめます。
+// Unused はどこからも呼ばれないので警告になります。Used は run から呼ばれるので警告になりません。
+sig A {}
+pred Used { some A }
+pred Unused { no A }
+run Used for 2

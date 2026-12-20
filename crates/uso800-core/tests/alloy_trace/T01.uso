@@ -1,0 +1,9 @@
+// alloy: T01 可変シグネチャ・フィールド
+// expect: sat, sat, ok, violation
+var sig P {}
+sig A { var f: lone A }
+sig B { g: set B }
+run { some P and after no P } for 3, 4 steps
+run { eventually (some A.f) } for 2, 3 steps
+check { always (B.g = B.g) } for 2, 3 steps
+check { always (some P implies after some P) } for 3, 4 steps

@@ -1,0 +1,7 @@
+// alloy: E08 集合内包
+// expect: ok, ok, violation, ok
+sig A { r: set A }
+check { {x: A | some x.r} = {x: A | x in (r >> A)} } for 3
+check { {x: A | x in x.r} in A } for 3
+check { {x: A | x in x.r} = A } for 3
+check { {x, y: A | y in x.r} = r } for 3

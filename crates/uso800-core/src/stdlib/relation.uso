@@ -1,0 +1,51 @@
+// util/relation: 関係の性質（uso800 の標準ライブラリ。Round 16）。
+//
+//   open util/relation
+//   sig Item {}
+//   check { equivalence[Item -> Item, Item] }   // 全部の対の関係は同値関係
+//
+// 引数 `r` は 2 項の関係、`s` は性質を見る対象の集合（s の中だけで見る）。
+
+module util/relation
+
+// 定義域・値域
+fun dom[r: set univ -> univ]: set univ { r >> univ }
+fun ran[r: set univ -> univ]: set univ { univ >> r }
+
+// s のどの要素も、r で 1 つ以上（total）・高々 1 つ（functional）・ちょうど 1 つ（function）の先に結ばれている
+pred total[r: set univ -> univ, s: set univ] { all x: s | some (x >> r) }
+pred functional[r: set univ -> univ, s: set univ] { all x: s | lone (x >> r) }
+pred function[r: set univ -> univ, s: set univ] { all x: s | one (x >> r) }
+
+// 逆向きに見た性質: s のどの要素にも、r で結ばれる元が高々 1 つ（injective）・1 つ以上（surjective）
+pred injective[r: set univ -> univ, s: set univ] { all y: s | lone (r >> y) }
+pred surjective[r: set univ -> univ, s: set univ] { all y: s | some (r >> y) }
+pred bijective[r: set univ -> univ, s: set univ] {
+  all x: s | one (x >> r)
+  all y: s | one (r >> y)
+}
+
+// 2 項関係の性質（s の中で）
+pred reflexive[r: set univ -> univ, s: set univ] { all x: s | x -> x in r }
+pred irreflexive[r: set univ -> univ, s: set univ] { all x: s | not (x -> x in r) }
+pred symmetric[r: set univ -> univ, s: set univ] { all x, y: s | x -> y in r implies y -> x in r }
+pred antisymmetric[r: set univ -> univ, s: set univ] {
+  all x, y: s | (x -> y in r and y -> x in r) implies x = y
+}
+pred transitive[r: set univ -> univ, s: set univ] {
+  all x, y, z: s | (x -> y in r and y -> z in r) implies x -> z in r
+}
+pred acyclic[r: set univ -> univ, s: set univ] { all x: s | not (x -> x in ^r) }
+pred complete[r: set univ -> univ, s: set univ] {
+  all x, y: s | x != y implies (x -> y in r or y -> x in r)
+}
+
+// 順序・同値関係
+pred preorder[r: set univ -> univ, s: set univ] { reflexive[r, s] and transitive[r, s] }
+pred equivalence[r: set univ -> univ, s: set univ] {
+  reflexive[r, s] and symmetric[r, s] and transitive[r, s]
+}
+pred partialOrder[r: set univ -> univ, s: set univ] {
+  reflexive[r, s] and antisymmetric[r, s] and transitive[r, s]
+}
+pred totalOrder[r: set univ -> univ, s: set univ] { partialOrder[r, s] and complete[r, s] }

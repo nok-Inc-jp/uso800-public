@@ -1,0 +1,72 @@
+// 設計の詳細化（導出型）の見本: 注文の支払いを「承認 → 確定」の 2 段に分けた設計が、
+// 抽象の仕様（examples/order.uso の Unpaid → Paid → Shipped とキャンセル）を守るかを調べる。
+// 手引き: docs/guide/design-verification.md の 1 章
+//
+// 書き方: 具象の状態だけを var に持ち、抽象の状態は写像の関数 abs で導く。
+// 抽象の遷移関係は aStep に書く（order.uso の pay・ship・cancel と同じ内容。
+// action の本体からは別の action を呼べないので、pred に書き直す）。
+
+enum AStatus { AUnpaid, APaid, AShipped, ACancelled }
+enum CStatus { CUnpaid, CAuthorized, CCaptured, CShipped, CCancelled, CVoided }
+
+sig Order { var cs: one CStatus }
+
+// 抽象化関数 α: 具象の状態 → 抽象の状態
+fun abs[s: CStatus]: AStatus {
+  (s = CUnpaid => AUnpaid else
+   s in CAuthorized + CCaptured => APaid else
+   s = CShipped => AShipped else ACancelled)
+}
+
+// 抽象の遷移関係（order.uso の pay・ship・cancel）
+pred aStep[x: AStatus, y: AStatus] {
+  (x = AUnpaid and y = APaid) or (x = APaid and y = AShipped) or
+  (x in AUnpaid + APaid and y = ACancelled)
+}
+// スタッター（抽象にとっての 0 歩）を許す
+pred aSim[x: AStatus, y: AStatus] { x = y or aStep[x, y] }
+
+init { all o: Order | o.cs = CUnpaid }
+
+// 具象の操作。auth は抽象の pay、capture は抽象にとってのスタッター（Paid のまま）。
+// 進みは公平性に頼る
+fair action auth[o: Order]    { o.cs = CUnpaid     o.cs' = CAuthorized }
+fair action capture[o: Order] { o.cs = CAuthorized o.cs' = CCaptured }
+fair action ship[o: Order]    { o.cs = CCaptured   o.cs' = CShipped }
+action void[o: Order]         { o.cs = CAuthorized o.cs' = CVoided }
+action cancel[o: Order]       { o.cs = CUnpaid     o.cs' = CCancelled }
+
+// 1 歩のシミュレーション: 具象のどの 1 歩も、抽象の 0 歩か 1 歩に写る
+assert Simulation {
+  always all o: Order | aSim[abs[o.cs], abs[o.cs']]
+}
+
+// 操作ごとの責務: 操作の発生 a[o] で、具象のどの操作がどの抽象の動きに写るかを言う
+// （発生は有界の check の中に書ける。無界の検査には書けない）
+assert AuthIsAPay      { always all o: Order | auth[o]    implies (abs[o.cs] = AUnpaid and abs[o.cs'] = APaid) }
+assert CaptureStutters { always all o: Order | capture[o] implies abs[o.cs] = abs[o.cs'] }
+assert ShipIsAShip     { always all o: Order | ship[o]    implies (abs[o.cs] = APaid and abs[o.cs'] = AShipped) }
+assert VoidIsACancel   { always all o: Order | void[o]    implies (abs[o.cs] = APaid and abs[o.cs'] = ACancelled) }
+assert CancelIsACancel { always all o: Order | cancel[o]  implies (abs[o.cs] = AUnpaid and abs[o.cs'] = ACancelled) }
+
+// 抽象の安全性が具象でも保たれる
+assert ShippedFinal {
+  always all o: Order | abs[o.cs] = AShipped implies always abs[o.cs] = AShipped
+}
+
+// 活性: 抽象の「支払い済みは、いつか出荷かキャンセルになる」。具象の公平性があるから成り立つ
+assert NoInfiniteStutter {
+  all o: Order | always (abs[o.cs] = APaid implies eventually abs[o.cs] != APaid)
+}
+
+check Simulation        for 2 Order, 8 steps
+check AuthIsAPay        for 2 Order, 8 steps
+check CaptureStutters   for 2 Order, 8 steps
+check ShipIsAShip       for 2 Order, 8 steps
+check VoidIsACancel     for 2 Order, 8 steps
+check CancelIsACancel   for 2 Order, 8 steps
+check ShippedFinal      for 2 Order, 8 steps
+check NoInfiniteStutter for 1 Order, 8 steps
+
+// 設計に抜けがないか: 注文が最後まで進める例がある
+run { some o: Order | eventually abs[o.cs] = AShipped } for 1 Order, 6 steps

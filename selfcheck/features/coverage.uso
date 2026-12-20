@@ -1,0 +1,84 @@
+// Forge・Electrum・Quint の機能を uso800 が持っているか、という主張の規則（要件は coverage.requirements.md）
+// 実際の一覧と証拠の実行結果は、scripts/feature-coverage.mjs が coverage-data.uso に書き出し、
+// この規則を `open coverage` で読んで check します（docs/spec/selfcheck.md の 7 章）。
+// 規則は invariant にせず、述語と assert にしています。invariant にすると、主張の誤りが
+// 「一覧そのものが作れない」になって、check が空振りで通ってしまうためです。
+
+// REQ-FC-01 道具は 3 つ、状態は 4 つ
+enum Tool { Forge, Electrum, Quint }
+enum Status { Has, Partial, NotAdded, Missing }
+
+// 証拠の仕様を 1 回動かすこと（feature-coverage.mjs が実際に uso800 を動かす）
+sig Witness {}
+
+// 機能 1 つ。どれか 1 つの道具のもので、状態は 1 つ
+sig Feature {
+  tool: one Tool,
+  status: one Status,
+  witnesses: set Witness,
+}
+
+// 実行の結果: 決まった終了コードと出力で終わった証拠
+one sig Run {
+  passed: set Witness,
+}
+
+// 一覧に書いてあること: 足りない所（gap）と、足さないと決めた所（decision）が書いてある機能
+one sig Notes {
+  gap: set Feature,
+  decision: set Feature,
+}
+
+// 証拠があり、どれも決まった結果で終わった
+pred evidenced[f: Feature] {
+  some f.witnesses
+  f.witnesses in Run.passed
+}
+
+// REQ-FC-02〜05 状態ごとの主張に、要るものがそろっている
+pred backed[f: Feature] {
+  f.status = Has implies evidenced[f]
+  f.status = Partial implies (evidenced[f] and f in Notes.gap)
+  f.status = NotAdded implies f in Notes.decision
+  f.status = Missing implies f in Notes.gap
+}
+
+// REQ-FC-02〜05 どの機能の主張にも、証拠か理由がある
+assert ClaimsBacked {
+  all f: Feature | backed[f]
+}
+
+// REQ-FC-06 どの道具の機能も、一覧に 1 つ以上ある
+assert EveryToolListed {
+  all t: Tool | some f: Feature | f.tool = t
+}
+
+// REQ-FC-07 どの証拠も、どれかの機能のもの（宙に浮いた証拠はない）
+assert NoOrphanWitness {
+  Witness in Feature.witnesses
+}
+
+// 規則の意味のテスト（一覧の中身によらない）
+test expect {
+  // REQ-FC-02「ある」には、通った証拠が要る
+  hasNoWitness:     { some f: Feature | f.status = Has and no f.witnesses and backed[f] } is unsat
+  hasFailedWitness: { some f: Feature, w: Witness | f.status = Has and w in f.witnesses and not (w in Run.passed) and backed[f] } is unsat
+  hasPassed:        { some f: Feature | f.status = Has and evidenced[f] and backed[f] } is sat
+  // REQ-FC-03「一部」には、通った証拠と、足りない所の両方が要る
+  partialNoGap:     { some f: Feature | f.status = Partial and not (f in Notes.gap) and backed[f] } is unsat
+  partialNoWitness: { some f: Feature | f.status = Partial and no f.witnesses and backed[f] } is unsat
+  partialOk:        { some f: Feature | f.status = Partial and evidenced[f] and f in Notes.gap and backed[f] } is sat
+  // REQ-FC-04「足さないと決めた」には、決めた所が要る。証拠は要らない
+  notAddedNoReason: { some f: Feature | f.status = NotAdded and not (f in Notes.decision) and backed[f] } is unsat
+  notAddedOk:       { some f: Feature | f.status = NotAdded and no f.witnesses and backed[f] } is sat
+  // REQ-FC-05「ない」には、足りない所が要る
+  missingNoGap:     { some f: Feature | f.status = Missing and not (f in Notes.gap) and backed[f] } is unsat
+  missingOk:        { some f: Feature | f.status = Missing and f in Notes.gap and backed[f] } is sat
+  // REQ-FC-06 道具が一覧に 1 つも出てこないことは、ありうる（だから assert で確かめる）
+  toolUnlisted:     { some t: Tool | no f: Feature | f.tool = t } is sat
+  // REQ-FC-07 宙に浮いた証拠も、ありうる（だから assert で確かめる）
+  orphanWitness:    { some w: Witness | not (w in Feature.witnesses) } is sat
+  // 規則が空振りしていない: 主張が破れた一覧も、すべての主張が通る一覧も、作れる
+  claimsCanFail:    { some f: Feature | not backed[f] } is sat
+  claimsCanHold:    { some Feature and (all f: Feature | backed[f]) and (all t: Tool | some f: Feature | f.tool = t) and Witness in Feature.witnesses } for 3 is sat
+}

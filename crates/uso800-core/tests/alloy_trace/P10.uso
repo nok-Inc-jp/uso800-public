@@ -1,0 +1,14 @@
+// alloy: P10 標準ライブラリ（util/ordering）
+// expect: ok, ok, ok, violation, sat, ok, ok
+open util/ordering[Time]
+sig Time {}
+sig Event { at: one Time }
+check { all t: Time | t != last implies lt[t, t >> next] }
+check { all t: Time | lte[first, t] and lte[t, last] }
+check { all a, b: Time | a = b or lt[a, b] or lt[b, a] }
+check { all t: Time | t = first }
+run { some e: Event | e.at = last and some f: Event | f.at = first } for 4
+check { all e: Event | prevs[e.at] = e.at >> ^prev }
+check { some Time implies no (first >> prev) and no (last >> next) }
+
+// 順序の付け方の数や性質は tests/ordering.rs で確かめる

@@ -1,0 +1,108 @@
+name: Quality (coverage and mutation testing)
+
+# テストの質を測る（Round 22。docs/spec/selfcheck.md の 3 章）。時間がかかるので、PR ごとには回さない。
+# 手動（workflow_dispatch）だけ（Actions の利用枠のため schedule は入れない。基本は手元で回す）。結果は成果物（artifact）に残す。
+
+on:
+  workflow_dispatch:
+
+# トークンは読み取りだけ（OpenSSF Scorecard の Token-Permissions）。書き込みが要るジョブだけ、ジョブの中で足す
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+        with:
+          toolchain: stable
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+        with:
+          tool: cargo-llvm-cov
+      - name: coverage (core, syntax, sat)
+        run: |
+          mkdir -p target/quality
+          cargo llvm-cov -p uso800-core -p uso800-syntax -p uso800-sat \
+            --lcov --output-path target/quality/coverage.lcov
+          cargo llvm-cov report --json --summary-only --output-path target/quality/coverage-summary.json
+          cargo llvm-cov report | tee target/quality/coverage.txt
+      - name: summary
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          d = json.load(open('target/quality/coverage-summary.json'))['data'][0]
+          t = d['totals']
+          print('## Coverage')
+          print(f"lines {t['lines']['percent']:.2f}% / functions {t['functions']['percent']:.2f}% / regions {t['regions']['percent']:.2f}%")
+          print()
+          print('| file | lines | missed lines |')
+          print('|---|---|---|')
+          rows = []
+          for f in d['files']:
+              s = f['summary']['lines']
+              rows.append((s['count'] - s['covered'], f['filename'].split('crates/')[-1], s['percent']))
+          for miss, name, pct in sorted(rows, reverse=True)[:25]:
+              print(f'| {name} | {pct:.1f}% | {miss} |')
+          EOF
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage
+          path: target/quality
+
+  mutants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        # 意味の中心の小さなファイルから。テストは、そのファイルに効くものだけを回す
+        include:
+          - name: circuit-cnf-symmetry
+            files: '-f crates/uso800-core/src/circuit.rs -f crates/uso800-core/src/cnf.rs -f crates/uso800-core/src/symmetry.rs'
+            tests: '--test circuit --test cnf --test matrix --test bitvec --test symmetry --test differential'
+          - name: matrix-bitvec
+            files: '-f crates/uso800-core/src/matrix.rs -f crates/uso800-core/src/bitvec.rs'
+            tests: '--test circuit --test cnf --test matrix --test bitvec --test symmetry --test differential --test int_brute'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+        with:
+          tool: cargo-mutants
+      - name: cargo mutants
+        env:
+          CARGO_PROFILE_DEV_DEBUG: '0'
+          CARGO_PROFILE_TEST_DEBUG: '0'
+        run: |
+          mkdir -p target/quality
+          cargo mutants -p uso800-core -j 2 --timeout 120 --minimum-test-timeout 60 \
+            ${{ matrix.files }} --output target/quality -- ${{ matrix.tests }} || true
+      - name: summary
+        run: |
+          cd target/quality/mutants.out
+          {
+            echo "## Mutants (${{ matrix.name }})"
+            for k in caught missed timeout unviable; do
+              echo "- $k: $(wc -l < $k.txt)"
+            done
+            echo
+            echo '### missed'
+            echo '```'
+            cat missed.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mutants-${{ matrix.name }}
+          path: target/quality/mutants.out

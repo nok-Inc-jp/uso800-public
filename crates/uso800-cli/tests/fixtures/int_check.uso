@@ -1,0 +1,5 @@
+// 整数を使う check（4 bits。reject の既定）
+sig Box { size: one Int }
+assert Small { all b: Box | b.size < 3 }
+check Small for 2 Box, 4 bits
+check { all x: Int | plus[x, 1] > x } for 4 bits

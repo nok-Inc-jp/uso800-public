@@ -1,0 +1,16 @@
+// 述語の引数に seq を書ける（Round 17）。引数は列（添字が 0 から連続し、各添字に高々 1 つの要素）
+// expect: sat, sat, unsat, unsat, unsat, sat
+sig Item {}
+pred twoLong[s: seq Item] { #s = 2 }
+pred sameFirst[s: seq Item, t: seq Item] { some s and first[s] = first[t] }
+pred notAnySeq[s: seq Item] { not (isEmpty[s] or some s) }
+pred tooLong[s: seq Item] { #s > 3 }
+pred gap[s: seq Item] { some s and no at[s, 0] }
+pred twoDistinct[s: seq Item] { #s = 2 and not hasDups[s] }
+
+run twoLong for 2 Item, 3 seq
+run sameFirst for 2 Item, 3 seq
+run notAnySeq for 2 Item, 3 seq
+run tooLong for 2 Item, 3 seq
+run gap for 2 Item, 3 seq
+run twoDistinct for 2 Item, 3 seq

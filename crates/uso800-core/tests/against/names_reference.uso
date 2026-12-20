@@ -1,0 +1,10 @@
+// names.uso の参照: canRead・isOwner は同じ。readsAny は引数が 2 つ、about は引数が Doc（仕様では 1 つ・User）
+sig Doc {}
+sig User { reads: set Doc, owns: set Doc }
+
+invariant OwnersCanRead { all u: User | u.owns in u.reads }
+
+pred canRead[u: User, d: Doc] { d in u.reads }
+pred isOwner[u: User, d: Doc] { d in u.owns }
+pred readsAny[u: User, d: Doc] { d in u.reads }
+pred about[d: Doc] { some u: User | d in u.reads }

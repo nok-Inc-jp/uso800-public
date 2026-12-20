@@ -1,0 +1,29 @@
+// expect: sat, unsat, unsat, sat, ok, ok
+// known: 「自分が自分の祖父になれるか」。生物学上の親（父・母）だけで祖父を定義し、「誰も自分の祖先ではない」（親子関係に循環がない）という当然の制約を課すと、
+//   自分の祖父になる人は存在しない（unsat。祖先をたどる列が自分に戻ると、循環になる）。この制約がなければ、父と子が互いを父とする 2 人で作れてしまう（sat）
+// known: 血縁の制約を課したまま、結婚による義理の親（親の配偶者）も祖父に含めると、自分が自分の祖父になる家系は作れる（有名な「I'm my own grandpa」の歌と同じ構造。sat）
+// known: 血縁の制約があれば、生物学上の祖父母は高々 4 人（親は父母の 2 人まで）。曽祖父母（親の親の親）にも自分は入らない（check は反例なし）
+abstract sig Person { father: lone Man, mother: lone Woman, spouse: lone Person }
+sig Man extends Person {}
+sig Woman extends Person {}
+
+fun parents[p: set Person]: set Person { p.father + p.mother }
+fun grandparents[p: set Person]: set Person { parents[parents[p]] }
+// 義理の親も含める（親の配偶者）
+fun parentsOrStep[p: set Person]: set Person { parents[p] + (parents[p] >> spouse) }
+
+pred noSelfAncestor { no p: Person | p in p >> ^(father + mother) }
+pred marriage { spouse = ~spouse and no (spouse & iden) }
+// 親や子と結婚はしない
+pred noIncest { no p: Person | p.spouse in p >> ^(father + mother) + p >> ~(^(father + mother)) }
+
+// 血縁の制約なし: 父と子が互いを父とする（循環）で、自分の祖父になれる
+run { some m: Man | m in m.father.father } for 3 Person
+// 血縁の制約あり: なれない
+run { noSelfAncestor and some m: Man | m in m.father.father } for 6 Person
+run { noSelfAncestor and some p: Person | p in grandparents[p] } for 6 Person
+// 義理の親を含めれば、血縁に循環がなくても自分の祖父になれる
+run { noSelfAncestor and marriage and noIncest and some m: Man | m in parentsOrStep[parentsOrStep[m]] } for 6 Person
+// 生物学上の祖父母は最大 4 人。祖父は男性
+check { noSelfAncestor implies (all p: Person | #grandparents[p] <= 4) } for 6 Person, 4 bits
+check { noSelfAncestor implies (no p: Person | p in parents[parents[parents[p]]]) } for 6 Person

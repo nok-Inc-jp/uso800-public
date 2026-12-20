@@ -1,0 +1,8 @@
+// alloy: A01 インスタンスの列挙（Next）
+// expect: sat, unsat
+// 2 atom の集合の部分集合は 4 つ。`--next` で互いに異なる解を順に出す（blocking clause）。
+// 対称性の除去が有効（既定）なので、Item を入れ替えた同型な 2 つは 1 つにまとまり、3 つ出る
+sig Item {}
+one sig S { items: set Item }
+run {} for exactly 2 Item
+run { some S.items and no S.items } for 2 Item

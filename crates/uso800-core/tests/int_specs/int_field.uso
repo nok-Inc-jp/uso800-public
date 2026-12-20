@@ -1,0 +1,11 @@
+// 整数の列を持つフィールド・`Int`・整数の集合
+// expect: sat, sat, unsat, ok, sat, ok, violation, sat
+sig Box { size: one Int, vals: set Int }
+run { some b: Box | b.size = 5 } for 3 Box, 4 bits
+run { some b: Box | b.size > 6 } for 3 Box, 4 bits
+run { some b: Box | b.size > 6 } for 3 Box, 3 bits
+check { all b: Box | b.size in Int and b.vals in Int } for 3 Box, 4 bits
+run { some b: Box | #b.vals = 3 and b.vals > 5 } for 3 Box, 5 bits
+check { all b: Box | one b.size } for 3 Box
+check { all b: Box | b.vals != Int } for 3 Box, 3 bits
+run { some b: Box | b.vals = Int and (sum x: b.vals | x) = -8 } for 1 Box, 4 bits

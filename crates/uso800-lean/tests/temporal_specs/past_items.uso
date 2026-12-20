@@ -1,0 +1,24 @@
+// Round 20: 本体に過去・未来の演算子がある操作・invariant・`init`。`facts` の `always` の中で展開して並べる
+// （`stateInv`・`stepNow` は窓の上、時相の演算子がある操作・invariant は `m_1` の上）。
+one sig Flag {}
+sig A { var x: set Flag, var y: set Flag, var z: set Flag }
+pred wasX[a: A] { once (some a.x) }
+init { no x  no y  no z  historically (no x) }
+action setx[a: A] { no a.x  a.x' = Flag }
+// 過去を見るガード（述語の呼び出しも）
+action sety[a: A] { wasX[a]  no a.y  a.y' = Flag }
+// 過去・直前を見るガード
+action setz[a: A] { before (some a.y)  no a.z  a.z' = Flag }
+// 本体に過去の演算子がある invariant（述語の呼び出しを含む）
+invariant { all a: A | some a.y implies wasX[a] }
+invariant { all a: A | some a.z implies once (some a.y) }
+assert YZ { always (all a: A | some a.z implies some a.y) }
+assert ZnoX { always (all a: A | some a.z implies some a.x) }
+assert Wrong { always (all a: A | some a.x implies once (some a.z)) }
+assert Live { always (all a: A | some a.x implies eventually (some a.y)) }
+check YZ for 2 A, 6 steps
+check ZnoX for 2 A, 6 steps
+check Wrong for 2 A, 6 steps
+check Live for 2 A, 6 steps
+run { eventually (some a: A | some a.z) } for 2 A, 6 steps
+run { eventually (all a: A | some a.z) } for 2 A, 7 steps

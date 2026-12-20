@@ -1,0 +1,4 @@
+// expect: -
+// expect-diag: E0803
+open lib/one as m
+open lib/two as m

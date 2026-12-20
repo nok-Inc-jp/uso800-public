@@ -1,0 +1,11 @@
+// `#` が幅を超えると未定義（reject）。wrap なら巻き戻る（wrap は card_wrap.uso）
+sig A {}
+check { #A < 4 } for 5 A, 3 bits
+run { #A = 4 } for 5 A, 3 bits
+run { #A = 3 } for 5 A, 3 bits
+check { #A <= 3 } for 5 A, 4 bits
+run { #A = 5 } for 5 A, 4 bits
+run { #A = 5 } for 5 A, 3 bits
+check { #Int = 16 } for 4 bits
+check { #Int > 0 } for 4 bits
+run { #Int = -16 } for 5 bits

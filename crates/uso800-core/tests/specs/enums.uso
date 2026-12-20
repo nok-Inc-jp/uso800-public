@@ -1,0 +1,12 @@
+// enum は値の数ちょうど。値は別々の原子
+// expect: ok, sat, violation, ok, unsat, ok, sat
+enum Color { Red, Green, Blue }
+sig Car { c: one Color }
+
+check { Color = Red + Green + Blue } for 2
+run { some x: Car | x.c = Red } for 2
+check { all x: Car | x.c != Red } for 2
+check { all x: Car | x.c in Color } for 2
+run { Red = Green } for 2
+check { no Red & Green } for 2
+run { some x, y: Car | x.c != y.c } for 2

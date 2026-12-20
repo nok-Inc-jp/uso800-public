@@ -1,0 +1,76 @@
+// Round 26: 本体に時相の演算子（過去・未来）がある関数。集合の内包表記・条件式の中の時相の演算子は、
+// 呼び出しの場所で本体を展開し、集合を `decide` で作る（述語の展開と同じ。`PerM` の補題は Bool 用に少し足した）。
+sig Item {}
+sig Box { var held: set Item, var pick: lone Item }
+fun everHeld[b: Box]: set Item { {i: Item | once (i in b.held)} }
+fun alwaysHeld[b: Box]: set Item { {i: Item | historically (i in b.held)} }
+fun lastHeld[b: Box]: set Item { {i: Item | before (i in b.held)} }
+fun sincePick[b: Box]: set Item { {i: Item | (not (i in b.held)) since (i in b.pick)} }
+fun willHold[b: Box]: set Item { {i: Item | eventually (i in b.held)} }
+fun staysHeld[b: Box]: set Item { {i: Item | always (i in b.held)} }
+// 条件式: 条件が時相の演算子を含む・枝が時相の演算子を含む
+fun guarded[b: Box]: set Item { (once (some b.held)) => b.held else none }
+fun branchy[b: Box]: set Item { (some b.pick) => everHeld[b] else b.held }
+// 集合の演算の中・入れ子の呼び出し
+fun dropped[b: Box]: set Item { everHeld[b] - b.held }
+fun mixed[b: Box]: set Item { (everHeld[b] & b.pick) + lastHeld[b] }
+fun nested[b: Box]: set Item { {i: Item | i in dropped[b] and before (i in dropped[b])} }
+// 関数の引数に集合を取る
+fun seen[b: Box, s: set Item]: set Item { {i: s | once (i in b.held)} }
+fun nextEver[b: Box]: set Item { {i: Item | once (i in b.held')} }
+init { no held  no pick }
+action put[b: Box, i: Item] { not (i in b.held)  b.held' = b.held + i }
+action drop[b: Box, i: Item] { i in b.held  b.held' = b.held - i }
+action choose[b: Box, i: Item] { b.pick' = i }
+// 操作のガードに関数の呼び出し
+action retake[b: Box, i: Item] { i in dropped[b]  b.held' = b.held + i }
+invariant { all b: Box | b.held in everHeld[b] }
+assert A { always (all b: Box | b.held in everHeld[b]) }
+assert B { always (all b: Box | everHeld[b] in b.held) }
+assert C { always (all b: Box | alwaysHeld[b] in everHeld[b]) }
+assert D { always (all b: Box | lastHeld[b] in everHeld[b]) }
+assert E { always (all b: Box | some sincePick[b] implies some b.pick) }
+assert F { always (all b: Box | b.held in willHold[b]) }
+assert G { always (all b: Box | staysHeld[b] in b.held) }
+assert H { always (all b: Box | no staysHeld[b] or some b.held) }
+assert I { always (all b: Box | guarded[b] = b.held) }
+assert J { always (all b: Box | branchy[b] in everHeld[b]) }
+assert K { always (all b: Box | dropped[b] in everHeld[b] and no (dropped[b] & b.held)) }
+assert L { always (all b: Box | no mixed[b]) }
+assert M { always (all b: Box | no nested[b]) }
+assert N { always (all b: Box | seen[b, b.held] = b.held) }
+assert O { always (all b: Box | seen[b, b.pick] = b.pick) }
+// 偽になるもの（反例が出る）: 将来保持する・直前に保持していた・since のもの
+assert Q { always (all b: Box | willHold[b] in b.held) }
+assert R { always (all b: Box | lastHeld[b] in b.held) }
+assert S { always (all b: Box | no sincePick[b]) }
+assert T { always (all b: Box | guarded[b] != b.held) }
+assert U { always (all b: Box | b.held' in nextEver[b]) }
+assert V { always (all b: Box | nextEver[b] in b.held') }
+check A for exactly 1 Box, 2 Item, 4 steps
+check B for exactly 1 Box, 2 Item, 4 steps
+check C for exactly 1 Box, 2 Item, 4 steps
+check D for exactly 1 Box, 2 Item, 4 steps
+check E for exactly 1 Box, 2 Item, 4 steps
+check F for exactly 1 Box, 2 Item, 4 steps
+check G for exactly 1 Box, 2 Item, 4 steps
+check H for exactly 1 Box, 2 Item, 4 steps
+check I for exactly 1 Box, 2 Item, 4 steps
+check J for exactly 1 Box, 2 Item, 4 steps
+check K for exactly 1 Box, 2 Item, 4 steps
+check L for exactly 1 Box, 2 Item, 4 steps
+check M for exactly 1 Box, 2 Item, 4 steps
+check N for exactly 1 Box, 2 Item, 4 steps
+check O for exactly 1 Box, 2 Item, 4 steps
+check Q for exactly 1 Box, 2 Item, 4 steps
+check R for exactly 1 Box, 2 Item, 4 steps
+check S for exactly 1 Box, 2 Item, 4 steps
+check T for exactly 1 Box, 2 Item, 4 steps
+check U for exactly 1 Box, 2 Item, 4 steps
+check V for exactly 1 Box, 2 Item, 4 steps
+// 集合の引数は呼び出しの時刻の値（`b.pick` をいま選んでいて、その品物を前に持っていた）
+run { eventually (some b: Box | some seen[b, b.pick] and no b.held) } for exactly 1 Box, 2 Item, 4 steps
+run { eventually (some b: Box | some b.pick and no (seen[b, b.pick] & b.held) and some everHeld[b]) } for exactly 1 Box, 2 Item, 4 steps
+run { eventually (some b: Box | some dropped[b]) } for exactly 1 Box, 2 Item, 4 steps
+run { eventually (some b: Box | some mixed[b] and some sincePick[b]) } for exactly 1 Box, 2 Item, 5 steps
+run { eventually (some b: Box | some nested[b]) } for exactly 1 Box, 2 Item, 5 steps

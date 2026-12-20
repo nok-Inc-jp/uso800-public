@@ -1,0 +1,6 @@
+// 目的: test expect は期待が外れたときに不合格として終了コードに出ること（空振りで通らないこと）を確かめます。
+// 下の 1 件は sat なのに unsat と書いてあるので、test は失敗します。
+sig A {}
+test expect {
+  wrongExpectation: { some A } for 3 is unsat
+}

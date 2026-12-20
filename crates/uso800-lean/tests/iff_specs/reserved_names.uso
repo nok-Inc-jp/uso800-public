@@ -1,0 +1,6 @@
+// bugs.md B19（S3）の回帰: Lean の予約語（`matches`・`at`・`by`・`then`・`do`・`match`）を名前にする。
+sig A { at: set A, by: lone A }
+pred matches[a: A] { some a.at }
+pred then[do: A] { some do.by }
+fun match[a: A]: set A { a.at }
+check { all a: A | matches[a] implies then[a] } for 2

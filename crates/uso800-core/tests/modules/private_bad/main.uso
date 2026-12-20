@@ -1,0 +1,5 @@
+// expect: -
+// expect-diag: E0805, E0805
+open lib/secret
+check { all x: Public | internal[x] }
+check { no secret/Hidden }

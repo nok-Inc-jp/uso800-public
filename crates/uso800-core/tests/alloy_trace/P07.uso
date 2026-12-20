@@ -1,0 +1,7 @@
+// alloy: P07 トップレベルのマクロ
+// expect: ok, violation
+sig A { r: set A }
+let out[x] = x.r
+let two[x] = out[out[x]]
+check { all x: A | out[x] = x.r } for 3
+check { all x: A | two[x] = x.r } for 3

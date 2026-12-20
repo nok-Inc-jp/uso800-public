@@ -1,0 +1,9 @@
+// EL-23（Electrum E10）の裏側: `option symmetry = off` で対称性の除去を切った版。
+// 確かめる意味: 切ると、原子の名前を入れ替えただけの解が別の解として 2 件数えられる（el23-symmetry-on.uso は 1 件）。
+
+option symmetry = off
+sig N {}
+one sig W { var m: set N }
+init { #W.m = 1 }
+
+run OneIn { some W.m } for exactly 2 N, 1 W, 1 steps

@@ -1,0 +1,4 @@
+// expect: -
+// expect-diag: E0807
+module main[S]
+sig A {}

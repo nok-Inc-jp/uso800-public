@@ -1,0 +1,14 @@
+// 整数の原子が宇宙に入るかが、コマンドごとに違う仕様（Round 15）。uso800 は、コマンドから届く式に `Int` の集合などが
+// あるときだけ宇宙に整数の原子を入れる（Round 11 の「意味の違い」2）。Lean の構造体は `ints : Bool` を持ち、
+// コマンドの文脈 `ctx_k` で、宇宙 `m.allM` に整数のすべての値を入れるかを決める
+sig A { next: lone A }
+pred hasInt { some i: Int | i = i }
+
+// 整数の原子が入らない: univ は A の原子だけ
+check { all x: univ | x in A } for 2 A, 3 bits
+check { univ = A } for 2 A, 3 bits
+run { some x: univ | x in A and some x.next } for 2 A, 3 bits
+// 整数の原子が入る: univ は A の原子と整数
+check { all x: univ | x in A + Int } for 2 A, 3 bits
+run { hasInt and some x: univ | not (x in A) } for 2 A, 3 bits
+run hasInt for 2 A, 3 bits

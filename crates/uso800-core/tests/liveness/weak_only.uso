@@ -1,0 +1,12 @@
+// expect: violated:2, violated:2
+// go は、旗 t が立っているときだけ実行できる。flip は t を交互に立てる。
+// go が弱い公平性だけだと、go は「ずっと実行できる」わけではない（t が下りる）ので、flip を繰り返すだけで go を一度も実行しない
+// トレースが公平になり、反例になる。
+one sig S { var t: lone S, var done: lone S }
+init { no S.t  no S.done }
+fair action flip[s: S] { (some s.t) iff (no s.t') }
+fair action go[s: S] { some s.t  no s.done  s.done' = s }
+assert Done { eventually (some S.done) }
+check Done for 1 S, unbounded steps
+assert Done2 { always eventually (some S.done) }
+check Done2 for 1 S, unbounded steps

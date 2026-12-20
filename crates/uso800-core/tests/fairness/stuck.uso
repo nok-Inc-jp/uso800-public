@@ -1,0 +1,15 @@
+// expect: ok, unsat
+// expect-off: violation, sat
+// ガードは成り立つのに本体が矛盾する公平な操作: 「実行できる」はガードで決めるので、いつも実行できるのに
+// 実行されない。公平なトレースが 1 つもなく、どんな検査も空振りになる（E0331 の警告が付く）。
+one sig Flag {}
+sig P { var up: set Flag }
+init { no up }
+fair action stuck[p: P] {
+  no p.up
+  p.up' = Flag
+  no p.up'
+}
+assert Anything { (always (all p: P | no p.up)) and eventually (some p: P | some p.up) }
+check Anything for exactly 1 P, 3 steps
+run { } for exactly 1 P, 3 steps

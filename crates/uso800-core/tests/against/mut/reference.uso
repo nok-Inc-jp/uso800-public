@@ -1,0 +1,8 @@
+// 変異テストの参照: 文書とユーザー。持っているものは読める・自分が自分の上司ではない
+sig Doc {}
+sig User { reads: set Doc, owns: set Doc, boss: lone User }
+
+invariant OwnersCanRead { all u: User | u.owns in u.reads }
+invariant NoSelfBoss { no u: User | u = u.boss }
+
+pred canRead[u: User, d: Doc] { d in u.reads }

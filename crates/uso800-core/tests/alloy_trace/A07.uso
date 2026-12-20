@@ -1,0 +1,10 @@
+// alloy: A07 unsat core（矛盾の原因）
+// expect: ok, unsat
+// 前提（invariant P と Q）だけで矛盾する仕様。check は空振り（E0331）、run は例なし。
+// 空振りのときは前提だけで原因を判定するので、P と Q はどちらも must になる
+sig A {}
+invariant P { some A }
+invariant Q { no A }
+assert T { some A }
+check T for 2
+run {} for 2

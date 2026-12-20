@@ -1,0 +1,22 @@
+// 手引きの 2.4: 失敗しても終了コードが 0 の型
+// 2 つの段を続けて呼ぶスクリプト。実物は「最後に呼んだ段の終了コード」だけを返す（先の段の失敗は消える）。
+// 事実（exit-code-chain.json）: 1 つ目の段は失敗（1）、2 つ目の段は成功（0）
+
+sig Stage { code: one Int }
+one sig Script { first: one Stage, second: one Stage }
+
+// 実物: 最後の段の終了コードだけを返す
+fun reportedAsIs: Int { Script.second.code }
+// 直した版: 先に失敗した段の終了コードを保つ
+fun reportedFixed: Int { Script.first.code != 0 => Script.first.code else Script.second.code }
+
+// 約束: どれかの段が失敗したら、スクリプト全体も 0 でない
+assert AsIsReportsFailure {
+  (Script.first.code != 0 or Script.second.code != 0) implies reportedAsIs != 0
+}
+assert FixedReportsFailure {
+  (Script.first.code != 0 or Script.second.code != 0) implies reportedFixed != 0
+}
+
+check AsIsReportsFailure for 2 Stage, 4 bits
+check FixedReportsFailure for 2 Stage, 4 bits

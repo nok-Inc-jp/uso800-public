@@ -1,0 +1,10 @@
+// Round 25: 原子と整数が混ざる列（`seq (Item + Int)`）を引数に取る操作。要素の宇宙は `m.allM`（`α ⊕ BitVec N`）。
+sig Item {}
+sig Box { var items: seq (Item + Int) }
+action load[b: Box, s: seq (Item + Int)] { b.items' = s }
+init { all b: Box | no b.items }
+assert Short { always (all b: Box | #b.items < 1) }
+assert Empty { always (all b: Box | no b.items) }
+check Short for exactly 1 Box, exactly 1 Item, 2 bits, 2 seq, 3 steps
+check Empty for exactly 1 Box, exactly 1 Item, 2 bits, 2 seq, 3 steps
+run { eventually (some b: Box | #b.items = 1) } for exactly 1 Box, exactly 1 Item, 2 bits, 2 seq, 3 steps

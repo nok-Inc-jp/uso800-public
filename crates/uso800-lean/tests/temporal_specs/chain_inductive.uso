@@ -1,0 +1,18 @@
+// 帰納的でない表明の題材: 到達できる状態ではいつも成り立つが、到達できない状態から崩れる（step の CTI）。
+// Strong は補助の条件を足して強めたもので、範囲内で帰納的
+enum Flag { Off, On }
+one sig Chain { var a: one Flag, var b: one Flag, var c: one Flag }
+
+init { Chain.a = Off and Chain.b = Off and Chain.c = Off }
+
+action s1 { Chain.a = Off  Chain.a' = On }
+action s2 { Chain.a = On  Chain.b = Off  Chain.b' = On }
+action s3 { Chain.b = On  Chain.c = Off  Chain.c' = On }
+
+assert Weak { always (Chain.c = On implies Chain.a = On) }
+assert Strong { always ((Chain.b = On implies Chain.a = On) and (Chain.c = On implies Chain.b = On)) }
+
+check Weak for 1 Chain, 4 steps
+check inductive Weak for 1 Chain
+check Strong for 1 Chain, 4 steps
+check inductive Strong for 1 Chain

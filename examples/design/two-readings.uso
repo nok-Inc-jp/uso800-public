@@ -1,0 +1,28 @@
+// 1 つの決まりの 2 通りの読み方を比べる定型（docs/guide/design-verification.md の 5 章）。
+// 決まりの文: 「出荷された注文には、品物がある」。
+//   Doc  … 文書の意図の読み方。出荷済み（Shipped）の注文だけを見る
+//   Impl … 実装に近い読み方。支払い済み（Paid）以降の注文を見る
+// 2 つの述語の関係（同値・強い・弱い・比べられない）は、2 つの向きの含意で決まる。向きごとに、
+// 「成り立つ」か「反例（違いの例）」かが、`test` の結果に出る。
+
+enum Status { Draft, Paid, Shipped }
+sig Item {}
+sig Order { status: one Status, items: set Item }
+
+pred Doc  { all o: Order | o.status = Shipped implies some o.items }
+pred Impl { all o: Order | o.status in Paid + Shipped implies some o.items }
+
+// Impl ならば Doc（Impl は Doc より強い）。成り立つ
+assert ImplIsStrongerOrEqual: Impl is sufficient for Doc for 3
+// Doc ならば Impl は成り立たない。違いの例（Paid で品物のない注文）が反例になる
+test expect {
+  docDoesNotImplyImpl: { Doc and not Impl } for 3 is sat
+  implDoesImplyDoc:    { Impl and not Doc } for 3 is unsat
+}
+
+// 比べられない読み方（どちらの向きにも違いの例がある）の見本: Order が Paid のときだけ品物を要求する読み方
+pred PaidOnly { all o: Order | o.status = Paid implies some o.items }
+test expect {
+  paidOnlyNotWeaker:   { Doc and not PaidOnly } for 3 is sat
+  paidOnlyNotStronger: { PaidOnly and not Doc } for 3 is sat
+}

@@ -1,0 +1,35 @@
+// 参照より強い仕様: 全員が何か読める、を足した
+sig Doc {}
+sig User { reads: set Doc, owns: set Doc }
+
+invariant OwnersCanRead { all u: User | u.owns in u.reads }
+invariant EveryoneReads { all u: User | some u.reads }
+
+pred canRead[u: User, d: Doc] { d in u.reads }
+pred isOwner[u: User, d: Doc] { d in u.owns }
+pred SomeRead { some u: User | some u.reads }
+pred SomeOwn  { some u: User | some u.owns }
+
+test expect {
+  ownerAlwaysReads: { some u: User, d: Doc | isOwner[u, d] and not canRead[u, d] } for 3 is unsat
+  readWithoutOwning: { some u: User, d: Doc | canRead[u, d] and not isOwner[u, d] } for 3 is sat
+  someoneReadsNothing: { some u: User | no u.reads } for 3 is sat
+  manyOwned: { some u: User | #u.owns > 1 } for 3 is sat
+  everyoneReadsSomething: { some u: User | no u.reads } for 3 is unsat
+}
+
+assert SomeOwn is sufficient for SomeRead for 3
+assert ownerNeedsDoc: { some Doc } is necessary for { some u: User | some u.owns } for 3
+
+example ownsWithoutReading is { some u: User | not (u.owns in u.reads) } for {
+  User = `U0
+  Doc = `D0
+  owns = `U0 -> `D0
+  reads = none -> none
+}
+example ownerReads is { all u: User, d: Doc | isOwner[u, d] implies canRead[u, d] } for {
+  User = `U0
+  Doc = `D0
+  owns = `U0 -> `D0
+  reads = `U0 -> `D0
+}

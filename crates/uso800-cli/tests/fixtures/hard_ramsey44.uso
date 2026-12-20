@@ -1,0 +1,8 @@
+// 時間の上限（--timeout）のテスト用（CaDiCaL でも重いもの）。18 点の完全グラフの辺を 2 色で塗り、
+// どちらの色にも 4 点の完全部分グラフ（同色の K4）がない塗り方を探す（Ramsey の R(4,4) = 18 なので解はなく、証明は重い）
+sig N { r: set N, b: set N }
+pred sym { all x, y: N | (y in x.r iff x in y.r) and (y in x.b iff x in y.b) }
+pred colored { all disj x, y: N | (y in x.r) or (y in x.b) }
+pred nok4 { all disj x, y, z, w: N | not (y in x.r and z in x.r and w in x.r and z in y.r and w in y.r and w in z.r) and not (y in x.b and z in x.b and w in x.b and z in y.b and w in y.b and w in z.b) }
+run { sym and colored and nok4 } for exactly 18 N
+check { not (sym and colored and nok4) } for exactly 18 N

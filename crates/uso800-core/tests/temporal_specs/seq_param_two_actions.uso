@@ -1,0 +1,12 @@
+// 列の引数を持つ操作が 2 つ（Alloy へは、毎ステップ自由な var のフィールドとして書き出す）。ガードで列を絞る
+// expect: ok, violation, sat, violation
+sig Item {}
+sig Buf { var data: seq Item, var log: seq Item }
+init { all b: Buf | isEmpty[b.data] and isEmpty[b.log] }
+action put[b: Buf, s: seq Item] { some s and #s <= 2 and b.data' = s }
+action copy[b: Buf, s: seq Item, e: Item] { s = b.data and some s and b.log' = add[s, e] }
+
+check { always all b: Buf | #b.data <= 2 } for 1 Buf, 2 Item, 4 steps, 3 seq
+check { always all b: Buf | #b.log <= 2 } for 1 Buf, 2 Item, 5 steps, 3 seq
+run { eventually some b: Buf | #b.log = 2 } for 1 Buf, 2 Item, 4 steps, 3 seq
+check { always all b: Buf | no b.log } for 1 Buf, 2 Item, 4 steps, 3 seq

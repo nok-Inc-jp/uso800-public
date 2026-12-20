@@ -1,0 +1,7 @@
+{
+  "sigs": { "Mod": ["main", "api", "util", "cycA", "cycB", "unused"] },
+  "fields": {
+    "imports": [["main", "api"], ["api", "util"], ["api", "cycA"], ["cycA", "cycB"], ["cycB", "cycA"]],
+    "start": [["@Entry", "main"]]
+  }
+}

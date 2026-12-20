@@ -1,0 +1,14 @@
+// 時間の上限（--timeout）の、部分ログの埋め方の数え上げ（trace --next）のテスト用。
+// 最初の埋め方はすぐ見つかる（mode が空で、色を全部空にする）が、「これ以外の埋め方がない」ことの証明が重い
+// （mode が空でなければ、17 点の完全グラフの辺を 3 色で塗り、同じ色の三角形がない塗り方が要る。
+// Ramsey の R(3,3,3) = 17 なので解はない）
+sig N { r: set N, g: set N, b: set N }
+sig Sw { mode: lone Sw }
+invariant Off { all s: Sw | no s.mode implies (no r and no g and no b) }
+invariant On {
+  all s: Sw | some s.mode implies (
+    (all x, y: N | (y in x.r iff x in y.r) and (y in x.g iff x in y.g) and (y in x.b iff x in y.b))
+    and (all disj x, y: N | (y in x.r) or (y in x.g) or (y in x.b))
+    and (all disj x, y, z: N | not (y in x.r and z in y.r and z in x.r) and not (y in x.g and z in y.g and z in x.g) and not (y in x.b and z in y.b and z in x.b))
+  )
+}

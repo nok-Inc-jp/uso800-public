@@ -1,0 +1,3 @@
+// expect: E0314
+sig A {}
+example ex is { some A } for { A = A }

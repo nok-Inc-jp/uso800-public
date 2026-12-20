@@ -1,0 +1,13 @@
+// QN-05: 集合と列。Set は sig と関係の式（+ - & in #）、List は seq（first・last・add・長さ）で表します。
+sig A {}
+sig Q { items: seq A }
+
+test expect {
+  setAlgebra: { all a, b: A | #(a + b) <= 2 and (a + b) - b in a } for 3 is theorem
+  setUnionCard: { some disj a, b: A | #(a + b) = 2 } for 2 is sat
+  noThreeInTwo: { some disj a, b, c: A | #(a + b + c) = 3 } for 2 is unsat
+  // 列は添字 0 から連続し、add は末尾に足す
+  seqAdd: { all q: Q, e: A | #q.items < 3 implies last[add[q.items, e]] = e } for 3 but 3 seq is theorem
+  seqCanHaveTwo: { some q: Q | #inds[q.items] = 2 } for 3 is sat
+  seqNoGap: { some q: Q | 1 in inds[q.items] and not (0 in inds[q.items]) } for 3 is unsat
+}

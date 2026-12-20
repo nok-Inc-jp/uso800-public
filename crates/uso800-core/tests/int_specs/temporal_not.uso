@@ -1,0 +1,9 @@
+// 時相演算子と否定の組み合わせ（until・after・eventually）
+// expect: sat, sat, ok, ok
+sig Counter { var n: one Int }
+init { all c: Counter | c.n = 0 }
+action inc[c: Counter] { c.n' = plus[c.n, 1] }
+run { not ((all c: Counter | c.n < 2) until (some c: Counter | c.n = 3)) } for 1 Counter, 6 steps, 3 bits
+run { not eventually (some c: Counter | c.n > 1) } for 1 Counter, 5 steps, 4 bits
+check { (some c: Counter | c.n = 0) until (some c: Counter | c.n > 0) implies eventually some c: Counter | c.n > 0 } for 1 Counter, 6 steps, 4 bits
+check { always (all c: Counter | after (c.n >= c.n)) } for 1 Counter, 4 steps, 3 bits

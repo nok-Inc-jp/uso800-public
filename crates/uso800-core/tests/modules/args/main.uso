@@ -1,0 +1,6 @@
+// expect: -
+// expect-diag: E0806, E0806, E0806
+open lib/box
+open lib/box[A, A]
+open lib/box[Missing]
+sig A {}

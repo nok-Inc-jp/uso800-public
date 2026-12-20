@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "uso800": {
+      "command": "uso800",
+      "args": ["mcp"]
+    }
+  }
+}

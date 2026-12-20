@@ -1,0 +1,14 @@
+// 文字列リテラルは文字列の原子（同じ文字列は同じ原子）。`String` はその集合
+// expect: sat, ok, unsat, sat, ok, ok, sat, unsat, ok
+sig A { name: one String }
+run { some a: A | a.name = "x" } for 3
+check { all a: A | a.name = "x" implies a.name != "y" } for 3
+run { some a: A | a.name = "x" and a.name = "y" } for 3
+// 違う A が同じ名前を持ってよい（`String` に入るのは、そのコマンドから届くリテラルだけ。Alloy と同じ）
+run { some disj a, b: A | a.name = b.name and a.name = "x" } for 2
+check { all a: A | one a.name } for 3
+// String は仕様に出てきた文字列だけ（x と y）
+check { String = "x" + "y" } for 3
+run { #String = 2 and "x" != "y" } for 1
+run { #String = 3 and "x" != "y" } for 1
+check { "x" != "y" and "x" = "x" } for 1

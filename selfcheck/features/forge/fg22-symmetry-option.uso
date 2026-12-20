@@ -1,0 +1,8 @@
+// 目的: Forge の sb（対称性の除去）に当たる option symmetry の意味を確かめます。
+// 除去を切っても、解があるか・ないかの答えは変わりません（解の数え上げだけが変わる）。
+option symmetry = off
+sig A { f: lone A }
+test expect {
+  satWithoutSymmetry:   { some a: A | some a.f } for 3 is sat
+  unsatWithoutSymmetry: { some a: A | #a.f = 2 } for 3 is unsat
+}

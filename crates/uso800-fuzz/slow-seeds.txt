@@ -1,0 +1,14 @@
+# ファザーの種（`.uso`）から外す、重い題材の一覧（Round 85）。
+#
+# ファザー（fuzz_cli・fuzz_mcp・fuzz_spec）は時間の上限を付けずに check を呼び、見張りが 60 秒で止める。
+# debug の check（事実なし）で 10 秒を超える題材は、変異のあとの入力が見張りに掛かることがある。
+# 題材が増えると乱数の選び方がずれて、前からある重い題材が急に選ばれる（Round 84 の関門で ある事例の
+# credit.uso、続けて ある事例の ledger.uso が当たった）。
+# `-slow.uso`・`hard_*.uso` と同じ扱いを、名前を変えずに一覧で行う（参照が多い題材の名前を変えないため）。
+# 1 行に 1 つ、リポジトリの根からのパス。`#` から後は書き添え。
+# 作り直し: debug の `uso800 check FILE --plain` が 10 秒以上かかるものを足す（測り方は docs/decisions.md の Round 85）。
+crates/uso800-core/tests/alloy_classics/family.uso
+crates/uso800-core/tests/alloy_classics/queens6.uso
+crates/uso800-lean/tests/int_specs/account.uso
+crates/uso800-lean/tests/int_specs/inductive.uso
+crates/uso800-lean/tests/int_specs/pairs.uso

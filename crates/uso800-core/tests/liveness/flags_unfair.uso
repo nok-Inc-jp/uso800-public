@@ -1,0 +1,10 @@
+// expect: violated:1, violated:1
+// 公平性なし: 何もせずに止まり続けるトレースが反例になる。
+one sig S { var x: lone S, var y: lone S }
+init { no S.x  no S.y }
+action setx[s: S] { no s.x  s.x' = s }
+action sety[s: S] { no s.y  s.y' = s }
+assert Both { eventually (some S.x and some S.y) }
+check Both for 1 S, unbounded steps
+assert Stay { always eventually (some S.x) }
+check Stay for 1 S, unbounded steps

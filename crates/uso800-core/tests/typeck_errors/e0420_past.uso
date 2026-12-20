@@ -1,0 +1,4 @@
+// expect: E0420
+sig A { var f: set A }
+assert Past { always (all a: A | some a.f implies once some a.f) }
+check inductive Past for 2

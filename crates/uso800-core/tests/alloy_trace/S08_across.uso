@@ -1,0 +1,8 @@
+// alloy: S08 disj フィールド（`f: disj one B` は持ち主ごとに別の値）
+// expect: unsat, sat, ok
+// `f: disj one B`: 持ち主が違えば f の値も違う。3 つの持ち主には 3 つの B が要る
+sig B {}
+sig A { f: disj one B }
+run { some disj a, b, c: A | some a } for 3 but 2 B
+run { some disj a, b, c: A | some a } for 3 but 3 B
+check { all disj a, b: A | a.f != b.f } for 3

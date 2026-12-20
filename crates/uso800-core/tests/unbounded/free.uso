@@ -1,0 +1,11 @@
+// expect: violated:2, holds:1
+// action がない仕様は、遷移に制約がない（どの状態にも動ける）。2 つ目は invariant があるので、状態は 1 つだけ。
+sig A { var f: lone A }
+init { no A.f }
+assert NoF { always no A.f }
+check NoF for 1 A, unbounded steps
+sig B { var g: lone B }
+init { no B.g }
+invariant { no B.g }
+assert NoG { always no B.g }
+check NoG for 2 B, unbounded steps

@@ -1,0 +1,8 @@
+// QN-16: enabled(A)（その状態で起こせる操作）。uso800 enabled が、run の例の状態ごとに、ガードを満たす操作と引数の数を出します。
+enum Status { Unpaid, Paid, Shipped }
+sig Order { var status: one Status }
+init { all o: Order | o.status = Unpaid }
+action pay[o: Order]  { o.status = Unpaid  o.status' = Paid }
+action ship[o: Order] { o.status = Paid    o.status' = Shipped }
+
+run Shipping { some o: Order | eventually o.status = Shipped } for exactly 1 Order, 4 steps

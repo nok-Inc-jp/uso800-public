@@ -1,0 +1,19 @@
+// expect: ok, sat, sat, unsat, sat
+// 非決定的な更新（o.status' in A + B）と、行単位のフレーム
+enum V { A, B, C }
+sig X { var v: one V }
+
+init { all x: X | x.v = A }
+
+action step[x: X] {
+  x.v' in A + B
+}
+
+// C にはならない
+check { always all x: X | x.v in A + B } for 2 X, 5 steps
+// A から B にも、A のままにもなれる（別のトレースで）
+run { some x: X | x.v = A and after x.v = B } for 2 X, 3 steps
+run { some x: X | x.v = A and after x.v = A } for 2 X, 3 steps
+// 1 ステップで 2 つの X が同時に B にはならない
+run { some x, y: X | x != y and x.v = A and y.v = A and after (x.v = B and y.v = B) } for 2 X, 3 steps
+run { some x, y: X | x != y and eventually (x.v = B and y.v = B) } for 2 X, 4 steps

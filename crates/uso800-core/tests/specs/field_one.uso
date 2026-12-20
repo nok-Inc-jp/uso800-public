@@ -1,0 +1,11 @@
+// フィールドの多重度 one（既定）
+// expect: ok, violation, violation, sat, unsat, sat
+sig B {}
+sig A { f: one B }
+
+check { all a: A | one a.f } for 3
+check { all a: A | no a.f } for 3
+check { some A } for 3
+run { no A } for 3
+run { some A and no B } for 3
+run { some a: A | some a.f } for 3

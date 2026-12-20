@@ -1,0 +1,6 @@
+// bugs.md B18（selfcheck.md 4.7 の S2）の回帰: ガードのある `all` の本体の `iff`（enum と lone の組み合わせ）。
+enum Change {Added,Removed,Changed}
+enum Class {Stronger,Weaker}
+sig Item { change: one Change, class: lone Class }
+invariant X { all i: Item | (some i.class) iff i.change = Changed }
+test expect { t: { some Item } for 2 Item is sat }

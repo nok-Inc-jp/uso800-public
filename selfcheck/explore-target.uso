@@ -1,0 +1,14 @@
+// uso800 で uso800 を検査する（1 の実装側）: 探索の操作の「個数」を確かめる、小さな対象の仕様
+//
+// 状態 0・1 は W 以外（X・Y のどちらか）、状態 2 で初めて W になる。遷移は自由。
+// 長さ 3 の最短の解は、2 * 2 * （戻り先 3 通り）= 12 個。
+// 個数の予想は selfcheck/explore-lasso.uso（モデル）が出し、scripts/selfcheck-explore-test.mjs が
+// 実装（`uso800 run --fork K`・`--new init|config|trace`）と比べる。
+
+enum Val { X, Y, W }
+
+one sig S { var v: one Val }
+
+run Goal {
+  not (S.v = W) and after (not (S.v = W) and after (S.v = W))
+} for 3 steps

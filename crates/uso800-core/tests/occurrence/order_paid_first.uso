@@ -1,0 +1,30 @@
+// expect: ok, ok, violation, violation, violation, sat, sat, unsat
+// 注文の「起きたこと」についての性質（Round 26。grammar 21 章）。`ship[o]` は「いまの位置からの遷移が ship を o で実行したもの」。
+enum Status { Unpaid, Paid, Shipped, Cancelled }
+sig Order { var status: one Status, var note: lone Order }
+init { all o: Order | o.status = Unpaid and no o.note }
+action pay[o: Order] { o.status = Unpaid  o.status' = Paid }
+action ship[o: Order] { o.status = Paid  o.status' = Shipped }
+action cancel[o: Order] { o.status in Unpaid + Paid  o.status' = Cancelled }
+action mark[o: Order] { o.note' = o }
+
+// 出荷は支払いのあとだけ（`once` は今の位置の遷移も含むが、pay と ship は同じ遷移では起きない）
+assert PaidFirst { always (all o: Order | ship[o] implies once pay[o]) }
+// 厳密に前の遷移（before once）で言っても成り立つ
+assert PaidStrictlyBefore { always (all o: Order | ship[o] implies before once pay[o]) }
+// 嘘: 出荷の前に、必ずキャンセルがある
+assert ShipAfterCancel { always (all o: Order | ship[o] implies once cancel[o]) }
+// 嘘: 支払ったら、すぐ次の遷移で出荷される（ほかの操作や stuttering が挟まるので破れる）
+assert PayThenShip { always (all o: Order | pay[o] implies after ship[o]) }
+// 嘘: 支払いは、いつかかならず出荷に続く（キャンセルできる）
+assert PayEventuallyShip { always (all o: Order | pay[o] implies eventually ship[o]) }
+
+check PaidFirst for 2 Order, 6 steps
+check PaidStrictlyBefore for 2 Order, 6 steps
+check ShipAfterCancel for 2 Order, 6 steps
+check PayThenShip for 2 Order, 6 steps
+check PayEventuallyShip for 2 Order, 6 steps
+run { eventually (some o: Order | pay[o] and after ship[o]) } for 2 Order, 6 steps
+run { eventually (some o: Order | mark[o]) } for 2 Order, 4 steps
+// 同じ注文を 2 度出荷することはできない（ship は Paid からだけ）
+run { eventually (some o: Order | ship[o] and after (eventually ship[o])) } for 2 Order, 8 steps

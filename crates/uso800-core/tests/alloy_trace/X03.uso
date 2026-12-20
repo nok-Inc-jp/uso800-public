@@ -1,0 +1,10 @@
+// alloy: X03 デッドロック検査（check deadlock、stuttering は既定で許す）
+// expect: deadlock, sat, violation
+enum S { U, V }
+sig O { var st: one S }
+invariant { some O }
+init { all o: O | o.st = U }
+action go[o: O] { o.st = U  o.st' = V }
+check deadlock for 2, 4 steps          // go を全員に 1 回ずつしたあと動けない
+run { always some o: O | o.st = U } for 1, 3 steps      // 動かず居続けられる（stuttering）
+check { eventually some o: O | o.st = V } for 1, 3 steps

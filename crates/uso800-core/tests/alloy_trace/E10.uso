@@ -1,0 +1,9 @@
+// alloy: E10 定数（univ, none, iden）
+// expect: ok, ok, ok, ok, ok, violation
+sig A { r: set A }
+check { univ = A } for 3
+check { no none } for 3
+check { iden in A -> A } for 3
+check { iden = {x, y: A | x = y} } for 3
+check { A in univ } for 3
+check { some none } for 3

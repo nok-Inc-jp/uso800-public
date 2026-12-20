@@ -1,0 +1,7 @@
+// alloy: I03 比較
+// expect: ok, violation, ok, violation
+sig A {}
+check { 1 < 2 and 2 > 1 and 2 <= 2 and 2 >= 2 } for 4 bits
+check { 1 > 2 } for 4 bits
+check { -1 < 0 } for 4 bits
+check { 2 <= 1 } for 4 bits

@@ -1,0 +1,15 @@
+// alloy: S04 部分集合シグネチャ（one・lone・some）
+// expect: ok, ok, ok, ok, sat, violation, violation, unsat
+// `one sig O in A` は O がちょうど 1 つ（専用の原子ではなく、A の原子のうちの 1 つ）
+sig A {}
+one sig O in A {}
+lone sig L in A {}
+some sig S in A {}
+check { one O } for 3
+check { lone L } for 3
+check { some S } for 3
+check { O + L + S in A } for 3
+run { no (O & S) and some A - O - S } for 3
+check { no (O & S) } for 3
+check { O in L } for 3
+run { no A and some O } for 3

@@ -1,0 +1,17 @@
+// QN-14: 時相の性質（always・eventually・after・leadsTo）。leadsTo（P ~> Q）は always (P implies eventually Q) と書けます。
+enum Phase { Idle, Busy, Done }
+one sig J { var ph: one Phase }
+init { J.ph = Idle }
+fair action start[j: J]  { j.ph = Idle  j.ph' = Busy }
+fair action finish[j: J] { j.ph = Busy  j.ph' = Done }
+
+// 成り立つ: Idle ならいつか Done（leadsTo。公平性があるので止まらない）
+assert IdleLeadsToDone { always (J.ph = Idle implies eventually J.ph = Done) }
+// 成り立つ: Done は終わり（always の入れ子）
+assert DoneIsFinal { always (J.ph = Done implies always J.ph = Done) }
+// 嘘: Idle の次の状態がすぐ Done（after は 1 歩先。Busy を経由するので破れる）
+assert IdleThenDone { always (J.ph = Idle implies after J.ph = Done) }
+
+check IdleLeadsToDone for 2, 8 steps
+check DoneIsFinal for 2, 8 steps
+check IdleThenDone for 2, 8 steps

@@ -1,0 +1,7 @@
+// 目的: sufficient / necessary が、成り立たない関係では不合格になること（反例つき）を確かめます。
+sig Node { next: lone Node }
+pred hasNext { some n: Node | some n.next }
+pred nonEmpty { some Node }
+
+// nonEmpty だけでは hasNext にならない（Node が 1 つで next が空の解）
+assert nonEmpty is sufficient for hasNext for 3

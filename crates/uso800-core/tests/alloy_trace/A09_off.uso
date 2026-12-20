@@ -1,0 +1,9 @@
+// alloy: A09 対称性除去の設定（切った場合）
+// expect: sat, ok, unsat, ok
+// `option symmetry = off`: stats.symmetry_breaking が false。答えは `A09.uso` と同じ
+option symmetry = off
+sig A { r: set A }
+run { some r } for 3
+check { all a: A | a.r in A } for 3
+run { some a: A | a in a >> ^r and no a.r } for 4
+check { no a: A | a in a >> ^r and not (a in a >> ^r) } for 4

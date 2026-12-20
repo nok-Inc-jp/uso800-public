@@ -1,0 +1,20 @@
+// inst: 注文と商品の部分インスタンス（下界・上界・ちょうどの 3 つ）
+// expect: sat, unsat, ok, violation, sat, unsat, sat
+sig Item {}
+sig Order { items: set Item, next: lone Order }
+invariant NoSelfNext { all o: Order | o.next != o }
+
+inst Two {
+  Order = `o1 + `o2
+  Item in `i1 + `i2
+  items ni `o1 -> `i1
+  next in `o1 -> `o2
+}
+
+run { some next } for 4, inst Two
+run { some o: Order | o in o.next } for 4, inst Two
+check { all o: Order | some o.items implies some Item } for 3, inst Two
+check { all o: Order | some o.items } for 3, inst Two
+run { Order = Order } for inst Two
+run { #Order = 3 } for inst Two
+run { some o: Order | no o.items and no o.next } for 3 but inst Two

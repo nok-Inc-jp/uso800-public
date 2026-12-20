@@ -1,0 +1,9 @@
+// alloy: E01 和・積・差
+// expect: ok, ok, violation, ok, ok, violation
+sig A { r: set A, s: set A }
+check { (r + s) & r = r } for 3
+check { r - s in r } for 3
+check { r - s = r } for 3
+check { (r & s) in r + s } for 3
+check { no ((r - s) & s) } for 3
+check { r + s = r } for 3

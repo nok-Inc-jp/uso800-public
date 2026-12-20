@@ -1,0 +1,13 @@
+// Round 17: 整数の仕様（カウンタ）で過去の演算子を使う。桁あふれ（reject は未定義、wrap は巻き戻り）と過去の組み合わせ。
+option overflow = reject
+sig Counter { var n: one Int }
+init { all c: Counter | c.n = 0 }
+action inc[c: Counter] { c.n' = plus[c.n, 1] }
+check { always (all c: Counter | c.n = 2 implies once (c.n = 1)) } for 1 Counter, 6 steps, 4 bits
+check { always (all c: Counter | c.n = 2 implies before (c.n = 1)) } for 1 Counter, 6 steps, 4 bits
+check { always (all c: Counter | c.n > 0 implies historically (c.n >= 0)) } for 1 Counter, 6 steps, 4 bits
+check { always (all c: Counter | c.n = 3 implies once (c.n = 3 and before (c.n = 3))) } for 1 Counter, 6 steps, 4 bits
+check { always (all c: Counter | (c.n >= 1) since (c.n = 1) implies c.n >= 1) } for 1 Counter, 6 steps, 4 bits
+check { always (all c: Counter | c.n < 3) } for 1 Counter, 6 steps, 4 bits
+run { eventually (some c: Counter | c.n = 3 and historically (c.n < 3 or c.n = 3)) } for 1 Counter, 6 steps, 4 bits
+run { eventually (some c: Counter | c.n = 2 and before (c.n = 1) and once (c.n = 0)) } for 1 Counter, 6 steps, 4 bits

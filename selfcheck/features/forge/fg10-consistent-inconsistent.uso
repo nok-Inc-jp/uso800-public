@@ -1,0 +1,8 @@
+// 目的: Forge の is consistent with / is inconsistent with の意味を確かめます。
+// consistent は同時に満たせる解が 1 つはあること（空振りの検出）、inconsistent は同時に満たせないこと。
+sig A {}
+pred empty { no A }
+pred some1 { some A }
+pred two { #A = 2 }
+assert some1 is consistent with two for 3
+assert empty is inconsistent with some1 for 3

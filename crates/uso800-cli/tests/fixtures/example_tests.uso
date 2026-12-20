@@ -1,0 +1,13 @@
+// example: 満たす例 1 件と、満たさない例 2 件（invariant に反する・本体に反する）。終了コードは 1
+sig A {}
+invariant AtMostOne { lone A }
+
+example fits is { some A } for {
+  A = `A0
+}
+example two is { some A } for {
+  A = `A0 + `A1
+}
+example body is { no A } for {
+  A = `A0
+}

@@ -1,0 +1,27 @@
+// EL-05（Electrum E03 の `releases`）の証拠。
+// 確かめる意味: `P releases Q` は `not (not P until not Q)`。P が成り立つ状態（を含む）まで Q がずっと成り立つか、P が一度も起きなければ Q がずっと成り立つ。
+// 成り立つべき: 双対の式、Q がずっと成り立てば releases。
+// 成り立たないべき: P が起きる前に Q が途切れる実行は releases にならない。
+
+one sig S { var p: lone S, var q: lone S }
+
+test expect {
+  Duality: { ((some S.p) releases (some S.q)) iff (not ((no S.p) until (no S.q))) } for 1 S, 4 steps is theorem
+  // Q がずっと成り立てば、P に関わらず releases
+  AlwaysQ: { (always some S.q) implies ((some S.p) releases (some S.q)) } for 1 S, 4 steps is theorem
+  // releases は、P の状態でも Q を要る（P の状態を含む）
+  QRequiredAtP: { ((some S.p) releases (some S.q)) implies (some S.p implies some S.q) } for 1 S, 4 steps is theorem
+  // 展開式: Q が今成り立ち、かつ（P が今か、次から releases）
+  Expansion: { ((some S.p) releases (some S.q)) iff (some S.q and (some S.p or after ((some S.p) releases (some S.q)))) } for 1 S, 4 steps is theorem
+  // 反対側: Q が途切れて P が間に合わない実行は releases にならない
+  QBreaks: { (no S.q) and ((some S.p) releases (some S.q)) } for 1 S, 4 steps is unsat
+  PTooLate: { (some S.q) and (no S.p) and (after no S.q) and ((some S.p) releases (some S.q)) } for 1 S, 4 steps is unsat
+  // P が Q の最後の状態にいれば releases になる
+  PReleasesQ: { (some S.q) and (no S.p) and (after (some S.q and some S.p)) and ((some S.p) releases (some S.q)) } for 1 S, 4 steps is sat
+  ReleasesNotAlwaysQ: { not (always some S.q) and ((some S.p) releases (some S.q)) } for 1 S, 4 steps is sat
+}
+
+assert ReleasesHolds { (always some S.q) implies ((some S.p) releases (some S.q)) }
+assert ReleasesFalselyHolds { ((some S.p) releases (some S.q)) implies always some S.q }
+check ReleasesHolds for 1 S, 4 steps
+check ReleasesFalselyHolds for 1 S, 4 steps

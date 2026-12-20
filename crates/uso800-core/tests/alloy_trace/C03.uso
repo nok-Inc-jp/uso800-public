@@ -1,0 +1,9 @@
+// alloy: C03 スコープ指定（but / exactly）
+// expect: sat, sat, unsat, sat, sat
+sig A {}
+sig B {}
+run { #A = 2 and #B = 3 } for 4 but exactly 2 A, 3 B
+run { #A = 2 } for 1 but 3 A
+run { #A = 1 } for exactly 3 A
+run { #A = 1 } for 3 A, 2 B
+run { #B = 4 } for 3 A, 4 B

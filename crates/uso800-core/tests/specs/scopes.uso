@@ -1,0 +1,15 @@
+// exactly と部分 sig のスコープ
+// expect: unsat, sat, ok, sat, ok, violation, sat, unsat, sat, unsat
+sig N {}
+sig Big extends N {}
+
+run { some Big } for 3 but 0 Big
+run { some Big } for 3 but 2 Big
+check { all b: Big | b in N } for 3
+run { some N } for exactly 2 N
+check { some N } for exactly 2 N
+check { some N } for 3
+run { some Big and some N - Big } for 2 but exactly 1 Big
+run { some Big and some N - Big } for 1
+run { some Big } for exactly 2 Big
+run { no N } for exactly 2 N

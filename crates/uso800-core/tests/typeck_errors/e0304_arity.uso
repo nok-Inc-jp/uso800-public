@@ -1,0 +1,3 @@
+// expect: E0304
+sig A { r: set A }
+pred p[a: A] { a in r }

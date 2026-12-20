@@ -1,0 +1,8 @@
+// 目的: --against で、仕様が参照より弱い（invariant を落とした）とき、テストの結果が食い違うと報告されることを確かめます。
+// 参照では「所有者は必ず読める」が成り立つが、この仕様では成り立たない。
+sig Doc {}
+sig User { reads: set Doc, owns: set Doc }
+pred canRead[u: User, d: Doc] { d in u.reads }
+test expect {
+  ownerAlways: { all u: User, d: Doc | d in u.owns implies canRead[u, d] } for 3 is theorem
+}

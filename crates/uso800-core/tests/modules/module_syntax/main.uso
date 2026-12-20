@@ -1,0 +1,3 @@
+// expect: -
+// expect-diag: E0201
+open lib/broken

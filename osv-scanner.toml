@@ -1,0 +1,7 @@
+# OSV-Scanner（OpenSSF Scorecard の Vulnerabilities もこれを使う）で、理由があって残しているもの。
+# 期限が来たら、もう一度調べてから延ばすか外す。
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+ignoreUntil = 2027-03-31
+reason = "chrono は保守されていない、という知らせ（脆弱性ではない）。rmcp と schemars（MCP サーバー）が間接に使うだけで、uso800 は直接使わない。上流が外したら Cargo.lock を更新する"

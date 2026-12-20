@@ -1,0 +1,30 @@
+// releases と連接 `;`（Round 16）。反例・例を Lean で確かめる（`releases` は `until` の否定の双対、`a ; b` は `a and after b`）
+enum Phase { Warm, Hot, Cool }
+one sig Oven { var phase: one Phase }
+
+init { Oven.phase = Warm }
+
+action heat { Oven.phase = Warm  Oven.phase' = Hot }
+action cool { Oven.phase = Hot  Oven.phase' = Cool }
+action reset { Oven.phase = Cool  Oven.phase' = Warm }
+
+pred isHot { Oven.phase = Hot }
+
+// 反例が出る: Hot になる状態で、Warm が続いていない
+assert HotReleasesWarm { isHot releases Oven.phase = Warm }
+// 成り立つ: 右辺が常に真なら releases
+assert CoolReleasesAny { Oven.phase = Cool releases (Oven.phase = Warm or Oven.phase != Warm) }
+// 成り立つ: 連接は `and after`
+assert SeqIsAfter { (Oven.phase = Warm ; isHot) implies after isHot }
+// 反例が出る: 最初が Warm でも、次が Cool とは限らない
+assert SeqWrong { (Oven.phase = Warm ; Oven.phase = Cool) }
+// 成り立つ: releases の否定は until
+assert RelUntil { (isHot releases Oven.phase = Warm) iff (not (not isHot until Oven.phase != Warm)) }
+
+check HotReleasesWarm for 1 Oven, 3 Phase, 5 steps
+check CoolReleasesAny for 1 Oven, 3 Phase, 5 steps
+check SeqIsAfter for 1 Oven, 3 Phase, 5 steps
+check SeqWrong for 1 Oven, 3 Phase, 5 steps
+check RelUntil for 1 Oven, 3 Phase, 5 steps
+run { Oven.phase = Warm ; Oven.phase = Hot ; Oven.phase = Cool } for 1 Oven, 3 Phase, 6 steps
+run { (Oven.phase = Cool releases Oven.phase != Cool) and eventually isHot } for 1 Oven, 3 Phase, 6 steps

@@ -1,0 +1,43 @@
+// EL-07（Electrum E03 の過去の演算子 before・once・historically・since・triggered）の証拠。
+// 確かめる意味: 過去は、無限のトレースの先頭（状態 0）から数える。`before F` は前の状態で F（状態 0 では偽）、
+// `once F` は今を含めて過去のどこかで F、`historically F` は今を含めて過去ずっと F、
+// `F since G` は G が成り立った状態があり、そのあとずっと F、`F triggered G` は `not ((not F) since (not G))`。
+// 成り立つべき: once・historically の展開式と双対、`P implies once P`。
+// 成り立たないべき: 状態 0 の `before`（P でも not P でも偽）、`P implies before once P`。
+
+one sig S { var p: lone S, var q: lone S }
+
+test expect {
+  // 状態 0 には「前」がないので、before は P でも not P でも偽
+  BeforeAtStartFalse: { before (some S.p) } for 1 S, 4 steps is unsat
+  BeforeNotAtStartFalse: { before (no S.p) } for 1 S, 4 steps is unsat
+  // before は 1 つ前の状態を見る
+  BeforeSeesPrevious: { always ((some S.p) implies after before (some S.p)) } for 1 S, 4 steps is theorem
+  BeforeSeesPreviousSat: { (some S.p) and after (before (some S.p) and no S.p) } for 1 S, 4 steps is sat
+  // once は今を含む
+  OnceIncludesNow: { always ((some S.p) implies once (some S.p)) } for 1 S, 4 steps is theorem
+  OnceExpansion: { always (once (some S.p) iff (some S.p or (before once (some S.p)))) } for 1 S, 4 steps is theorem
+  // 「厳密に前」の once は今を含まない
+  StrictPrevIsNotNow: { always ((some S.p) implies before once (some S.p)) } for 1 S, 4 steps is sat
+  StrictPrevIsNotAlways: { not always ((some S.p) implies before once (some S.p)) } for 1 S, 4 steps is sat
+  // historically は今を含む。双対
+  HistoricallyIncludesNow: { always (historically (some S.p) implies some S.p) } for 1 S, 4 steps is theorem
+  HistoricallyDual: { always (historically (some S.p) iff not once (no S.p)) } for 1 S, 4 steps is theorem
+  HistoricallyAtStart: { (historically (some S.p)) iff (some S.p) } for 1 S, 4 steps is theorem
+  // 過去ずっとではない実行がある
+  HistoricallyCanBreak: { eventually (some S.p and not historically (some S.p)) } for 1 S, 4 steps is sat
+  // since / triggered
+  SinceNeedsG: { always ((some S.p since some S.q) implies once (some S.q)) } for 1 S, 4 steps is theorem
+  SinceNow: { always ((some S.q) implies (some S.p since some S.q)) } for 1 S, 4 steps is theorem
+  SinceExpansion: { always ((some S.p since some S.q) iff (some S.q or (some S.p and before (some S.p since some S.q)))) } for 1 S, 4 steps is theorem
+  SinceBroken: { (some S.q) and after (no S.p and no S.q and (some S.p since some S.q)) } for 1 S, 4 steps is unsat
+  TriggeredDef: { always ((some S.p triggered some S.q) iff not ((no S.p) since (no S.q))) } for 1 S, 4 steps is theorem
+  // ラッソの輪を何周しても、過去は状態 0 から: 輪に入ってからの位置でも、過去に q があれば once q は真
+  PastAcrossLoop: { (no S.q) and after after after (some S.q) and eventually (once (some S.q) and (no S.q)) } for 1 S, 4 steps is sat
+  OnceMonotone: { eventually (once (some S.q)) and always (not once (some S.q)) } for 1 S, 4 steps is unsat
+}
+
+assert OnceWeaker { always ((some S.p) implies once (some S.p)) }
+assert StrictPastWrong { always ((some S.p) implies before once (some S.p)) }
+check OnceWeaker for 1 S, 4 steps
+check StrictPastWrong for 1 S, 4 steps

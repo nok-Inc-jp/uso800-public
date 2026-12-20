@@ -1,0 +1,10 @@
+// 述語・関数・let と整数
+// expect: sat, unsat, ok, sat, ok, sat
+pred big[x: Int] { x > 5 }
+fun twice[x: Int]: Int { plus[x, x] }
+run { big[twice[3]] } for 4 bits
+run { big[twice[4]] } for 4 bits
+check { all x: Int | big[twice[x]] implies x > 2 } for 4 bits
+run { let n = plus[1, 2] | n = 3 and n < 4 } for 4 bits
+check { all x: Int | (let y = plus[x, 1] | y > x) implies x < 7 } for 4 bits
+run big for 4 bits

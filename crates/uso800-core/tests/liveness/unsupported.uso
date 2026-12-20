@@ -1,0 +1,15 @@
+// expect: unsupported, unsupported, unsupported, holds:2
+// 表にない形・入れ子の時相演算子は断る。最後の 1 つは、使える形（`always eventually`）。
+enum Bit { O, I }
+one sig C { var b0: one Bit }
+init { C.b0 = O }
+fair action inc[c: C] { c.b0 = O  c.b0' = I }
+fair action dec[c: C] { c.b0 = I  c.b0' = O }
+assert A { eventually (C.b0 = O until C.b0 = I) }
+check A for 1 C, unbounded steps
+assert B { always (C.b0 = O implies eventually always (C.b0 = I)) }
+check B for 1 C, unbounded steps
+assert D { (always eventually (C.b0 = I)) and (always eventually (C.b0 = O)) }
+check D for 1 C, unbounded steps
+assert E { always eventually (C.b0 = I) }
+check E for 1 C, unbounded steps

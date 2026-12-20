@@ -1,0 +1,1576 @@
+[
+  {
+    "id": "EL-01",
+    "tool": "Electrum",
+    "name": "可変の sig・フィールド `var`（E01）",
+    "source": "docs/research/13-electrum.md の 3 節 E01・4 節（T01）",
+    "status": "has",
+    "uso800": "`sig A { var f: set A }`・`var sig Tok {}`。`var` を付けないものは全状態で同じ（構造）。`var` でないものに `'` を付けると E0313。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el01-var.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "6 件中 6 件合格, 0 件不合格"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/temporal_specs",
+      "scripts/alloy-diff.mjs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-02",
+    "tool": "Electrum",
+    "name": "プライム `e'`（式全体の次状態。E02）",
+    "source": "docs/research/13-electrum.md の 3 節 E02（T02）",
+    "status": "has",
+    "uso800": "`x.f'`・`(式全体)'`。`(e)'` は式全体を次の状態で読み、`x.f'` は x を今の状態・f を次の状態で読む（grammar.md 10 章）。`let`・述語の引数は呼んだ時点の値で固定する点は Alloy 6 と違いうる（Round 25 の違いの表）。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el02-prime.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "7 件中 7 件合格, 0 件不合格"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/temporal_brute.rs",
+      "crates/uso800-core/tests/temporal_specs",
+      "scripts/alloy-diff.mjs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-03",
+    "tool": "Electrum",
+    "name": "未来の演算子 always・eventually・after（E03）",
+    "source": "docs/research/13-electrum.md の 3 節 E03（T03）",
+    "status": "has",
+    "uso800": "`always F`・`eventually F`・`after F`。ラッソ（輪つきの無限の列）の上で評価する。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el03-future-always-eventually-after.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "11 件中 11 件合格, 0 件不合格"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el03-future-always-eventually-after.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: AlwaysOff"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el03-future-always-eventually-after.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el03-future-always-eventually-after.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "2"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: EvImpliesAlways"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/temporal_brute.rs",
+      "crates/uso800-core/tests/temporal_specs",
+      "scripts/alloy-diff.mjs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-04",
+    "tool": "Electrum",
+    "name": "until（強い until。E03）",
+    "source": "docs/research/13-electrum.md の 3 節 E03（T04）",
+    "status": "has",
+    "uso800": "`F until G`。G が（今を含めて）いつか成り立つ強い until。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el04-until.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "8 件中 8 件合格, 0 件不合格"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el04-until.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el04-until.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: UntilFalselyHolds"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/temporal_brute.rs",
+      "crates/uso800-core/tests/temporal_specs",
+      "scripts/alloy-diff.mjs",
+      "crates/uso800-core/tests/past_laws.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-05",
+    "tool": "Electrum",
+    "name": "releases（E03）",
+    "source": "docs/research/13-electrum.md の 3 節 E03、4 節（T05。Round 16）",
+    "status": "has",
+    "uso800": "`F releases G` は `not (not F until not G)`。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el05-releases.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "8 件中 8 件合格, 0 件不合格"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el05-releases.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el05-releases.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: ReleasesFalselyHolds"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/temporal_brute.rs",
+      "crates/uso800-core/tests/temporal_specs",
+      "scripts/alloy-diff.mjs",
+      "crates/uso800-core/tests/past_laws.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-06",
+    "tool": "Electrum",
+    "name": "連接 `;`（E03）",
+    "source": "docs/research/13-electrum.md の 3 節 E03（T05。Round 16）",
+    "status": "has",
+    "uso800": "`F ; G` は `F and after G`（型検査で置き換える）。右結合。優先順位は Alloy と一致するとは限らないので、書き出しでは必ず括弧で包む（grammar.md 14.1）。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el06-seq.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "7 件中 7 件合格, 0 件不合格"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el06-seq.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: SeqCommutes"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el06-seq.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/temporal_brute.rs",
+      "crates/uso800-core/tests/temporal_specs",
+      "scripts/alloy-diff.mjs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-07",
+    "tool": "Electrum",
+    "name": "過去の演算子 before・once・historically・since・triggered（E03）",
+    "source": "docs/research/13-electrum.md の 3 節 E03（T06。Round 16。grammar.md 14 章）",
+    "status": "has",
+    "uso800": "`before`・`once`・`historically`・`since`・`triggered`。過去は状態 0 から数え（状態 0 の `before` は偽）、ラッソの輪を展開して近似しない。入れ子は 3 段まで（E0421）。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el07-past-operators.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "19 件中 19 件合格, 0 件不合格"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el07-past-operators.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el07-past-operators.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: StrictPastWrong"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal_brute_past.rs",
+      "crates/uso800-core/tests/past_laws.rs",
+      "scripts/alloy-diff.mjs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-08",
+    "tool": "Electrum",
+    "name": "ラッソと有界の検査 `N steps`・最短の反例（E04）",
+    "source": "docs/research/13-electrum.md の 3 節 E04、4 節（grammar.md 10 章）",
+    "status": "has",
+    "uso800": "`for N steps`（既定 10・上限 256）。N 個の状態のラッソを調べ、反例は短い長さから探し直して最短を返す。`bounds.steps` は頼んだ N のまま。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el08-bounded-lasso.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし（スコープ: Lvl 4, C 1, 3 steps）"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el08-bounded-lasso.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: NeverL3",
+          "state 3 で",
+          "state 3 に戻り続ける"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el08-bounded-lasso.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "2"
+        ],
+        "exit": 1,
+        "stdout": [
+          "10 steps",
+          "state 3 に戻り続ける"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el08-bounded-lasso.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "2 件中 2 件合格, 0 件不合格"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/temporal_brute.rs",
+      "scripts/alloy-diff.mjs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-09",
+    "tool": "Electrum",
+    "name": "範囲つきの長さ `for M..N steps`（E04）",
+    "source": "docs/research/13-electrum.md の 3 節 E04・4 節・5 節の候補 E",
+    "status": "missing",
+    "uso800": "",
+    "witness": [],
+    "tests": [],
+    "gap": "`for 2..4 steps` は構文エラー（E0201「`.` がありました」）。確かめた: `check A for 3 S, 2..4 steps`。長さは `N steps`（1〜N の最短を探す）だけで、下限を絞って速くする使い方（Cunha 2024 の `19..19 steps`）はできない。Round 18 の候補 E（優先度 低〜中）で、Round 19・26 でも選ばれていない。",
+    "decision": ""
+  },
+  {
+    "id": "EL-10",
+    "tool": "Electrum",
+    "name": "無界の長さの書き方 `for 1.. steps`（E05 の構文）",
+    "source": "docs/research/13-electrum.md の 3 節 E05・5 節の候補 E",
+    "status": "not_added",
+    "uso800": "",
+    "witness": [],
+    "tests": [],
+    "gap": "`1.. steps` は書けない（E0201）。同じ意味は `unbounded steps`（EL-11〜13）で書く。",
+    "decision": "docs/decisions.md の Round 17 の「実装での扱い」表（`Alloy の 1.. は E0201 のまま`。624 行付近）と docs/spec/grammar.md の 17.1（`1.. steps` は読めない）。Alloy への書き出しは無界のコマンドを「比べない」で飛ばす。"
+  },
+  {
+    "id": "EL-11",
+    "tool": "Electrum",
+    "name": "無界の検査・安全性（E05）",
+    "source": "docs/research/13-electrum.md の 3 節 E05、4 節（C05。grammar.md 17 章）",
+    "status": "has",
+    "uso800": "`check P for 3 but unbounded steps`（または `uso800 check --unbounded`）。k-帰納法（外部の検査器なし）。範囲（原子の数）は有限のまま。決着しないときは `undecided`（`--max-k`）。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el11-unbounded-safety.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 0,
+        "stdout": [
+          "どの長さのトレースでも成り立つ"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el11-unbounded-safety.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: NeverL3",
+          "k-induction、反例は状態 4 個"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el11-unbounded-safety.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "2",
+          "--unbounded"
+        ],
+        "exit": 0,
+        "stdout": [
+          "unbounded steps"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/unbounded.rs",
+      "crates/uso800-core/tests/unbounded",
+      "crates/uso800-cli/tests/unbounded.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-12",
+    "tool": "Electrum",
+    "name": "無界の検査・活性（recurrence-diameter。E05）",
+    "source": "docs/research/13-electrum.md の 3 節 E05・5 節の候補 D、docs/spec/grammar.md の 17.6（Round 20）",
+    "status": "has",
+    "uso800": "`eventually P`・`always eventually P`・`always (P implies eventually Q)`・`eventually always P`（P・Q は現在の状態だけを見る式）を、公平な輪つきのトレースの上で無界に調べる（既定の方式 recurrence-diameter）。入れ子の活性・`'` を含む P は E0390 で断る。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el12-unbounded-liveness.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 0,
+        "stdout": [
+          "どの長さのトレースでも成り立つ"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el12-unbounded-liveness.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: FlipA",
+          "recurrence-diameter"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/liveness.rs",
+      "crates/uso800-core/tests/liveness"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-13",
+    "tool": "Electrum",
+    "name": "k-liveness（nuXmv の無界の活性に当たる方式。E05）",
+    "source": "docs/research/13-electrum.md の 3 節 E05、docs/spec/grammar.md の 17.6.5（Round 25）",
+    "status": "has",
+    "uso800": "`uso800 check 仕様 --unbounded --liveness k-liveness`（opt-in。MCP でも指定できる）。自前の SAT の上に書いた k-liveness で、外部の検査器は呼ばない。強い公平性の対象が 4 個を超えると E0390。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el13-k-liveness.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0",
+          "--unbounded",
+          "--max-k",
+          "8",
+          "--liveness",
+          "recurrence-diameter"
+        ],
+        "exit": 3,
+        "stdout": [
+          "未決着"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el13-k-liveness.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0",
+          "--unbounded",
+          "--max-k",
+          "8",
+          "--liveness",
+          "k-liveness"
+        ],
+        "exit": 0,
+        "stdout": [
+          "k-liveness"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el13-k-liveness.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1",
+          "--unbounded",
+          "--max-k",
+          "8",
+          "--liveness",
+          "k-liveness"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: FlipA"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/liveness.rs",
+      "crates/uso800-core/tests/k_liveness",
+      "crates/uso800-cli/tests/unbounded.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-14",
+    "tool": "Electrum",
+    "name": "公平性（手書きの `eventually always enabled implies ...` に当たる。E06）",
+    "source": "docs/research/13-electrum.md の 3 節 E06（X04。grammar.md 18 章）",
+    "status": "has",
+    "uso800": "`fair action`（弱い）・`strong fair action`（強い）・`fair any`・`option fairness = off`。公平なトレースだけを調べる。Electrum には構文がなく手で書くので、uso800 のほうが書きやすい。無界の安全性の検査は公平性を使わない（警告 E0423）。`enabled` はガードで決める（TLA+ の ENABLED と違う。grammar.md 18.2）。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el14-fairness-weak.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし",
+          "公平性を仮定: go（弱い・引数の組ごと）"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el14-fairness-weak.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: Opens"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el14-fairness-strong.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし",
+          "open（強い・引数の組ごと）"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el14-fairness-strong.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: NeverOpens"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el14-fairness-off.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: Done"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el14-fairness-off.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/fairness.rs",
+      "crates/uso800-core/tests/fairness",
+      "scripts/alloy-diff.mjs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-15",
+    "tool": "Electrum",
+    "name": "action 層: 1 歩 1 action・フレームの自動生成・interleaving（E07）",
+    "source": "docs/research/13-electrum.md の 3 節 E07・4 節の意味の違いの表（X09。grammar.md 3.6）",
+    "status": "has",
+    "uso800": "`action name[args] { 本体 }`。本体で触れなかった `var` は自動で変わらない（行単位。`modifies` は要らない）。1 歩で動く action は 1 つ。違い: Electrum は引数が 1 つの原子だけ・uso800 は集合・seq も可（公平性の引数の組ごとは原子だけ。E0422）。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el15-action-layer.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "6 件中 6 件合格, 0 件不合格"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el15-action-layer.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el15-action-layer.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: AIsStill"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/temporal_specs",
+      "scripts/alloy-diff.mjs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-16",
+    "tool": "Electrum",
+    "name": "stuttering（Electrum では `act skip {}`。E07）",
+    "source": "docs/research/13-electrum.md の 4 節の意味の違いの表、6 節（stutter は既定で入れない、は合わせない）",
+    "status": "has",
+    "uso800": "stutter（何も変えない遷移）は既定で許し、`option stutter = off` で切る。**意味が違う**: Electrum の action 層は既定で入れず、`act skip {}` を宣言して足す。uso800 は TLA+ と同じく既定で許す（[決定] Round 5）。stutter が許すのは「何も変えない」だけで、action 以外の変化は許さない。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el16-stuttering.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "5 件中 5 件合格, 0 件不合格"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el16-stuttering.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: EventuallySet"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/temporal_specs",
+      "scripts/alloy-diff.mjs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-17",
+    "tool": "Electrum",
+    "name": "action の発生を式の部品にする（`ship[o]`。E07 の発生の参照）",
+    "source": "docs/research/13-electrum.md の 3 節 E07・4 節の表（発生の参照）・5 節の候補 C、docs/spec/grammar.md の 21 章（Round 26）",
+    "status": "has",
+    "uso800": "操作の名前 + `[引数]` を論理式の位置に書く（`always (all o: Order | ship[o] implies once pay[o])`）。遷移が本体とフレームを満たすことが発生で、選んだ操作は 1 つに決めない（stuttering の遷移も、本体とフレームを満たす操作の発生になる）。操作の本体の中は E0430、無界の検査・`check inductive` は断る（E0390・E0420）、Lean は E0615。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el17-action-occurrence.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "6 件中 6 件合格, 0 件不合格"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el17-action-occurrence.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el17-action-occurrence.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "2"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: Immediate"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el17-action-occurrence.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "3"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: NeverShip"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/occurrence.rs",
+      "crates/uso800-core/tests/temporal_brute_occurs.rs",
+      "crates/uso800-core/tests/occurrence",
+      "scripts/alloy-diff.mjs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-18",
+    "tool": "Electrum",
+    "name": "探索 `new fork`（いまの状態 K までは同じで、そこから先が違う。E08）",
+    "source": "docs/research/13-electrum.md の 3 節 E08・5 節の候補 A、docs/spec/explore.md（X20。Round 19）",
+    "status": "has",
+    "uso800": "`uso800 run|check 仕様 --fork K [--anchor N] [--next M]`・MCP の `explore`（`op: fork`）・ブラウザのボタン。状態 0〜K と構造を固定し、K より先と戻り先だけが違う解を返す。時相でない仕様は E0010、K が範囲外は E0011。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el18-explore.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "0",
+          "--fork",
+          "0",
+          "--next",
+          "3"
+        ],
+        "exit": 0,
+        "stdout": [
+          "探索 [fork 0] インスタンス #1 から: 3/3"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el18-explore.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "0",
+          "--fork",
+          "1",
+          "--next",
+          "3"
+        ],
+        "exit": 0,
+        "stdout": [
+          "探索 [fork 1] インスタンス #1 から: 1/3",
+          "state 1 に戻り続ける"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el18-explore.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "3",
+          "--fork",
+          "1"
+        ],
+        "exit": 1,
+        "stdout": [
+          "別のインスタンスはありません"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el18-explore.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "4",
+          "--fork",
+          "1",
+          "--next",
+          "3"
+        ],
+        "exit": 0,
+        "stdout": [
+          "このあと state 0 に戻る"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el18b-explore-static.uso",
+        "run": [
+          "run",
+          "--fork",
+          "0"
+        ],
+        "exit": 64,
+        "stdout": [
+          "E0010"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/explore.rs",
+      "crates/uso800-cli/tests/explore_cmd.rs",
+      "selfcheck/explore.uso",
+      "selfcheck/explore-lasso.uso",
+      "scripts/selfcheck-explore-test.mjs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-19",
+    "tool": "Electrum",
+    "name": "探索 `new init`（同じ構造で別の初期状態。E08）",
+    "source": "docs/research/13-electrum.md の 3 節 E08・5 節の候補 A、docs/spec/explore.md（X20）",
+    "status": "has",
+    "uso800": "`--new init`（MCP は `op: new_init`）。構造は固定し、状態 0 の `var` の値が、返すたびに必ず別のものになる。返る数は初期状態の値の種類の数まで（同じ初期状態で経路だけ違う解は 1 つしか返らない）。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el18-explore.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "1",
+          "--new",
+          "init",
+          "--next",
+          "3"
+        ],
+        "exit": 0,
+        "stdout": [
+          "探索 [new init] インスタンス #1 から: 2/3",
+          "state 0  s: K=Blue"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el18-explore.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "2",
+          "--new",
+          "init",
+          "--next",
+          "3"
+        ],
+        "exit": 1,
+        "stdout": [
+          "別のインスタンスはありません"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el18b-explore-static.uso",
+        "run": [
+          "run",
+          "--new",
+          "init"
+        ],
+        "exit": 64,
+        "stdout": [
+          "E0010"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/explore.rs",
+      "crates/uso800-cli/tests/explore_cmd.rs",
+      "selfcheck/explore.uso",
+      "selfcheck/explore-lasso.uso"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-20",
+    "tool": "Electrum",
+    "name": "探索 `new config`（別の構造。E08）",
+    "source": "docs/research/13-electrum.md の 3 節 E08・5 節の候補 A、docs/spec/explore.md（X20）",
+    "status": "has",
+    "uso800": "`--new config`（MCP は `op: new_config`）。時相でない仕様でも使える（`--next` と同じく、アンカーと違うインスタンス）。返る数は構造の値の種類の数まで。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el18-explore.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "2",
+          "--new",
+          "config",
+          "--next",
+          "3"
+        ],
+        "exit": 0,
+        "stdout": [
+          "探索 [new config] インスタンス #1 から: 2/3"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el18-explore.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "1",
+          "--new",
+          "config",
+          "--next",
+          "3"
+        ],
+        "exit": 1,
+        "stdout": [
+          "別のインスタンスはありません"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el18b-explore-static.uso",
+        "run": [
+          "run",
+          "--new",
+          "config",
+          "--next",
+          "3"
+        ],
+        "exit": 0,
+        "stdout": [
+          "探索 [new config] インスタンス #1 から: 1/3"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/explore.rs",
+      "crates/uso800-cli/tests/explore_cmd.rs",
+      "selfcheck/explore.uso"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-21",
+    "tool": "Electrum",
+    "name": "探索 `new trace`（同じ構造・初期状態で別の経路。E08）",
+    "source": "docs/research/13-electrum.md の 3 節 E08・5 節の候補 A、docs/spec/explore.md の 1 章（X20）",
+    "status": "has",
+    "uso800": "`--new trace`（MCP は `op: new_trace`）。`fork 0` と同じ条件（構造と状態 0 を固定）。名前を分けたのは読みやすさのため（[案]）。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el18-explore.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "0",
+          "--new",
+          "trace",
+          "--next",
+          "3"
+        ],
+        "exit": 0,
+        "stdout": [
+          "探索 [new trace] インスタンス #1 から: 3/3"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el18-explore.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "3",
+          "--new",
+          "trace"
+        ],
+        "exit": 1,
+        "stdout": [
+          "別のインスタンスはありません"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el18-explore.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "4",
+          "--new",
+          "trace",
+          "--next",
+          "3"
+        ],
+        "exit": 0,
+        "stdout": [
+          "探索 [new trace] インスタンス #1 から: 1/3",
+          "このあと state 0 に戻る"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el18b-explore-static.uso",
+        "run": [
+          "run",
+          "--new",
+          "trace"
+        ],
+        "exit": 64,
+        "stdout": [
+          "E0010"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/explore.rs",
+      "crates/uso800-cli/tests/explore_cmd.rs",
+      "selfcheck/explore.uso",
+      "selfcheck/explore-lasso.uso"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-22",
+    "tool": "Electrum",
+    "name": "同型な経路（同じ無限の振る舞いの別のラッソ）を返さない反復（E09）",
+    "source": "docs/research/13-electrum.md の 3 節 E09・5 節の候補 F、docs/spec/explore.md の 5 章",
+    "status": "has",
+    "uso800": "`--next N` は最短の長さ n で探すので、n より短い表現を持つ振る舞いは解にならず、n ちょうどの表現は一意。同じ無限の振る舞いの別のラッソ（輪の展開数・戻り先だけが違うもの）は返らない。ただし長さを指定して探す機能（EL-09）が入ると、輪の簡約が要る（explore.md の 5 章）。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el22-lasso-dedup.uso",
+        "run": [
+          "run",
+          "--next",
+          "6"
+        ],
+        "exit": 0,
+        "stdout": [
+          "全 1 件（これ以上ありません）"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el22-lasso-dedup-two.uso",
+        "run": [
+          "run",
+          "--next",
+          "6"
+        ],
+        "exit": 0,
+        "stdout": [
+          "別の例（2/6）",
+          "全 2 件（これ以上ありません）"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/explore.rs",
+      "crates/uso800-core/tests/next_core.rs",
+      "selfcheck/explore-lasso.uso"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-23",
+    "tool": "Electrum",
+    "name": "状態ごとの対称性の除去（E10）",
+    "source": "docs/research/13-electrum.md の 3 節 E10・4 節（A09）",
+    "status": "partial",
+    "uso800": "lex-leader（原子の入れ替えを全状態に同じ置換で当てる。既定で有効、`option symmetry = off` で無効。symmetry.rs）。同型な解を 1 つにまとめる。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el23-symmetry-on.uso",
+        "run": [
+          "run",
+          "--next",
+          "6"
+        ],
+        "exit": 0,
+        "stdout": [
+          "全 1 件（これ以上ありません）"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el23-symmetry-off.uso",
+        "run": [
+          "run",
+          "--next",
+          "6"
+        ],
+        "exit": 0,
+        "stdout": [
+          "別の例（2/6）",
+          "全 2 件（これ以上ありません）"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/symmetry.rs",
+      "crates/uso800-core/tests/ordering.rs"
+    ],
+    "gap": "Electrum の方式（「それまでの状態すべてで対称な原子」だけを入れ替えて、変化を遅い状態に寄せる）は持たない。uso800 は全状態に同じ置換を当てる 1 本の lex-leader（隣り合う互換・比べる長さ先頭 20 セル）で、完全な同型の除去ではない（同型な解が重なって残ることはあるが漏れない。docs/spec/explore.md の 4 章）。SAT・UNSAT は有効・無効で変わらないことを確かめている。",
+    "decision": ""
+  },
+  {
+    "id": "EL-24",
+    "tool": "Electrum",
+    "name": "いま有効なイベントの一覧（E11 の前半）",
+    "source": "docs/research/13-electrum.md の 3 節 E11・5 節の候補 B、docs/spec/conformance.md の 11.1（X21。Round 19）",
+    "status": "has",
+    "uso800": "`uso800 enabled 仕様 --cmd N --state K`・`--log LOG.json --step K`・MCP の `enabled_actions`。その状態でガードを満たす操作と引数の一覧（未知を含む部分ログでは 有効・たぶん有効・無効 を分ける。Round 20）。ガードは本体のうち `'`・時相を含まない連言で、本体を満たす次の状態があるとは限らない。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el24-enabled.uso",
+        "run": [
+          "enabled",
+          "--cmd",
+          "0",
+          "--state",
+          "0"
+        ],
+        "exit": 0,
+        "stdout": [
+          "状態 0 で有効な操作: 1 件",
+          "o unlock: 1 通り",
+          "x open: 0 通り"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el24-enabled.uso",
+        "run": [
+          "enabled",
+          "--cmd",
+          "0",
+          "--state",
+          "1"
+        ],
+        "exit": 0,
+        "stdout": [
+          "状態 1 で有効な操作: 2 件",
+          "o open: 1 通り",
+          "o lock: 1 通り",
+          "x unlock: 0 通り"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el24-enabled.uso",
+        "run": [
+          "enabled",
+          "--cmd",
+          "0",
+          "--state",
+          "2"
+        ],
+        "exit": 0,
+        "stdout": [
+          "o close: 1 通り",
+          "x open: 0 通り"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/enabled_partial.rs",
+      "crates/uso800-core/tests/partial_completions.rs",
+      "selfcheck/partial-enabled.uso",
+      "scripts/selfcheck-partial-test.mjs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-25",
+    "tool": "Electrum",
+    "name": "シミュレーション（公平性などの時相の制約を付けたまま進める。E11 の後半）",
+    "source": "docs/research/13-electrum.md の 3 節 E11・5 節、docs/spec/conformance.md の 11.2（X21）",
+    "status": "partial",
+    "uso800": "`uso800 simulate 仕様 --runs N --steps M --seed S [--assert NAME] [--invariants assume]`・MCP の `simulate`。seed つきの乱択で、起こせる操作を選びながら長い実行を作り、毎ステップで `invariant` と `always P` の assert を評価器で見る。同じ seed は同じ出力。結果に「乱択で、成り立つとは言えない」と調べた量を必ず出す。作った実行はすべて `trace` で仕様どおりと確かめる（scripts/simulate-test.mjs）。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el25-simulate.uso",
+        "run": [
+          "simulate",
+          "--runs",
+          "20",
+          "--steps",
+          "8",
+          "--seed",
+          "1",
+          "--assert",
+          "Safe"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例は見つかりませんでした（乱択なので、成り立つとは言えません）"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el25-simulate.uso",
+        "run": [
+          "simulate",
+          "--runs",
+          "20",
+          "--steps",
+          "8",
+          "--seed",
+          "1",
+          "--assert",
+          "NeverOpen"
+        ],
+        "exit": 1,
+        "stdout": [
+          "反例: トレース 0（種 1）",
+          "unlock[d=Door] → lock[d=Door]",
+          "表明 NeverOpen"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/simulate.rs",
+      "crates/uso800-cli/tests/simulate_cmd.rs",
+      "scripts/simulate-test.mjs"
+    ],
+    "gap": "乱択の前向きの実行で、公平性・活性などの未来の時相の制約を課したまま進めること（Electrum のシミュレーションの特徴）はしない（未来の演算子を含む assert は `checked.skipped` で飛ばす。時相を含む `invariant` があると `--invariants assume` は E0390）。状態を 1 つずつ選ぶ対話的な画面（緑・赤の表示）もない。",
+    "decision": ""
+  },
+  {
+    "id": "EL-26",
+    "tool": "Electrum",
+    "name": "時相の可視化（2 状態を並べる・ラッソの位置・可変部分の破線・状態間の差の強調。E12）",
+    "source": "docs/research/13-electrum.md の 3 節 E12・4 節（A05。Round 9・15・17）",
+    "status": "partial",
+    "uso800": "トレースの状態を 1 つずつ前後に移動し、変化したセルを強調する（CLI は `Red → Blue`、ブラウザと DOT は変化した辺を赤で太く）。ラッソの戻り先は `[このあと state 0 に戻る]`・`[state 3 に戻り続ける]` と図の印で示す。結果 JSON が正本で、`uso800 dot --state N`（テーマで `style: dashed` なども指定できる）・ブラウザの図は JSON から作る。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el08-bounded-lasso.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1"
+        ],
+        "exit": 1,
+        "stdout": [
+          "L2 → L3",
+          "state 3 に戻り続ける",
+          "state 3 で"
+        ]
+      }
+    ],
+    "tests": [
+      "scripts/web-layout-test.mjs",
+      "scripts/web-e2e.cjs",
+      "crates/uso800-cli/tests/dot.rs"
+    ],
+    "gap": "2 つの連続した状態を並べて見せる画面と、可変部分を既定で破線にする描き方は確かめられなかった（docs/spec/web.md に書きがない。DOT の破線はテーマでの指定）。Alloy 6.2.0 のテキスト表示の「連続する状態の差の強調」に当たるのは CLI の `L2 → L3` の表示。",
+    "decision": ""
+  },
+  {
+    "id": "EL-27",
+    "tool": "Electrum",
+    "name": "分解解法・記号的な範囲・並列（E13）",
+    "source": "docs/research/13-electrum.md の 3 節 E13・6 節",
+    "status": "not_added",
+    "uso800": "",
+    "witness": [],
+    "tests": [],
+    "gap": "",
+    "decision": "docs/research/13-electrum.md の 6 節（「分解解法・記号的な範囲・並列」の行: ブラウザ（単一スレッド）には効かず、範囲の宣言は言語を複雑にする）と docs/research/15-round18-summary.md の 4 節（分解して並列に解くこと）。（Round 18 の「足さないもの」。2026-12-01 にユーザーが [決定] にした）"
+  },
+  {
+    "id": "EL-28",
+    "tool": "Electrum",
+    "name": "目標指向のモデル探索（Pardinus。E14）",
+    "source": "docs/research/13-electrum.md の 3 節 E14・6 節",
+    "status": "missing",
+    "uso800": "",
+    "witness": [],
+    "tests": [],
+    "gap": "調査（docs/research の 6 節）は足さないほうがよいと勧めているが、decisions.md の決定にはなっていない。",
+    "decision": ""
+  },
+  {
+    "id": "EL-29",
+    "tool": "Electrum",
+    "name": "評価器（現在のインスタンスで式を評価。時相では `r` が現在、`r'` が次。E15）",
+    "source": "docs/research/13-electrum.md の 3 節 E15（A06）",
+    "status": "has",
+    "uso800": "`uso800 eval 仕様 --cmd N --state K --expr 式`（`--expr` なしは REPL）・MCP の `eval`。`r'` は次の状態の値、操作の発生 `pay[o]` も評価できる。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el17-action-occurrence.uso",
+        "run": [
+          "eval",
+          "--cmd",
+          "2",
+          "--state",
+          "0",
+          "--expr",
+          "Order.status"
+        ],
+        "exit": 0,
+        "stdout": [
+          "[state 0] {Unpaid}"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el17-action-occurrence.uso",
+        "run": [
+          "eval",
+          "--cmd",
+          "2",
+          "--state",
+          "0",
+          "--expr",
+          "Order.status'"
+        ],
+        "exit": 0,
+        "stdout": [
+          "[state 0] {Paid}"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el17-action-occurrence.uso",
+        "run": [
+          "eval",
+          "--cmd",
+          "2",
+          "--state",
+          "0",
+          "--expr",
+          "pay[Order]"
+        ],
+        "exit": 0,
+        "stdout": [
+          "[state 0] true"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/electrum/el17-action-occurrence.uso",
+        "run": [
+          "eval",
+          "--cmd",
+          "2",
+          "--state",
+          "1",
+          "--expr",
+          "pay[Order]"
+        ],
+        "exit": 0,
+        "stdout": [
+          "[state 1] false"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/query.rs",
+      "crates/uso800-cli/tests/query_cmd.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-30",
+    "tool": "Electrum",
+    "name": "複数トレースの性質（ハイパープロパティ。E16）",
+    "source": "docs/research/13-electrum.md の 3 節 E16・6 節",
+    "status": "not_added",
+    "uso800": "",
+    "witness": [],
+    "tests": [],
+    "gap": "",
+    "decision": "docs/research/13-electrum.md の 6 節（「ハイパープロパティ（HyperPardinus）」の行）と docs/research/15-round18-summary.md の 4 節（ハイパープロパティ）。（Round 18 の「足さないもの」。2026-12-01 にユーザーが [決定] にした）"
+  },
+  {
+    "id": "EL-31",
+    "tool": "Electrum",
+    "name": "仕様の自動修復（E17）",
+    "source": "docs/research/13-electrum.md の 3 節 E17・6 節",
+    "status": "not_added",
+    "uso800": "",
+    "witness": [],
+    "tests": [],
+    "gap": "",
+    "decision": "docs/research/13-electrum.md の 6 節（「仕様の自動修復」の行: Claude が直す前提で、uso800 は検査と説明に集中する）と docs/research/15-round18-summary.md の 4 節。変更の強さの比較は `uso800 diff`（X07）。（Round 18 の「足さないもの」。2026-12-01 にユーザーが [決定] にした）"
+  },
+  {
+    "id": "EL-32",
+    "tool": "Electrum",
+    "name": "要求から正例・負例のテストを作って仕様で検証する（E18）",
+    "source": "docs/research/13-electrum.md の 3 節 E18・5 節の候補 G",
+    "status": "has",
+    "uso800": "`example`（具体的な例）と `test expect`（`is sat`・`is unsat`・`is theorem`）。プラグインのスキル `uso800-requirements` の手順 5（要件ごとに満たす例・破る例を作り、破る例が拒まれることを確かめる）。時相の要求（順序・過去）にも書ける（Electrum 側の研究は構造の要求だけ）。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el31-llm-tests.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "6 件中 6 件合格, 0 件不合格"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/examples.rs",
+      "crates/uso800-core/tests/relation.rs",
+      "plugin/skills/uso800-requirements/SKILL.md"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-33",
+    "tool": "Electrum",
+    "name": "コマンドライン・MCP・ブラウザ（E19 のうち CLI）",
+    "source": "docs/research/13-electrum.md の 3 節 E19・4 節",
+    "status": "has",
+    "uso800": "`uso800` コマンド（check・run・test・parse・eval・enabled・simulate・trace ほか）・MCP サーバー・ブラウザ版。",
+    "witness": [
+      {
+        "spec": "selfcheck/features/electrum/el01-var.uso",
+        "run": [
+          "parse"
+        ],
+        "exit": 0,
+        "stdout": []
+      }
+    ],
+    "tests": [
+      "crates/uso800-cli/tests/parse.rs",
+      "crates/uso800-cli/tests/solve.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "EL-34",
+    "tool": "Electrum",
+    "name": "LSP サーバー（E19）",
+    "source": "docs/research/13-electrum.md の 3 節 E19・4 節（「LSP はなし（未調査）」）",
+    "status": "missing",
+    "uso800": "",
+    "witness": [],
+    "tests": [],
+    "gap": "LSP サーバーはない（`uso800 mcp` と CLI の `--json` はある）。調査も足さないという決定もない（13-electrum.md の 4 節に「本調査の範囲外」とあるだけ）。",
+    "decision": ""
+  },
+  {
+    "id": "EL-35",
+    "tool": "Electrum",
+    "name": "メタ（`static$`・`var$`。E19）",
+    "source": "docs/research/13-electrum.md の 3 節 E19・6 節",
+    "status": "missing",
+    "uso800": "",
+    "witness": [],
+    "tests": [],
+    "gap": "調査（docs/research の 6 節）は足さないほうがよいと勧めているが、decisions.md の決定にはなっていない。",
+    "decision": ""
+  },
+  {
+    "id": "EL-36",
+    "tool": "Electrum",
+    "name": "外部の検査器（NuSMV・nuXmv・Electrod）で無界の検査をする（E05 の実現方式）",
+    "source": "docs/research/13-electrum.md の 3 節 E05・6 節",
+    "status": "not_added",
+    "uso800": "",
+    "witness": [],
+    "tests": [],
+    "gap": "",
+    "decision": "docs/research/13-electrum.md の 6 節（「nuXmv・NuSMV・Electrod を呼んで無界の検査をする」の行: 単体バイナリ・ブラウザに合わない）と docs/research/15-round18-summary.md の 4 節（外部の検査器を呼ばない）。無界の検査・活性は自前の SAT（EL-11〜13）で行う。（Round 18 の「足さないもの」。2026-12-01 にユーザーが [決定] にした）"
+  }
+]

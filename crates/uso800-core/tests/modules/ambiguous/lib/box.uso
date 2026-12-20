@@ -1,0 +1,2 @@
+module lib/box[T]
+sig Box { content: lone T }

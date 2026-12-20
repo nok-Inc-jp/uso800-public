@@ -1,0 +1,4 @@
+// expect: E0102
+pred P {
+  x = "abc
+}

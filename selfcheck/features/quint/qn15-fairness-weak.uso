@@ -1,0 +1,8 @@
+// QN-15: 公平性（weakFair）。fair を付けた操作は、実行できるのに永遠に動かないトレースが除かれます。
+enum Phase { Idle, Done }
+one sig J { var ph: one Phase }
+init { J.ph = Idle }
+fair action finish[j: J] { j.ph = Idle  j.ph' = Done }
+
+assert Terminates { eventually J.ph = Done }
+check Terminates for 2, 6 steps

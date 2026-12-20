@@ -1,0 +1,6 @@
+// `&` の中の矢印の多重度を使うテストは未対応（終了コード 2）
+sig A { g: (A one -> one A) & (A -> A) }
+
+test expect {
+  counts: { some A } for 2 is sat
+}

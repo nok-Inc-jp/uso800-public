@@ -1,0 +1,89 @@
+{
+  "schema_version": "0.1",
+  "tool": {
+    "name": "uso800",
+    "version": "0.1.0",
+    "solver": "batsat"
+  },
+  "source": {
+    "file": "selfcheck/features/forge/fg27-graph.uso",
+    "sha256": "d8736ead0724eea474c616a75f3c645a6d24be17bf0e57147833dc3070176be0"
+  },
+  "command": {
+    "index": 0,
+    "kind": "run",
+    "name": null
+  },
+  "status": "sat",
+  "bounds": {
+    "scopes": {
+      "Person": 2,
+      "Thing": 2
+    },
+    "exact": [],
+    "steps": null,
+    "bits": 4,
+    "complete": false
+  },
+  "diagnostics": [
+    {
+      "code": "E0330",
+      "severity": "warning",
+      "message": "整数は 4 bits（-8〜7）で調べています。桁あふれするインスタンスは数えていません（桁あふれした式は、真でも偽でもない扱いです）。0 での除算・剰余も同じ扱いです。巻き戻したいときは `option overflow = wrap`",
+      "message_en": "integers use 4 bits (-8 to 7). Solutions where an arithmetic result overflows are not counted (an overflowing formula is neither true nor false); division or remainder by zero is treated the same way. Use `option overflow = wrap` to wrap around",
+      "span": {
+        "file": "selfcheck/features/forge/fg27-graph.uso",
+        "line": 7,
+        "col": 1,
+        "end_line": 7,
+        "end_col": 53
+      }
+    }
+  ],
+  "result": {
+    "instance": {
+      "atoms": [
+        {
+          "id": "Person$0",
+          "sig": "Person",
+          "label": "P0"
+        },
+        {
+          "id": "Thing$0",
+          "sig": "Thing",
+          "label": "T0"
+        },
+        {
+          "id": "Thing$1",
+          "sig": "Thing",
+          "label": "T1"
+        }
+      ],
+      "relations": [
+        {
+          "name": "owns",
+          "owner": "Person",
+          "arity": 2,
+          "tuples": [
+            [
+              "Person$0",
+              "Thing$0"
+            ],
+            [
+              "Person$0",
+              "Thing$1"
+            ]
+          ]
+        }
+      ],
+      "skolems": []
+    }
+  },
+  "stats": {
+    "vars": 50,
+    "clauses": 187,
+    "translate_ms": 1,
+    "solve_ms": 2,
+    "symmetry_breaking": true
+  }
+}

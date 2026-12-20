@@ -1,0 +1,28 @@
+// 手引きの 2.5: 宣言的な規則（Firestore のセキュリティ規則・認可の表など）を読む型
+// 規則の本文は実行しません。読む補助が「どのコレクションの、どの操作を、誰に許すか」の表にして渡します。
+// 事実: declarative-rules.json（r4 は、わざと入れた間違い。tags を誰でも書ける）
+
+enum Op  { Read, Write }
+enum Who { Anyone, Signed, Owner }
+
+sig Coll {
+  sensitive: one Int,          // 0/1 の欄: 個人の情報を持つ
+}
+sig Rule {
+  coll: one Coll,
+  op:   one Op,
+  who:  one Who,
+}
+
+// 約束: 個人の情報を持つコレクションは、誰でも（未ログインでも）読み書きできない
+assert SensitiveNotPublic {
+  all r: Rule | r.coll.sensitive = 1 implies r.who != Anyone
+}
+
+// 約束: 書き込みは、ログインした人だけ
+assert WriteNeedsSignIn {
+  all r: Rule | r.op = Write implies r.who != Anyone
+}
+
+check SensitiveNotPublic for 3 Coll, 5 Rule
+check WriteNeedsSignIn for 3 Coll, 5 Rule

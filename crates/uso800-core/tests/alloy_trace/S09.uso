@@ -1,0 +1,9 @@
+// alloy: S09 シグネチャの fact（init / invariant に分ける）
+// expect: ok, violation, sat
+sig A { var x: lone A }
+init { all a: A | no a.x }
+invariant I { all a: A | a.x != a }
+action mk[a: A, b: A] { a != b  no a.x  a.x' = b }
+check { always all a: A | a.x != a } for 3, 4 steps
+check { eventually some A.x } for 2, 3 steps      // 何も起きないステップがあるので破れる
+run { eventually some A.x } for 2, 3 steps

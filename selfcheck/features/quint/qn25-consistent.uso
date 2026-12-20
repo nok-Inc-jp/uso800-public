@@ -1,0 +1,12 @@
+// QN-25: 到達の観測（有界版）。"この状態に行けるか" を assert P is consistent with Q で調べます。行けない（空振り）なら不合格になり、仕様が空かもしれないと警告します。
+enum Status { Unpaid, Paid, Shipped }
+sig Order { var status: one Status }
+init { all o: Order | o.status = Unpaid }
+action pay[o: Order]  { o.status = Unpaid  o.status' = Paid }
+action ship[o: Order] { o.status = Paid    o.status' = Shipped }
+
+pred ShippedReached { eventually (some o: Order | o.status = Shipped) }
+pred StartsUnpaid { all o: Order | o.status = Unpaid }
+
+// 通る: 出荷済みへ到達でき、しかも初期状態は未払い
+assert ShippedReached is consistent with StartsUnpaid for 2 Order, 4 steps

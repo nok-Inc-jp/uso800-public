@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uso800 Alloy機能トレーサビリティ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f6f2; --panel:#ffffff; --ink:#1f2328; --sub:#5b6169; --line:#e3e0d8;
+  --mvp:#1f7a4d; --mvp-bg:#e3f2ea;
+  --chg:#1f5fa8; --chg-bg:#e2ecf8;
+  --later:#9a5b00; --later-bg:#fbefd9;
+  --und:#7140a8; --und-bg:#efe6f8;
+  --no:#5b6169; --no-bg:#ecebe7;
+  --code-bg:#f0eee8;
+  --i-done:#0b6b3a; --i-done-bg:#d5efe0;
+  --i-part:#8a5a00; --i-part-bg:#fbe8bf;
+  --i-todo:#a3341f; --i-todo-bg:#fbe0d9;
+  --i-later:#475166; --i-later-bg:#e6e9ee;
+  --i-no:#5b6169; --i-no-bg:#ecebe7;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#15171a; --panel:#1d2024; --ink:#e8e6e1; --sub:#a3a8ae; --line:#30343a;
+    --mvp:#6fd3a0; --mvp-bg:#173226;
+    --chg:#8bbcf5; --chg-bg:#172a40;
+    --later:#f0bf6a; --later-bg:#3a2c12;
+    --und:#c9a6f2; --und-bg:#2d2140;
+    --no:#b3b8be; --no-bg:#2a2d31;
+    --code-bg:#262a2f;
+    --i-done:#7be0a9; --i-done-bg:#10301f;
+    --i-part:#f2c46d; --i-part-bg:#3a2c12;
+    --i-todo:#f59a86; --i-todo-bg:#3d1f19;
+    --i-later:#aab4c3; --i-later-bg:#262b33;
+    --i-no:#b3b8be; --i-no-bg:#2a2d31;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,sans-serif;line-height:1.7;font-size:15px}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:22px;font-weight:700;margin:0 0 4px;letter-spacing:.02em}
+.lead{color:var(--sub);font-size:13.5px;margin:0 0 22px}
+h2{font-size:16px;font-weight:700;margin:34px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.big{font-size:28px;font-weight:700;line-height:1.2}
+.small{font-size:12.5px;color:var(--sub)}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:16px 0 8px;border:1px solid var(--line)}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12.5px;color:var(--sub)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.filters button{font:inherit;font-size:13px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.filters button[aria-pressed="true"]{border-color:var(--ink);font-weight:700}
+.search{width:100%;font:inherit;font-size:14px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);margin-bottom:10px}
+.cat{margin-top:22px}
+.cat h3{font-size:14px;margin:0 0 8px;color:var(--sub);font-weight:500}
+.cat h3 b{color:var(--ink);font-weight:700;margin-right:6px}
+.row{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:62px 1fr auto;gap:4px 12px;align-items:start}
+.id{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--sub);padding-top:2px}
+.feat{font-weight:500}
+code{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--code-bg);padding:1px 6px;border-radius:4px}
+.plan{grid-column:2 / 4;font-size:13.5px;color:var(--sub)}
+.src{grid-column:2 / 4;font-size:12px;color:var(--sub)}
+.src span{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-right:4px;font-family:"JetBrains Mono",monospace}
+.badge{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.s-mvp{color:var(--mvp);background:var(--mvp-bg)}
+.s-chg{color:var(--chg);background:var(--chg-bg)}
+.s-later{color:var(--later);background:var(--later-bg)}
+.s-und{color:var(--und);background:var(--und-bg)}
+.s-no{color:var(--no);background:var(--no-bg)}
+.impl{grid-column:2 / 4;font-size:13px;color:var(--ink);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.ib{font-size:12px;font-weight:700;padding:1px 8px;border-radius:4px;white-space:nowrap;border:1px solid currentColor}
+.i-done{color:var(--i-done);background:var(--i-done-bg)}
+.i-part{color:var(--i-part);background:var(--i-part-bg)}
+.i-todo{color:var(--i-todo);background:var(--i-todo-bg)}
+.i-later{color:var(--i-later);background:var(--i-later-bg)}
+.i-no{color:var(--i-no);background:var(--i-no-bg)}
+.tests{grid-column:2 / 4;font-size:12px;color:var(--sub)}
+.tests span{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin:0 4px 2px 0;font-family:"JetBrains Mono",monospace;background:var(--code-bg);color:var(--ink);word-break:break-all}
+.bar2{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:10px 0 8px;border:1px solid var(--line)}
+.bar2 span{display:block;height:100%}
+.note{font-size:13px;color:var(--sub);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.note ul{margin:4px 0 0;padding-left:20px}
+.empty{color:var(--sub);font-size:13px;padding:10px 0}
+@media (max-width:560px){
+  .row{grid-template-columns:1fr auto}
+  .id{grid-column:1 / 3}
+  .plan,.src,.impl,.tests{grid-column:1 / 3}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Alloy 機能トレーサビリティ</h1>
+  <p class="lead">Rust 製の仕様検証言語が Alloy 6 の機能をどこまで網羅するか。名前は <strong>uso800（嘘八百）</strong>。Round 2 の調査をもとにした案に、Round 3〜5 の決定（R3〜R5）を反映し、Round 5〜20 の実装で実際に動くかどうかを小さな仕様で確かめました。Round 11 からは Alloy 6.2.0 本体と答えを突き合わせています（約 1 万コマンドで食い違い 0 件）。「方針」は Round 4 までに決めた予定、「実装の状況」はいま動くかどうかです。（Round 20 時点）</p>
+
+  <h2>網羅率</h2>
+  <div class="summary" id="summary"></div>
+  <div class="bar" id="bar"></div>
+  <div class="legend" id="legend"></div>
+  <div class="bar2" id="bar2"></div>
+  <div class="legend" id="legend2"></div>
+
+  <h2>Alloy の機能ごとの対応</h2>
+  <input class="search" id="q" type="search" placeholder="機能名・構文で絞り込む（例: ^、var、fact）">
+  <div class="filters" id="filters"></div>
+  <div id="list"></div>
+
+  <h2>Alloy にない追加機能（網羅率には数えない）</h2>
+  <div id="extra"></div>
+
+  <h2>注意</h2>
+  <div class="note">
+    <ul>
+      <li>「実装の状況」は、小さな仕様を実際に動かして確かめた結果です（<code>crates/uso800-core/tests/alloy_trace.rs</code> が <code>alloy_trace/*.uso</code> を読んで検査します）。done は動く、partial は一部だけ（何があって何がないかを併記）、todo は最初の版の予定だが未実装、later は予定どおり後回し、no は入れないと決めたものです。</li>
+      <li>「方針」の数字（最初の版で使える など）は Round 4 時点の予定のままで、実装の数字とは別です。I05 の <code>sum</code> のように、前倒しで実装したものもあります。</li>
+      <li>根拠に R3〜R7 があるものは、そのラウンドで決めた項目です。説明に [案] とあるものは、文法の草案（docs/spec/grammar.md）でレビュー待ちの提案です。</li>
+      <li>Alloy の機能一覧は Alloy 6 の仕様ページと Round 2 の調査をもとに作りました。<code>enum</code> と <code>util/ordering</code> は調査で一次資料を確認できていません。</li>
+      <li>根拠の欄は調査ファイル（01〜11）の番号と、決めたラウンド（R3〜R14）です。</li>
+      <li>Alloy 本体と意味が違うと分かっている点（整数の桁あふれの扱いなど 5 件）は、<code>docs/decisions.md</code> の Round 11 にあります。答え合わせの既知の差は <code>scripts/alloy-diff-known.json</code> に理由つきで記録しています。</li>
+      <li>このページのデータ（根拠のファイルが実在するか、状況の値が正しいか）は <code>scripts/traceability-check.mjs</code> が CI で確かめます。</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const ST = {
+  mvp:   {label:"最初の版",     cls:"s-mvp",   color:"var(--mvp)"},
+  chg:   {label:"形を変えて採用", cls:"s-chg",   color:"var(--chg)"},
+  later: {label:"第2段階以降",   cls:"s-later", color:"var(--later)"},
+  und:   {label:"Round 3 で決める", cls:"s-und", color:"var(--und)"},
+  no:    {label:"採用しない",     cls:"s-no",    color:"var(--no)"}
+};
+
+const F = [
+ // 構造
+ ["S01","構造","シグネチャ宣言","sig A {}","mvp","そのまま採用","01","done","",["S01.uso"]],
+ ["S02","構造","抽象シグネチャ","abstract sig","mvp","そのまま採用","01","done","",["S02.uso"]],
+ ["S03","構造","部分型","sig B extends A","mvp","そのまま採用","01","done","",["S03.uso"]],
+ ["S04","構造","部分集合シグネチャ","sig B in A","later","extends の後に追加","01,R16","done","`sig B in A + C` が動く（Alloy と同じ意味。ほかの sig と互いに素でなくてよい。one・lone・some・フィールド・入れ子・var も可）。部分集合 sig に数は付けられない（E0310）。結果 JSON は原子の `in`、Lean と Alloy に書き出せる。部分集合 sig のある仕様の `example` はまだ E0390。`trace`・`testgen`・部分ログ・並行のログは Round 17 から使える（Round 16・17）",["S04.uso","S04_mult.uso","S04_fields.uso","S04_scope.uso","S04_diag.uso","S04_plus_diag.uso","S04_example_unsupported.uso","crates/uso800-core/tests/subset_sig.rs","crates/uso800-core/tests/seq_subset_trace.rs"]],
+ ["S05","構造","シグネチャの多重度","one / lone / some sig","mvp","そのまま採用","01","done","",["S05.uso"]],
+ ["S06","構造","フィールドと多重度","f: lone B","mvp","そのまま採用","01","done","",["S06.uso"]],
+ ["S07","構造","矢印の多重度","A one -> lone B","chg","[案] 宣言の位置にだけ書ける（式の中では使えない）。効き方を合成的にするため","01,R4","done","フィールドの型の矢印の多重度は、入れ子（`A one -> B lone -> C` など）も Alloy と同じ意味で効く。式の中では書けない（E0202）。`+` でつないだ矢印（`A -> one B + C lone -> D`）は、各項の形の中の組に多重度を課す（Alloy 本体は和の中の多重度を効かせないと思われるので、意味を変えた [案]。Alloy への書き出しは各項を fact にする）。`&` `-` の中は E0390（Round 16）",["S07.uso","S07_nested.uso","S07_count.uso","S07_union.uso","S07_unsupported.uso","crates/uso800-core/tests/subset_sig.rs"]],
+ ["S08","構造","disj フィールド","disj f, g: B","later","","01,R16","done","`disj f, g: B`（同じ持ち主の中で値が互いに素）と `f: disj B`（持ち主が違えば互いに素）が動く。Alloy へは `disj` のまま書き出す（Round 16）",["S08.uso","S08_set.uso","S08_across.uso","crates/uso800-core/tests/subset_sig.rs"]],
+ ["S09","構造","シグネチャの fact","sig A {...}{ this... }","chg","初期状態と全状態の非対称をなくすため、init / invariant に分ける","01","done","init / invariant として実装",["S09.uso"]],
+ ["S10","構造","列挙","enum Color {R, G}","mvp","Round 3 で決定。one sig の糖衣として入れる","01,R3","done","",["S10.uso"]],
+ ["S11","構造","文字列アトム","\"text\"","mvp","Round 3 で決定。最初の版に入れる","R3","done","リテラルごとに1つの原子（id は `String$k`、ラベルは `\"text\"`）。`String` はその集合（Round 8）",["S11.uso"]],
+ // 段落
+ ["P01","宣言","fact","fact { ... }","chg","init（初期状態）と invariant（全状態）の別構文にする。`fact` と書くと E0501 で修正案を出す","01,R4","done","`fact` は E0501 で断り、修正案を出す",["P01.uso","P01_diag.uso"]],
+ ["P02","宣言","述語","pred p[x: A] {...}","mvp","そのまま採用","01","done","",["P02.uso"]],
+ ["P03","宣言","関数","fun f[x: A]: B {...}","mvp","そのまま採用","01","done","",["P03.uso"]],
+ ["P04","宣言","再帰","pred p { ... p ... }","no","再帰は禁止し、E0308 で断る。閉包と fold 相当で代わりにする","01","no","再帰は E0308 で断る（述語・関数・マクロ）",["P04_unsupported.uso"]],
+ ["P05","宣言","let 束縛","let x = e | F","mvp","そのまま採用","01","done","",["P05.uso"]],
+ ["P06","宣言","表明","assert a {...}","mvp","採用。Claude Code からの利用では性質文を凍結し、変更は人が承認","01,06","done","`assert` と `check Name` は動く。MCP の `diff_spec` が assert の弱化などを見つけ、人の承認が要る印を付ける（Round 8）",["P06.uso","crates/uso800-mcp/tests/protocol.rs"]],
+ ["P07","宣言","トップレベルのマクロ","let m[x] = ...","mvp","Round 3 で決定。最初の版に入れる","R3","done","",["P07.uso"]],
+ ["P08","宣言","モジュール","module / open","later","最初の版は1ファイル → Round 16 で実装","—,R16","done","`module 名前[引数]`・`open パス[引数] as 別名` が動く。パスは `open` を書いたファイルからの相対（`lib/x` → `lib/x.uso`）、標準ライブラリは埋め込み。宣言の名前は `別名/名前`（修飾なしでも参照できる）。循環（E0802）・ファイルがない（E0801）・別名の衝突（E0803）・別名の誤り（E0804）・曖昧な名前（E0809）を日本語・英語で診断。同じモジュールを同じ引数で何度開いても宣言は 1 つ。モジュールの中の `check` などは使わない。ブラウザは標準ライブラリだけ（ユーザーのファイルは E0808）。Lean・Alloy へは展開して書き出す（Round 16）",["P08.uso","P08_diag.uso","crates/uso800-core/tests/modules.rs"]],
+ ["P09","宣言","パラメータつきモジュール","open util/x[A]","later","","—,R16","done","`module m[S]` と `open m[A] as x` が動く。引数は sig か enum の名前（数・種類の誤りは E0806）。`exactly` の引数に渡した sig はスコープがちょうどの数になる。引数が違えば別の実体、同じなら共有。モジュールの中から別のパラメータつきモジュールを開いて引数を引き継げる（Round 16）",["P09.uso","P09_diag.uso","crates/uso800-core/tests/modules.rs"]],
+ ["P10","宣言","標準ライブラリ（順序）","util/ordering","later","時相（var）で多くは代わりになる。一次資料は未確認","01,03","done","`util/ordering`（`first` `last` `next` `prev` `prevs` `nexts` `lt` `gt` `lte` `gte` `larger` `smaller` `max` `min`）が動く。順序の sig はちょうどの数、対称性の除去を切ると n! 通り（`tests/ordering.rs`）、enum と `one sig` の子は宣言の順（Alloy と同じ）。`x.next` ではなく `x >> next` と書く。Round 20 から、対称性の除去が有効なら順序を番号の順に固定して解く変数を減らす（UNSAT のときの unsat core は固定なしで求めるので、説明は変わらない）",["P10.uso","crates/uso800-core/tests/ordering.rs","crates/uso800-core/tests/ordering_fix.rs"]],
+ ["P11","宣言","標準ライブラリ（その他）","util/integer, util/relation, util/graph","later","","—,R16","done","`util/boolean`・`util/integer`（組み込みにない `add` `sub` `negate` `inc` `dec` `signum` と比較の名前）・`util/relation`（`dom` `ran`、関数・単射・全射、反射・対称・推移・反対称、順序・同値関係）が動く。`util/graph[node]`（`noSelfLoops` `undirected` `acyclic` `dag` `weaklyConnected` `stronglyConnected` `rootedAt` `ring` `forest` `tree` `treeRooted` と `roots` `leaves` `innerNodes` `isLeaf`）は Round 17 で入った。点が n 個のときの述語を満たす辺の関係の数が、総当たりの判定と数学の数（DAG 1,1,3,25,543・根つき森 (n+1)^(n-1)・根つき木 n^(n-1)・Cayley の n^(n-2)・輪 (n-1)!）と合う。Alloy のファイルは持ち込まず、仕様から書き直した（Round 16・17）",["P11.uso","P11_graph.uso","crates/uso800-core/tests/modules.rs","crates/uso800-core/tests/graph_lib.rs"]],
+ ["P12","宣言","private","private fun","later","モジュールと一緒に入れる","—,R16","done","`private` を sig・enum・pred・fun・let・assert に付けられる。開いたモジュールの `private` を外から参照すると E0805（修飾なしでも `別名/名前` でも）。仕様のファイル自身の `private` は付けても変わらない。`private` な sig のフィールドは、その sig を参照できなければ使われない（Round 16）",["P12.uso","P12_diag.uso","crates/uso800-core/tests/modules.rs"]],
+ // 式
+ ["E01","関係式","和・積・差","a + b, a & b, a - b","mvp","行列のセルごとの OR / AND / AND-NOT","02","done","",["E01.uso"]],
+ ["E02","関係式","結合","a.b, b[a]","chg","Round 4 で決定、Round 5 で確定。`x.f` はフィールド参照だけ、関係の結合は `r >> s`。`x.f` の左辺は1項に限る（[決定]）","01,02,R3,R4,R5","done","`x.f` の左辺が1項でないと E0302（`>>` の修正案つき）",["E02.uso","E02_diag.uso"]],
+ ["E03","関係式","転置","~r","mvp","行列の転置","02","done","",["E03.uso"]],
+ ["E04","関係式","推移閉包・反射推移閉包","^r, *r","mvp","反復二乗で有界かつ正確に。近似はしない","02","done","",["E04.uso"]],
+ ["E05","関係式","直積","A -> B","mvp","行列の外積","02","done","",["E05.uso"]],
+ ["E06","関係式","定義域・値域の制限","s <: r, r :> s","mvp","","02","done","",["E06.uso"]],
+ ["E07","関係式","上書き","r ++ s","mvp","","02","done","",["E07.uso"]],
+ ["E08","関係式","集合内包","{x: A | F}","mvp","","02","done","",["E08.uso"]],
+ ["E09","関係式","条件式","F => e1 else e2","mvp","","02","done","",["E09.uso"]],
+ ["E10","関係式","定数","univ, none, iden","mvp","","02","done","",["E10.uso"]],
+ ["E11","関係式","濃度","#e","mvp","整数のビットベクタで表す","02","done","",["E11.uso"]],
+ // 論理式
+ ["L01","論理式","論理結合子","and, or, not, implies, iff","mvp","","02","done","",["L01.uso"]],
+ ["L02","論理式","包含・等価","in, =, !=, !in, not in, not =","mvp","","02","done","否定の比較（`!in`・`not in` など）は 2026-12-01 に足した（Forge・Electrum・Quint の機能の一覧の点検で見つけた）",["L02.uso","L02_negated.uso"]],
+ ["L03","論理式","多重度の式","no / some / lone / one e","mvp","","02","done","",["L03.uso"]],
+ ["L04","論理式","量化子","all / some / no / lone / one x: A | F","chg","[決定] Alloy と同じ意味（組で数える）。`no x, y: A | F` は「F を満たす (x, y) の組がない」。Round 7 で確認","01,R7","done","複数変数の `all/some/no/lone/one x, y` はすべて組で数える（Alloy と同じ）",["L04.uso","L04_multi.uso"]],
+ ["L05","論理式","disj 量化","all disj x, y: A | F","mvp","","01","done","",["L05.uso"]],
+ // 整数
+ ["I01","整数","Int とビット幅","for 4 Int","chg","関係と分けた別型（Bv<N>）にし、ビット幅を明示する","01,02","done","",["I01.uso"]],
+ ["I02","整数","算術","plus, minus, mul, div, rem","mvp","[決定] 2の補数のビットベクタ。`a + b` は和集合のままにし、整数は `plus[a, b]` で書く（Round 5）","02,R4,R5","done","`plus` `minus` `mul` `div` `rem`（`+` は和集合のまま）",["I02.uso"]],
+ ["I03","整数","比較","<, >, <=, >=","mvp","","02","done","",["I03.uso"]],
+ ["I04","整数","オーバーフロー","（既定で巻き戻し or 除外）","chg","[決定] 既定は「その解は満たさない」＋警告。`option overflow = wrap` で巻き戻しにできる（実装済み）","01,02,R5","done","既定は桁あふれする解を数えない（警告 E0330）。`option overflow = wrap` で巻き戻し",["I04.uso","I04_wrap.uso"]],
+ ["I05","整数","集計","sum x: A | e","later","前倒しで実装済み（`sum x: A | e`）。当初は第2段階の予定","—,R7","done","",["I05.uso"]],
+ ["I06","整数","列","seq A","later","[案] `f: seq T` は `Int -> lone T` に、0 から連続した添字だけを持つ制約（invariant）を足したもの。添字の上限は `N seq`（既定は `for N`）。演算は Alloy の `util/sequniv` と同じ名前・意味（いっぱいの列への `add` は変わらない、など）","01,R16","done","`seq T` のフィールド・`fun` の戻り値、`for N but M seq`、`first` `last` `rest` `butlast` `elems` `inds` `lastIdx` `afterLastIdx` `idxOf` `lastIdxOf` `indsOf` `isEmpty` `hasDups` `add` `setAt` `insert` `delete` `append` `subseq`（と `at[s, i]`）が動く。解は `[a, b, c]` と表示する。Lean と Alloy（`seq T` と `util/sequniv`）へ書き出せる。量化子の `seq` は E0340。述語・操作の引数 `s: seq T` は Round 17 で書けるようになった（`s` が列である制約を本体に足す）。`trace`・`testgen`・部分ログ・並行のログでも使える（列のフィールドは（持ち主, 添字, 要素）の行か短い形 `[持ち主, [要素, …]]`、引数の列は要素の並び。列の引数を書いた部分ログは E0390）（Round 16・17）",["I06.uso","I06_ops.uso","I06_diag.uso","I06_scope_diag.uso","crates/uso800-core/tests/seq_brute.rs","crates/uso800-core/tests/seq_specs.rs","crates/uso800-core/tests/seq_subset_trace.rs"]],
+ // 時相
+ ["T01","時相","可変シグネチャ・フィールド","var sig, var f: B","mvp","そのまま採用","03","done","",["T01.uso"]],
+ ["T02","時相","次の状態","x'","mvp","そのまま採用","03","done","",["T02.uso"]],
+ ["T03","時相","未来の演算子（基本）","always, eventually, after","mvp","ラッソで有界検査","03","done","",["T03.uso"]],
+ ["T04","時相","until","F until G","mvp","","03","done","",["T04.uso"]],
+ ["T05","時相","releases と連接","F releases G, F ; G","later","前倒しで実装済み（Round 16）。`a ; b` は `a and after b`（型検査で置き換える）","03,R16","done","`releases` は `not (not F until not G)`。`;` は右結合で、`until` より弱く `and` より強い",["T05.uso"]],
+ ["T06","時相","過去の演算子","before, historically, once, since, triggered","later","前倒しで実装済み（Round 16）。ラッソを（過去の入れ子の深さ + 1）倍に展開して評価する（近似なし）","03,R16","done","最初の状態の `before` は偽。`since`・`triggered` は双対。入れ子は 3 段まで（E0421）",["T06.uso"]],
+ ["T07","時相","フレーム条件","（手書き）","chg","Round 4 で決定、Round 5 で行単位に確定。action 構文で書き、触れなかった値は自動で変わらない。`x.f'` が出てくれば式の形によらず `x` の行だけが自由になる（`x.f' = e` は一点の更新。[決定]）","01,03,R4,R5","done","action の行単位の自動フレーム。非決定的な更新（`in`）も可（`E0410` は一部しか決まらないときの警告）",["T07.uso"]],
+ // コマンド
+ ["C01","コマンド","解を探す","run p for 3","mvp","","01","done","",["C01.uso"]],
+ ["C02","コマンド","反例を探す","check a for 3","mvp","結果に「どこまで調べたか（有界）」を必ず書く","01","done","",["C02.uso"]],
+ ["C03","コマンド","スコープ指定","for 4 but exactly 2 A","mvp","","01","done","",["C03.uso"]],
+ ["C04","コマンド","ステップ数","for 10 steps","mvp","ラッソの有界モデル検査","03","done","`N steps`（既定 10、上限 256）。ラッソで最短の反例を探す",["C04.uso"]],
+ ["C05","コマンド","無界検査","for 1.. steps","later","k-帰納法で実装済み（Round 17）。`for 3 but unbounded steps`（CLI は `--unbounded`）。原子のスコープは有限のまま、トレースの長さだけ無界にする。安全性（`always P`）だけ。nuXmv / IC3 は使わない","03,R17,R20","done","安全性の `always P`（P は状態の式）は k-帰納法（Round 17）。活性の `always eventually P`・`eventually P`・`always (P implies eventually Q)`・`eventually always P` は、輪つきの有界検査と再帰の直径で打ち切る方式（Round 20。公平性の仮定つきも）。`option stutter = off`・時相の不変条件は断る。結果は「どの長さでも成り立つ（k で決着）」「反例」「k の上限まで決着せず」を区別して出す",["C05.uso","C05_unsupported.uso","crates/uso800-core/tests/unbounded.rs","crates/uso800-core/tests/liveness.rs"]],
+ ["C06","コマンド","期待値","expect 0 / 1","chg","対称性除去の設定と兼用せず、Forge 風の test expect にする","01","done","`test expect`（sat / unsat / theorem）と `example`（代入した解が制約と本体を満たすか。満たさなければ反した制約を core で示す）が動く（Round 9）",["C06.uso","crates/uso800-core/tests/examples.rs"]],
+ ["C07","コマンド","名前つきコマンド","name: run ...","mvp","","—","done","",["C07.uso"]],
+ // 解析器
+ ["A01","解析器","インスタンスの列挙","Next","mvp","blocking clause で次の解を探す","04","done","`--next N` で異なる解を最大 N 個（blocking clause）。どの解も評価器で検算する。対称性の除去が有効なら同型な解は除かれる（Round 8）",["A01.uso","crates/uso800-core/tests/next_core.rs"]],
+ ["A02","解析器","可視化","Graphviz の図","chg","反例 JSON を正本にし、テキスト・DOT・ブラウザの図を作る","05","done","結果 JSON（正本）から、CLI のテキスト、`uso800 dot`（Graphviz）、ブラウザの図（web/index.html、SVG）を作る（Round 9）",["A02.uso","crates/uso800-cli/tests/dot.rs","scripts/web-e2e.cjs"]],
+ ["A03","解析器","テーマ","テーマの保存と読み込み","later","仕様とは別ファイルにする","05,R17","done","Round 17。別の JSON（sig の色・形・表示名・ラベル・隠す、フィールドの辺か属性か・色・線・表示名・隠す）。ブラウザの「図の設定」（localStorage に保存・JSON の読み書き）と `uso800 dot --theme FILE` で同じ JSON が効く。暗い表示でも読める色",["crates/uso800-cli/tests/dot.rs","scripts/web-e2e.cjs","scripts/web-layout-test.mjs"]],
+ ["A04","解析器","射影","状態ごとの射影","later","","05,R17","done","Round 17。ある sig（部分集合 sig も）の原子ごとに、その原子を含むタプルから、その列を除いたものを描く。ブラウザでは原子を選べて前後に送れる（トレースの状態を送っても保たれる）。`uso800 dot --project Sig[=Atom]`。列（seq）は持ち主に射影すると `f[添字]` の印",["crates/uso800-cli/tests/dot.rs","scripts/web-e2e.cjs","scripts/web-layout-test.mjs"]],
+ ["A05","解析器","トレースの表示","状態のクリックで移動","chg","変化したセルのハイライト、違反したステップの強調、前後の移動","05","done","CLI のテキストと、ブラウザの画面（状態の前後の移動、変わった関係の強調、ループ先の印、各ステップの action）（Round 9）",["A05.uso","scripts/web-e2e.cjs"]],
+ ["A06","解析器","評価器","Evaluator（式をその場で評価）","mvp","Round 3 で決定。反例に対して式を評価する。AI が反例を調べるのにも使う","R3","done","`uso800 eval`（`--expr` で1回、なければ REPL）と MCP の `eval`。反例の値の名前・atom の表示名・仕様の名前が使える（Round 8）",["A06.uso","crates/uso800-core/tests/query.rs","crates/uso800-cli/tests/query_cmd.rs"]],
+ ["A07","解析器","unsat core の表示","制約のハイライト","mvp","assumption を使った簡易版から始め、ソース位置に逆引きする","02,04,05","done","unsat のとき `result.core`（must・may・minimal）を、invariant・init・遷移・sig・フィールド・目標の名前とソースの位置で出す。前提だけで矛盾する空振りは警告 E0331（Round 8）",["A07.uso","crates/uso800-core/tests/next_core.rs"]],
+ ["A08","解析器","ソルバーの選択","SAT4J / MiniSat など","mvp","標準は BatSat、高速は CaDiCaL、将来は Z3","04","done","標準は BatSat（WASM も）。feature `cadical` で `--solver cadical`（CaDiCaL 3.0.1）。2 つのソルバーの答えを全題材で突き合わせ、「反例なし」は `--certify` で LRAT の証明書を Lean の検査器で確かめられる（Round 14）",["A08.uso","crates/uso800-core/tests/solver_diff.rs","crates/uso800-cli/tests/certify.rs"]],
+ ["A09","解析器","対称性除去の設定","symmetry","mvp","lex-leader。ON/OFF の差分テストをする","02","done","lex-leader（隣り合う原子の互換ごと、比べる長さ 20）。既定で有効、`option symmetry = off` で無効。全仕様で有効・無効の答えが一致することをテストで確認（Round 8）",["A09.uso","A09_off.uso","crates/uso800-core/tests/symmetry.rs"]],
+ ["A10","解析器","Skolem 化","skolem depth","mvp","内部の処理として持つ","02","done","",["A10.uso"]],
+ ["A11","解析器","XML 出力","インスタンスの XML","chg","JSON にする（AI も読みやすい形）","05","done","",["A11.uso"]],
+ ["A12","解析器","Java API","Kodkod / Alloy API","chg","Rust のライブラリにし、CLI・MCP・WASM から使う","04,06","done","Rust のライブラリ（uso800-core）を、CLI・MCP・WASM（C ABI、web/uso800.mjs）から使う（Round 9）",["A12.uso","scripts/wasm-api-test.mjs"]]
+];
+
+const X = [
+ ["X01","具体例とテスト","example / test expect { ... is sat }","Forge から取り入れ、仕様自体をテストできるようにする","01","done","`test expect` と `example` が動く（Round 9）",["X01.uso","crates/uso800-core/tests/examples.rs"]],
+ ["X02","言語レベル","段階的に覚えられる言語のレベル","Round 3 で決定。最初の版には入れず、使ってみてから考える","01,R3","no","言語レベルは入れない（`level` は構文エラー）",["X02_unsupported.uso"]],
+ ["X03","デッドロック検査","check deadlock","到達できる状態で、どの操作も実行できない状態を探す（[案]）。stuttering は既定で許す（[決定] Round 5。`option stutter = off` で禁止）","03,R4,R5","done","`check deadlock`。stuttering は既定で許し、`option stutter = off` で禁止",["X03.uso","X03_stutter_off.uso"]],
+ ["X04","公平性","weak / strong fairness","`fair action`（弱い）・`strong fair action`（強い）・`fair any action`（操作全体）。ラッソの輪の上の `always eventually …` で正確に表す（Round 17 の [案]）","03,R17","done","`fair action pay[o: Order] { ... }` は引数の組ごとの弱い公平性、`strong fair` は強い公平性、`fair any` は操作全体。公平なトレースだけを調べ、結果 JSON の `bounds.fairness` に仮定を出す。`option fairness = off` で切れる。Alloy 6 には事実として書き出して 6.2.0 と突き合わせ済み。Lean には `facts` の前提として書き出す（Round 20。引数が原子でない操作の引数ごとの公平性だけ E0613）",["X04.uso","X04_strong.uso","crates/uso800-core/tests/fairness.rs"]],
+ ["X05","分かりやすいエラー","集合と真偽値の取り違えなどを説明","原因の箇所と修正案を示し、日本語の用語対訳も最初から持つ","01","done","E0301 などで原因の箇所と修正案を出す（日本語・英語のメッセージ）",["X05_diag.uso","typeck_errors/*.uso"]],
+ ["X06","Claude Code 連携","parse / check / explain / list_commands","MCP のツールにし、結果は構造化した JSON で返す","06","done","`uso800 mcp`（rmcp、stdio）。`list_commands`・`parse`・`check`・`explain`・`eval`・`test`・`diff_spec`（Round 8）、`trace_check`・`testgen`（Round 12）、`lean_export`（Round 15）。どれも outputSchema つき。Claude Code のプラグイン（`plugin/`）からも使える（Round 14）",["crates/uso800-mcp/tests/protocol.rs"]],
+ ["X07","性質文の凍結","diff_spec","AI が assert を弱めて通すのを防ぐ","06","done","MCP の `diff_spec`。assert・invariant・init の変更を SAT で「同じ・強くなった・弱くなった・どちらでもない」に分類し、弱化などに承認の印を付ける（Round 8）",["crates/uso800-mcp/tests/protocol.rs"]],
+ ["X08","ブラウザで動く","WASM","BatSat で単体バイナリと共通。wasm32-unknown-unknown でのビルドと node での実行を確認済み（CI）。uso800 本体の WASM はまだ","04,R5,R15","done","uso800 本体を wasm32-unknown-unknown で動かす（JS のグルーなし）。ブラウザの画面（web/index.html）で仕様を書いて検査できる。CLI の --json と同じ結果になることを CI で確かめる（Round 9）。Round 15 で検査を Web Worker に移し（実行中も固まらない・止めるボタン）、図の配置を改善した（Playwright で実際のブラウザを動かして確かめる）",["scripts/wasm-api-test.mjs","scripts/wasm-selftest.mjs","scripts/web-e2e.cjs","scripts/web-layout-test.mjs"]],
+ ["X09","操作の構文","action pay[o: Order] { ... }","Round 4 で決定。遷移は宣言した操作のどれか1つを実行する（Quint の any 相当、[案]）","01,R4","done","`action` 構文。遷移はどれか1つの action（引数は存在量化）",["X09.uso"]],
+ ["X10","遊び心のある表示","嘘はっけん！","Round 4 で決定。CLI は遊び心あり（--plain で真面目）。JSON・MCP は常に真面目","R4","done","CLI は「嘘はっけん！」、`--plain` で真面目。JSON は常に真面目",["crates/uso800-cli/tests/solve.rs"]],
+ ["X11", "Lean 4 への書き出し", "uso800 lean spec.uso", "仕様を Lean 4 の定義と定理の文に書き出し、無界の証明につなぐ（Round 12 の決定。`.uso` が正本）", "R12,R13,R14", "done", "`uso800 lean`。構造・時相・整数（`BitVec N`、幅も引数）・文字列。反例・例は Lean のカーネルが `decide` で確かめる（時相の反例はラッソの補題で）。差分テストで反例・例 403 件、評価器との食い違い 0 件。`always P` には帰納法の骨組み、`closure` と `TransGen` の同値の補題も（`sorry` なし）", ["crates/uso800-lean/tests/lean_difftest.rs", "crates/uso800-lean/tests/export.rs", "lean/Uso800/Lasso.lean", "lean/Uso800/RelLemmas.lean"]],
+ ["X12", "帰納性の検査", "check inductive X", "Lean で帰納法の証明を書く前に、不変条件が帰納的かを有界で調べ、CTI を出す（Ivy・Apalache と同じ考え方）", "R12", "done", "`check inductive`。base と step に分けて調べ、CTI は評価器で検算する", ["crates/uso800-core/tests/inductive.rs"]],
+ ["X13", "実装のテストの生成", "uso800 testgen", "仕様から、実装が受け入れるべきケースと拒むべきケースを作る（モデルベーステスト）", "R12", "done", "`uso800 testgen`・MCP の `testgen`。出す前に `trace` で往復して確かめる。実装の例（`examples/order-impl`）で、わざと入れた 7 種類の間違いをすべて見つけた", ["crates/uso800-core/tests/conformance.rs", "examples/order-impl/tests/replay_cases.rs"]],
+ ["X14", "実装のログの検査", "uso800 trace spec.uso log.json", "実装のログが仕様で許されるかを調べる（TLA+ のトレース検証と同じ考え方）", "R12,R13,R14", "done", "`uso800 trace`・MCP の `trace_check`。ずれた遷移と、action ごとの合わない理由を出す。記録していない値（`null`）は SAT で埋める（Round 13）。ノードごとのログ（`nodes`）は、順序と前後関係を守る並べ方を探す（Round 14）", ["crates/uso800-core/tests/conformance.rs", "crates/uso800-core/tests/partial_log.rs", "crates/uso800-core/tests/concurrent_log.rs", "examples/order-impl/tests/random_diff.rs", "examples/order-impl/tests/concurrent_nodes.rs"]],
+ ["X15", "「反例なし」の証明書", "uso800 check --certify", "UNSAT の結果を、ソルバーを信じずに Lean の LRAT 検査器で確かめる", "R14,R15", "done", "CaDiCaL の LRAT を `lean/certcheck` で検査する。題材の UNSAT 405 件をすべて受理、壊した証明は拒む。`--certify=kernel` で Lean のカーネルだけでも確かめられる（Round 15）。回路から CNF への変換も Lean で作り直して照合する（Round 15）。仕様から回路への翻訳は確かめていない", ["crates/uso800-cli/tests/certify.rs", "crates/uso800-cli/tests/certify_kernel.rs", "crates/uso800-cli/tests/certify_translation.rs"]],
+ ["X16", "Alloy 本体との差分テスト", "node scripts/alloy-diff.mjs", "Alloy 6.2.0 本体と同じ仕様を解いて、答えを突き合わせる", "R11", "done", "既存の仕様とランダムな仕様の約 1 万コマンドで食い違い 0 件（バグ 3 件を直したあと）。CI の `alloy-diff` ジョブ。意味の違い 5 件は decisions.md の Round 11", ["scripts/alloy-diff.mjs"]],
+ ["X17", "Lean から呼ぶ", "#uso800 check \"spec.uso\"", "Lean のファイルの中から uso800 を外部プロセスで呼ぶ", "R12,R14", "done", "`#uso800 check|run|test|parse`。結果 JSON を読んで Lean のメッセージで出す", ["crates/uso800-lean/tests/lean_command.rs"]],
+ ["X18", "Claude Code のプラグイン", "/plugin marketplace add nok-Inc-jp/uso800", "MCP サーバーとスキルを同梱して配る（Round 3 の決定。社内のプラグインの一覧 に足すのは確認待ち）", "R3,R14", "done", "`plugin/`（MCP の設定・スキル 2 つ・`/uso800:doctor`）とルートの marketplace。`claude plugin validate --strict` を通す", ["scripts/plugin-test.mjs"]],
+ ["X19", "性質の関係のテスト", "assert P is sufficient for Q", "Forge のテストの構文から（Round 18 の調査）。十分条件・必要条件・両立・両立しないを 1 行で確かめ、空振りを見つける", "R18,R19", "done", "`assert P is sufficient for Q`・`is necessary for`・`is consistent with`・`is inconsistent with`、`test suite for 述語`、`is checked`（`is theorem` の別名）。空振りの警告 E0352。手で書いた `check`・`run` と 220 件で答えが一致", ["crates/uso800-core/tests/relation.rs", "crates/uso800-cli/tests/relation_cmd.rs"]],
+ ["X20", "反例の周りの探索", "--fork K・--new init|config|trace", "Alloy 6・Electrum の探索の操作から（Round 18 の調査）", "R18,R19", "done", "前の解から「状態 K までは同じ」「構造は同じで初期状態が違う」「構造が違う」「経路が違う」解を取り出す（CLI と MCP の `explore`、ブラウザのボタン（Round 20））。総当たりで並べた解の集合と、漏れも重なりもなく一致", ["crates/uso800-core/tests/explore.rs", "crates/uso800-cli/tests/explore_cmd.rs", "scripts/web-e2e.cjs"]],
+ ["X21", "ランダムなシミュレーション", "uso800 simulate・uso800 enabled", "Quint のシミュレーターと Electrum の「いま有効な操作」から（Round 18 の調査）", "R18,R19", "done", "seed つきの乱択で長い実行を作り、不変条件を毎ステップ見る（`complete: false` と調べた量を必ず出す）。反例の状態や実装のログの途中で起こせる操作の一覧（未知を含むログでは「未知によっては有効」を分ける。Round 20）。作った実行はすべて `trace` で仕様どおり", ["crates/uso800-core/tests/simulate.rs", "crates/uso800-core/tests/enabled_partial.rs", "crates/uso800-cli/tests/simulate_cmd.rs", "scripts/simulate-test.mjs"]],
+ ["X22", "ITF との相互変換", "uso800 trace --itf・testgen --format itf", "Quint・Apalache のトレース形式（ITF）から（Round 18 の調査）", "R18,R19", "done", "ITF を写像ファイルで仕様のフィールド・原子に写して `trace` にかけ、`testgen` のケースを ITF で書く。ログ → ITF → ログの往復が 101 件で一致。実装の例のログを ITF にしても同じ判定。CI で Quint 0.31.0 の実物のトレースを通し、わざと違う Quint の仕様のずれが「出荷済みの取り消し」と 1 本ずつ一致することを確かめる（Round 20）", ["crates/uso800-core/tests/itf.rs", "crates/uso800-cli/tests/itf_cmd.rs", "scripts/itf-order-impl-test.sh", "scripts/quint-itf-test.sh"]],
+ ["X23", "部分インスタンス", "inst Small { Order = `o1 + `o2 … }・for 3 but inst Small", "Forge の `inst`・Kodkod の境界から（Round 18 の調査の F2・F7）。sig・フィールドの値の一部（下界 `ni`・上界 `in`・ちょうど `=`）を決めて `run`・`check` する", "R18,R26", "done", "境界として翻訳に組み込むので、決めたタプルは SAT の変数にならない。対称性の除去は名前をつけた原子を外す。`var` のフィールドは状態 0 だけ。fact（`one sig`＋`invariant`）で書いた版と解の集合が一致（乱択 150 件）。Alloy には存在量化で書き出す。Lean には書き出さない（E0614）。部分集合 sig は未対応", ["crates/uso800-core/tests/inst.rs", "crates/uso800-core/tests/inst_fixtures.rs", "crates/uso800-cli/tests/inst_cmd.rs", "crates/uso800-mcp/tests/inst.rs"]],
+ ["X24", "操作の発生を式に", "ship[o]（always (ship[o] implies once pay[o])）", "Electrum の action 層（ABZ 2018）・SE-LTL の「状態とイベント」から（Round 18 の調査の候補 C）。公平性の「実行」（本体とフレームを満たす遷移）を式に出す（Round 26 の [案]）", "R18,R26", "done", "操作の名前 + `[引数]` を論理式の位置に書く（予約語は足さない）。遷移が本体とフレームを満たすことが発生で、stuttering の遷移も、満たす操作の発生に数える（選んだ操作は 1 つに決めない）。操作の本体の中は E0430。`unbounded steps`・`check inductive` は断り、Lean は E0615 で断る。Alloy には `occ_NAME` に展開して書き出し、6.2.0 と突き合わせ済み。総当たり（引数のない操作・集合の引数）と評価器・SAT が一致", ["crates/uso800-core/tests/occurrence.rs", "crates/uso800-core/tests/temporal_brute_occurs.rs", "crates/uso800-core/tests/occurrence/*.uso"]],
+ ["X25", "最小の反例・例", "check P for 4 minimize atoms・run S for 3 minimize #Order, #Item・maximize sum o: Order | o.size", "Forge の目標指向の探索（Round 18 の調査の F3）から。反例・例の原子の数・整数の式の値を、SAT ソルバーを繰り返し呼んで最小（最大）にする（Round 26 の [案]）", "R18,R26", "done", "目的は `atoms`（`one sig`・enum を除く原子の総数。時相はどれかの状態に存在する原子）・整数の式（状態 0）・集合の式（大きさ）で、先の項目ほど優先（辞書式）。時相は最短の長さを先に決める。`proven` は「より良い解はない」を UNSAT で得たときだけ。最小はいつも bounds の範囲の中。時間切れなら最良の解を `proven: false` で返す。総当たり（目的を外して全部の解を数え、真の最小と一致。静的 94・整数 75・時相 76 コマンド。対称性の除去の有無で同じ）。`--certify`・`check inductive`・`deadlock`・`unbounded steps` は断る。Lean・Alloy は目的を無視", ["crates/uso800-core/tests/minimize.rs", "crates/uso800-core/tests/minimize_syntax.rs", "crates/uso800-core/tests/minimize_fixtures.rs", "crates/uso800-core/tests/minimize_specs/*.uso", "crates/uso800-cli/tests/minimize_cmd.rs", "crates/uso800-mcp/tests/minimize.rs"]],
+ ["X26", "参照の仕様に対するテスト", "uso800 test spec.uso --against reference.uso [--mutants N]", "Forge の wheat（隠した正解に対するテスト）と Examplar の chaff（変異）から（Round 18 の調査の F4）。仕様のテストを、人が承認した参照の仕様でも流して、結果の食い違いを証拠つきで見せる（`diff_spec` の補完）。参照の変異をテストが殺すかで、テストの質も測る（Round 26 の [案]）", "R18,R26", "done", "仕様のテストを参照のソースに移植して解く（名前は参照の宣言に解決。仕様にだけある補助は持ち込む。参照にない名前は E0370、型が合わないのは E0371）。テストごとに一致・食い違い・決着せず・実行不可を出し、食い違いにはその側のインスタンス・トレースを付ける（別の道で検算）。変異は参照の本体を種で選び、殺せなかったものは等価かもしれないと書く。`diff_spec` が same_in_scope と言う 60 組のうち 27 組で、テストはすべて一致。判定をわざと壊すとテストが落ちる", ["crates/uso800-core/tests/against.rs", "crates/uso800-core/tests/against/*.uso", "crates/uso800-cli/tests/against_cmd.rs", "crates/uso800-mcp/tests/against.rs"]]
+];
+
+const IM = {
+  done:  {label:"実装済み",   cls:"i-done",  color:"var(--i-done)"},
+  partial:{label:"一部",     cls:"i-part",  color:"var(--i-part)"},
+  todo:  {label:"未実装",     cls:"i-todo",  color:"var(--i-todo)"},
+  later: {label:"後回し",     cls:"i-later", color:"var(--i-later)"},
+  no:    {label:"入れない",   cls:"i-no",    color:"var(--i-no)"}
+};
+const imorder = ["done","partial","todo","later","no"];
+const TESTDIR = "crates/uso800-core/tests/alloy_trace/";
+const testsHtml = ts => ts.length ? `<div class="tests">テスト ${ts.map(t=>`<span>${esc(t.includes("/")?t:TESTDIR+t)}</span>`).join("")}</div>` : `<div class="tests">テスト <span>なし（この機能の確認は未対応のため置いていない）</span></div>`;
+const implHtml = r => `<div class="impl"><span class="ib ${IM[r[7]].cls}">実装 ${IM[r[7]].label}</span>${r[8]?`<span>${esc(r[8])}</span>`:""}</div>`;
+const order = ["mvp","chg","later","und","no"];
+let active = "all", activeI = "all";
+
+function counts(){
+  const c = {mvp:0,chg:0,later:0,und:0,no:0};
+  F.forEach(r=>c[r[4]]++);
+  return c;
+}
+function icounts(){
+  const c = {done:0,partial:0,todo:0,later:0,no:0};
+  F.forEach(r=>c[r[7]]++);
+  return c;
+}
+function renderSummary(){
+  const c = counts(), ic = icounts(), n = F.length;
+  const first = c.mvp + c.chg, all = first + c.later;
+  const pct = x => Math.round(x/n*100);
+  document.getElementById("summary").innerHTML = `
+    <div class="card"><div class="small">Alloy の機能</div><div class="big">${n}</div><div class="small">項目</div></div>
+    <div class="card"><div class="small">最初の版で使える</div><div class="big">${pct(first)}%</div><div class="small">${first} 項目（形を変えたものを含む）</div></div>
+    <div class="card"><div class="small">将来を含めて使える</div><div class="big">${pct(all)}%</div><div class="small">${all} 項目</div></div>
+    <div class="card"><div class="small">いま動く（done）</div><div class="big" style="color:var(--i-done)">${pct(ic.done)}%</div><div class="small">${ic.done} 項目が実装済み</div></div>
+    <div class="card"><div class="small">一部（partial）</div><div class="big" style="color:var(--i-part)">${pct(ic.partial)}%</div><div class="small">${ic.partial} 項目。動く＋一部で ${ic.done + ic.partial} 項目（${pct(ic.done + ic.partial)}%）</div></div>
+    <div class="card"><div class="small">未決・採用しない</div><div class="big">${c.und + c.no}</div><div class="small">Round 3 で ${c.und}、採用しない ${c.no}</div></div>`;
+  document.getElementById("bar").innerHTML = order.map(k=>`<span title="${ST[k].label} ${c[k]}" style="width:${c[k]/n*100}%;background:${ST[k].color}"></span>`).join("");
+  document.getElementById("legend").innerHTML = order.map(k=>`<span><i style="background:${ST[k].color}"></i>方針 ${ST[k].label} ${c[k]}</span>`).join("");
+  document.getElementById("bar2").innerHTML = imorder.map(k=>`<span title="${IM[k].label} ${ic[k]}" style="width:${ic[k]/n*100}%;background:${IM[k].color}"></span>`).join("");
+  document.getElementById("legend2").innerHTML = imorder.map(k=>`<span><i style="background:${IM[k].color}"></i>実装 ${IM[k].label} ${ic[k]}</span>`).join("");
+}
+function renderFilters(){
+  const c = counts();
+  const ic = icounts();
+  const btns = [["all",`すべて ${F.length}`]].concat(order.map(k=>[k,`方針: ${ST[k].label} ${c[k]}`]));
+  const ibtns = [["all",`実装: すべて`]].concat(imorder.map(k=>[k,`実装: ${IM[k].label} ${ic[k]}`]));
+  const el = document.getElementById("filters");
+  el.innerHTML = btns.map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===active}">${l}</button>`).join("")
+    + ibtns.map(([k,l])=>`<button data-i="${k}" aria-pressed="${k===activeI}">${l}</button>`).join("");
+  el.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{active=b.dataset.k;renderFilters();renderList();});
+  el.querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>{activeI=b.dataset.i;renderFilters();renderList();});
+}
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function renderList(){
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const rows = F.filter(r=>(active==="all"||r[4]===active) && (activeI==="all"||r[7]===activeI) && (!q || (r[0]+r[2]+r[3]+r[5]+r[1]+r[8]+r[9].join(" ")).toLowerCase().includes(q)));
+  const cats = [...new Set(F.map(r=>r[1]))];
+  let html = "";
+  cats.forEach(cat=>{
+    const rs = rows.filter(r=>r[1]===cat);
+    if(!rs.length) return;
+    const total = F.filter(r=>r[1]===cat), ok = total.filter(r=>r[4]==="mvp"||r[4]==="chg").length;
+    const nd = total.filter(r=>r[7]==="done").length, np = total.filter(r=>r[7]==="partial").length;
+    html += `<div class="cat"><h3><b>${cat}</b>最初の版で ${ok} / ${total.length}　いま動く ${nd}、一部 ${np}</h3>`;
+    rs.forEach(r=>{
+      html += `<div class="row">
+        <div class="id">${r[0]}</div>
+        <div class="feat">${r[2]}　<code>${esc(r[3])}</code></div>
+        <div><span class="badge ${ST[r[4]].cls}">${ST[r[4]].label}</span></div>
+        ${r[5]?`<div class="plan">方針: ${esc(r[5])}</div>`:""}
+        ${implHtml(r)}
+        ${testsHtml(r[9])}
+        <div class="src">根拠 ${r[6].split(",").map(s=>`<span>${s}</span>`).join("")}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  document.getElementById("list").innerHTML = html || `<div class="empty">当てはまる項目がありません</div>`;
+}
+function renderExtra(){
+  document.getElementById("extra").innerHTML = X.map(r=>`<div class="row">
+    <div class="id">${r[0]}</div>
+    <div class="feat">${r[1]}　<code>${esc(r[2])}</code></div>
+    <div><span class="badge s-mvp" style="opacity:.85">追加</span></div>
+    <div class="plan">方針: ${esc(r[3])}</div>
+    <div class="impl"><span class="ib ${IM[r[5]].cls}">実装 ${IM[r[5]].label}</span>${r[6]?`<span>${esc(r[6])}</span>`:""}</div>
+    ${testsHtml(r[7])}
+    <div class="src">根拠 ${r[4].split(",").map(s=>`<span>${s}</span>`).join("")}</div>
+  </div>`).join("");
+}
+document.getElementById("q").addEventListener("input", renderList);
+renderSummary(); renderFilters(); renderList(); renderExtra();
+</script>
+</body>
+</html>

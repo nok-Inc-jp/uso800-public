@@ -1,0 +1,9 @@
+// alloy: C04 ステップ数（N steps）
+// expect: unsat, sat, sat, violation
+sig A { var f: lone A }
+init { no A.f }
+action step[a: A] { no a.f  a.f' = a }
+run { eventually some A.f } for 1, 1 steps       // 1 状態では動けない
+run { eventually some A.f } for 1, 2 steps
+run { after some A.f } for 1 but 2 steps
+check { always no A.f } for 1 but 5 steps

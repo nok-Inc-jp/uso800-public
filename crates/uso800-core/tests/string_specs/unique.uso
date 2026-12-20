@@ -1,0 +1,10 @@
+// 文字列の鳩ノ巣: 名前は 2 つしかないので、名前の違う User は 3 人いられない
+// expect: sat, unsat, sat, ok
+sig User { name: one String }
+invariant Unique { all disj p, q: User | p.name != q.name }
+invariant Names { "bob" != "amy" }
+pred named[p: User, s: String] { p.name = s }
+run { some p, q: User | named[p, "bob"] and named[q, "amy"] } for 3
+run { #User = 3 } for 3
+run named for 2
+check { all p: User | some s: String | named[p, s] } for 3

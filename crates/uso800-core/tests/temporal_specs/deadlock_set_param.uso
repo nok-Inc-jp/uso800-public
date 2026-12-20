@@ -1,0 +1,16 @@
+// expect: deadlock, deadlock
+// set の引数を持つ操作（引数は範囲の部分集合）。全員が Q になると、どの部分集合でもガードが成り立たない
+enum St { P, Q }
+sig A { var st: one St }
+
+init { all a: A | a.st = P }
+
+action flip_all[s: some A] {
+  all a: s | a.st = P
+  all a: s | a.st' = Q
+}
+
+check deadlock for 2 A, 4 steps
+// steps 1 では道は init の状態だけ。A が 1 つでもあれば flip_all が実行できるので、
+// 中身のある世界では行き止まりはない。A が空の世界は自明な行き止まりなので、最後にそれを報告する
+check deadlock for 2 A, 1 steps

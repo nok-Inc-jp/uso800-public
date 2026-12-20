@@ -1,0 +1,18 @@
+// Round 25: 整数の引数を取る操作の、引数の組ごとの公平性（`fair action`・`strong fair action`）。
+// 引数 `n: Int` は `BitVec N` の値すべてを全称量化する（範囲に入る値ごとに「有効」「実行」を見る）。
+sig Acct { var bal: one Int }
+init { all a: Acct | a.bal = 0 }
+fair action dep[a: Acct, n: Int] {
+  n = 1
+  a.bal' = plus[a.bal, n]
+}
+strong fair action reset[a: Acct, n: Int] {
+  n = 0
+  a.bal != 0
+  a.bal' = n
+}
+assert Grows { eventually (some a: Acct | a.bal != 0) }
+assert Never { always (all a: Acct | a.bal = 0) }
+check Grows for exactly 1 Acct, 3 bits, 3 steps
+check Never for exactly 1 Acct, 3 bits, 3 steps
+run { eventually (some a: Acct | a.bal = 1) } for exactly 2 Acct, 3 bits, 4 steps

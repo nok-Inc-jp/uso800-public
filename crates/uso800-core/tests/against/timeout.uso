@@ -1,0 +1,10 @@
+// 時間の上限のテスト用: 重いテスト（Ramsey R(3,3,3) = 17 なので解はなく、証明が重い）。仕様と参照が同じなので、
+// 十分な時間があれば一致する。--timeout を短くすると、どちらも決着しない（inconclusive）
+sig N { r: set N, g: set N, b: set N }
+pred sym { all x, y: N | (y in x.r iff x in y.r) and (y in x.g iff x in y.g) and (y in x.b iff x in y.b) }
+pred colored { all disj x, y: N | (y in x.r) or (y in x.g) or (y in x.b) }
+pred notri { all disj x, y, z: N | not (y in x.r and z in y.r and z in x.r) and not (y in x.g and z in y.g and z in x.g) and not (y in x.b and z in y.b and z in x.b) }
+
+test expect {
+  hard: { sym and colored and notri } for exactly 17 N is unsat
+}

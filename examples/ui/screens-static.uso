@@ -1,0 +1,39 @@
+// UI の画面遷移を、静的な関係（グラフ）で書く見本。Figma のフローや、実装のリンクの表を写した形。
+// 手引き: docs/guide/ui-verification.md の 4 章
+//
+// 時間を使わないので、反例は「遷移の表の誤り」そのもの。到達できるか・戻れるかを閉包で調べる。
+// 「どの画面からもホームに戻れる」は、LTL では書けない（分岐の時間の性質）。
+// 遷移のグラフの閉包で、「戻る道がある」ことまでは言える。
+
+enum Kind { Page, Modal }
+
+sig Screen { edge: set Screen, kind: one Kind }
+one sig Home, Login, Detail, Confirm extends Screen {}
+
+invariant AllScreens { Screen = Home + Login + Detail + Confirm }
+
+// 遷移の表（ボタンやリンク。edge は「その画面から行ける画面」）
+invariant Flow {
+  Home.edge = Detail + Login
+  Login.edge = Home
+  Detail.edge = Home + Confirm
+  Confirm.edge = Detail + Home
+  kind = Home -> Page + Login -> Page + Detail -> Page + Confirm -> Modal
+}
+
+// 誰からも入れない画面がない: ホームから、どの画面にも着く
+assert AllReachFromHome { Screen in (Home + (Home >> ^edge)) }
+
+// どこからでも戻れる（に近いもの）: どの画面からも、ホームに着く道がある
+assert AllReturnHome { all s: Screen | Home in (s + (s >> ^edge)) }
+
+// モーダルに出口がある
+assert ModalHasExit { all m: Screen | m.kind = Modal implies some m.edge }
+
+// 行き止まりの画面がない（出口のない画面はモーダルだけでなく、どの画面にもない）
+assert NoDeadEnd { all s: Screen | some s.edge }
+
+check AllReachFromHome for 5
+check AllReturnHome    for 5
+check ModalHasExit     for 5
+check NoDeadEnd        for 5

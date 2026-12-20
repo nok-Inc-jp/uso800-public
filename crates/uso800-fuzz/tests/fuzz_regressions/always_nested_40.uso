@@ -1,0 +1,5 @@
+// 入れ子の always で評価器（自己検査）が指数時間になった（eval.rs の時相のキャッシュ）
+sig A { var f: set A }
+run { always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always some A } for 2 but 3 steps
+assert P { always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always always some A }
+check P for 2 but 3 steps

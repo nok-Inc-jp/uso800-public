@@ -1,0 +1,13 @@
+// alloy: L04 複数変数の量化子（Alloy と同じ意味。組に対する量化）
+// expect: ok, violation, ok, ok, ok, ok, violation, ok
+// [決定] `no x, y: A | F` は「F を満たす (x, y) の組がない」。`lone` / `one` も組で数える。
+// 入れ子 `no x: A | no y: A | F`（や one / lone の入れ子）とは意味が違う。
+sig A { r: set A }
+check { (no x, y: A | x != y) iff lone A } for 3
+check { (no x, y: A | x != y) iff (no x: A | no y: A | x != y) } for 3
+check { (some x, y: A | x != y) iff (some x: A | some y: A | x != y) } for 3
+check { (all x, y: A | x = y) iff (all x: A | all y: A | x = y) } for 3
+check { (lone x, y: A | y in x.r) iff #r <= 1 } for 3 but 3 bits
+check { (one x, y: A | y in x.r) iff #r = 1 } for 3 but 3 bits
+check { (one x, y: A | y in x.r) iff (one x: A | one y: A | y in x.r) } for 3
+check { (no x, y: A | y in x.r) iff no r } for 3

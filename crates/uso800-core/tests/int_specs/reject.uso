@@ -1,0 +1,10 @@
+// 既定（reject）: 桁あふれする解は数えない。原子の式は肯定でも否定でも偽
+// expect: ok, ok, unsat, unsat, unsat, ok, unsat
+sig A {}
+check { all x: Int | plus[x, 1] > x } for 4 bits
+check { not (some x: Int | plus[x, 1] < x) } for 4 bits
+run { some x: Int | not (plus[x, 1] > x) } for 4 bits
+run { 9 < 3 } for 4 bits
+run { not (9 < 3) } for 4 bits
+check { all x: Int | plus[x, 1] > x or plus[x, 1] <= x } for 4 bits
+run { some x: Int | plus[x, 1] > x iff plus[x, 1] <= x } for 4 bits

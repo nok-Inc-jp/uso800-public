@@ -1,0 +1,38 @@
+// Round 17: 過去の演算子の有名な同値（core の past_laws.rs と同じ法則）を Lean に書き出す題材。
+// 成り立つ法則は反例なし（Decidable の型検査だけ）、成り立たない法則は反例を Lean の decide で確かめる。
+sig N { next: lone N, var on: lone N }
+check { (historically (some n: N | some n.on)) iff (not once not (some n: N | some n.on)) } for 3 but 4 steps
+check { (once (some n: N | some n.on)) iff (not historically not (some n: N | some n.on)) } for 3 but 4 steps
+check { ((some n: N | some n.on) since (some n: N | some n.next and no n.on)) iff (not ((not (some n: N | some n.on)) triggered (not (some n: N | some n.next and no n.on)))) } for 3 but 4 steps
+check { ((some n: N | some n.on) triggered (some n: N | some n.next and no n.on)) iff (not ((not (some n: N | some n.on)) since (not (some n: N | some n.next and no n.on)))) } for 3 but 4 steps
+check { ((some n: N | some n.on) releases (some n: N | some n.next and no n.on)) iff (not ((not (some n: N | some n.on)) until (not (some n: N | some n.next and no n.on)))) } for 3 but 4 steps
+check { ((some n: N | some n.on) until (some n: N | some n.next and no n.on)) iff (not ((not (some n: N | some n.on)) releases (not (some n: N | some n.next and no n.on)))) } for 3 but 4 steps
+check { (always (some n: N | some n.on)) iff (not eventually not (some n: N | some n.on)) } for 3 but 4 steps
+check { ((some n: N | some n.on) ; (some n: N | some n.next and no n.on)) iff ((some n: N | some n.on) and after (some n: N | some n.next and no n.on)) } for 3 but 4 steps
+check { ((some n: N | some n.on) ; (some n: N | some n.next and no n.on) ; (some n: N | some n.on)) iff ((some n: N | some n.on) and after ((some n: N | some n.next and no n.on) and after (some n: N | some n.on))) } for 3 but 4 steps
+check { always ((after ((some n: N | some n.on) ; (some n: N | some n.next and no n.on))) iff ((after (some n: N | some n.on)) and after after (some n: N | some n.next and no n.on))) } for 3 but 4 steps
+check { always (after before (some n: N | some n.on) iff (some n: N | some n.on)) } for 3 but 4 steps
+check { always (before after (some n: N | some n.on) implies (some n: N | some n.on)) } for 3 but 4 steps
+check { always (before after (some n: N | some n.on) iff ((some n: N | some n.on) and before ((some n: N | some n.on) or not (some n: N | some n.on)))) } for 3 but 4 steps
+check { not before ((some n: N | some n.on) or not (some n: N | some n.on)) } for 3 but 4 steps
+check { always (once (some n: N | some n.on) iff ((some n: N | some n.on) or before once (some n: N | some n.on))) } for 3 but 4 steps
+check { always (historically (some n: N | some n.on) iff ((some n: N | some n.on) and (not before ((some n: N | some n.on) or not (some n: N | some n.on)) or before historically (some n: N | some n.on)))) } for 3 but 4 steps
+check { always (((some n: N | some n.on) since (some n: N | some n.next and no n.on)) iff ((some n: N | some n.next and no n.on) or ((some n: N | some n.on) and before ((some n: N | some n.on) since (some n: N | some n.next and no n.on))))) } for 3 but 4 steps
+check { always (((some n: N | some n.on) triggered (some n: N | some n.next and no n.on)) iff ((some n: N | some n.next and no n.on) and ((some n: N | some n.on) or not before ((some n: N | some n.on) or not (some n: N | some n.on)) or before ((some n: N | some n.on) triggered (some n: N | some n.next and no n.on))))) } for 3 but 4 steps
+check { always (((some n: N | some n.on) until (some n: N | some n.next and no n.on)) iff ((some n: N | some n.next and no n.on) or ((some n: N | some n.on) and after ((some n: N | some n.on) until (some n: N | some n.next and no n.on))))) } for 3 but 4 steps
+check { always (((some n: N | some n.on) releases (some n: N | some n.next and no n.on)) iff ((some n: N | some n.next and no n.on) and ((some n: N | some n.on) or after ((some n: N | some n.on) releases (some n: N | some n.next and no n.on))))) } for 3 but 4 steps
+check { (always (some n: N | some n.on)) iff (always historically (some n: N | some n.on)) } for 3 but 4 steps
+check { (eventually (some n: N | some n.on)) iff (eventually once (some n: N | some n.on)) } for 3 but 4 steps
+check { always ((some n: N | some n.on) implies once (some n: N | some n.on)) } for 3 but 4 steps
+check { always (historically (some n: N | some n.on) implies (some n: N | some n.on)) } for 3 but 4 steps
+check { always (after once (some n: N | some n.on) iff (after (some n: N | some n.on) or once (some n: N | some n.on))) } for 3 but 4 steps
+check { (eventually (some n: N | some n.on)) implies (eventually always once (some n: N | some n.on)) } for 3 but 4 steps
+check { (eventually always once (some n: N | some n.on)) implies (eventually (some n: N | some n.on)) } for 3 but 4 steps
+check { (always eventually (some n: N | some n.on)) implies (always eventually (once (some n: N | some n.on) and (some n: N | some n.on))) } for 3 but 4 steps
+check { always (once historically (some n: N | some n.on) implies once (some n: N | some n.on)) } for 3 but 4 steps
+check { always ((once (some n: N | some n.on) and once (some n: N | some n.next and no n.on)) implies (once ((some n: N | some n.on) and once (some n: N | some n.next and no n.on)) or once ((some n: N | some n.next and no n.on) and once (some n: N | some n.on)))) } for 3 but 4 steps
+check { always (once (some n: N | some n.on) implies historically (some n: N | some n.on)) } for 3 but 4 steps
+check { ((some n: N | some n.on) releases (some n: N | some n.next and no n.on)) iff ((some n: N | some n.on) until (some n: N | some n.next and no n.on)) } for 3 but 4 steps
+check { ((some n: N | some n.on) since (some n: N | some n.next and no n.on)) iff ((some n: N | some n.next and no n.on) since (some n: N | some n.on)) } for 3 but 4 steps
+check { always ((some n: N | some n.on) implies before (some n: N | some n.on)) } for 3 but 4 steps
+check { ((some n: N | some n.on) ; (some n: N | some n.next and no n.on)) iff ((some n: N | some n.next and no n.on) ; (some n: N | some n.on)) } for 3 but 4 steps

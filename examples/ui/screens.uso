@@ -1,0 +1,54 @@
+// UI の画面遷移の見本: ログイン → 一覧 → 詳細 → 削除の確認（モーダル）。
+// 手引き: docs/guide/ui-verification.md
+//
+// 書き方: 画面は enum、今の画面は var、画面ごとの操作は action。
+// UI は 1 つなので one sig にして、操作は引数 u: UI で受ける（u.screen' と書くと、
+// 触れていない var が「変わらない」になる。引数を使わずに UI.screen' と書くと警告 E0410）。
+// examples/ui/app/ の画面は、この仕様に照らして調べる（examples/ui/ci.sh）。
+
+enum Screen { Login, List, Detail, ConfirmDelete }
+enum Item { Present, Removed }
+
+one sig UI {
+  var screen: one Screen,
+  var item: one Item,          // 一覧にある 1 件の項目。確認のあとで消える
+}
+
+init { UI.screen = Login and UI.item = Present }
+
+action login[u: UI]       { u.screen = Login         and u.screen' = List }
+action openDetail[u: UI]  { u.screen = List and u.item = Present and u.screen' = Detail }
+action back[u: UI]        { u.screen = Detail        and u.screen' = List }
+action askDelete[u: UI]   { u.screen = Detail        and u.screen' = ConfirmDelete }
+// モーダルの出口 2 つ。ユーザーはいつかどちらかを選ぶ（公平性）
+fair action cancelDelete[u: UI]  { u.screen = ConfirmDelete and u.screen' = Detail }
+fair action confirmDelete[u: UI] { u.screen = ConfirmDelete and u.screen' = List and u.item' = Removed }
+action logout[u: UI]      { u.screen in List + Detail and u.screen' = Login }
+
+// 破壊的な操作の前に確認がある: 項目が消えるのは、確認のモーダルを出しているときだけ
+assert DeleteNeedsConfirm {
+  always ((UI.item = Present and UI.item' = Removed) implies UI.screen = ConfirmDelete)
+}
+
+// モーダルは閉じられる: 確認のモーダルは、いつか閉じる
+assert ModalCloses {
+  always (UI.screen = ConfirmDelete implies eventually UI.screen != ConfirmDelete)
+}
+
+// 消した項目は戻らない（確認を経た削除が、あとで取り消されない）
+assert RemovedStays {
+  always (UI.item = Removed implies always UI.item = Removed)
+}
+
+check DeleteNeedsConfirm for 1, 10 steps
+check ModalCloses        for 1, 10 steps
+check RemovedStays       for 1, 10 steps
+// 行き止まりがない: どの状態からも、何かの操作が起こせる
+check deadlock           for 1, 10 steps
+
+// 誰からも入れない画面がない: どの画面にも着く例がある（例なしなら、その画面は到達できない）
+run ReachList          { eventually UI.screen = List }          for 1, 6 steps
+run ReachDetail        { eventually UI.screen = Detail }        for 1, 6 steps
+run ReachConfirmDelete { eventually UI.screen = ConfirmDelete } for 1, 6 steps
+// 削除の機能が生きている: 項目が消える例がある
+run CanRemove          { eventually UI.item = Removed }         for 1, 8 steps

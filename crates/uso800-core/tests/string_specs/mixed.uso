@@ -1,0 +1,7 @@
+// 整数・文字列・sig を同時に使う（原子は sig → 整数 → 文字列の順）
+// expect: sat, ok, unsat, sat
+sig A { n: one Int, s: one String }
+run { some a: A | a.n = 2 and a.s = "two" } for 2 A, 3 bits
+check { all a: A | a.s = "x" implies #a.s = 1 } for 2 A
+run { some a: A | a.n = 2 and a.n = 3 } for 2 A, 3 bits
+run { some a, b: A | a.n = 1 and b.n = -1 and a.s = "x" and b.s = "two" } for 2 A, 3 bits

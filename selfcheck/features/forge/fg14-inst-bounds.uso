@@ -1,0 +1,27 @@
+// 目的: Forge の inst（部分インスタンス。= ちょうど / in 上界 / ni 下界）の意味を確かめます。
+// 境界で決めた値のうえでだけ探すので、境界を破る解は出ず、境界と食い違う主張は unsat になります。
+sig Item {}
+sig Order { items: set Item, next: lone Order }
+
+inst Small {
+  Order = `o1 + `o2
+  Item in `i1 + `i2
+  items ni `o1 -> `i1
+  next in `o1 -> `o2
+}
+
+test expect {
+  // = : Order はちょうど 2 個
+  exactlyTwo:   { #Order = 2 } for inst Small is theorem
+  threeOrders:  { #Order = 3 } for inst Small is unsat
+  // in : Item は高々 2 個
+  atMostTwoItems: { #Item <= 2 } for inst Small is theorem
+  threeItems:   { #Item = 3 } for inst Small is unsat
+  // ni : o1 は必ず i1 を含む
+  o1HasItem:    { some o: Order | some o.items } for inst Small is theorem
+  // in（フィールド）: next は o1 -> o2 だけ。o2 から o1 へは決して行かない
+  nextOnlyForward: { all o: Order | o.next in Order } for inst Small is theorem
+  backwardNext: { some o: Order | some o.next and #Order = 2 and no o.next.next and o.next in o } for inst Small is unsat
+  // 境界の内側の解は存在する
+  somethingNext: { some next } for inst Small is sat
+}

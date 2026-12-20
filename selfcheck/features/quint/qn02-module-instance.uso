@@ -1,0 +1,15 @@
+// QN-02: モジュールのインスタンス（Quint の import M(C = ...) as X）。util/ordering を別の sig で 2 回、別名つきで開くと、別々の順序になります。
+open util/ordering[A] as oa
+open util/ordering[B] as ob
+
+sig A {}
+sig B {}
+
+test expect {
+  // どちらの順序にも先頭がある。別名で別の実体
+  firstsExist: { some oa/first and some ob/first } for 3 is theorem
+  // 型が違うので、A の先頭と B の先頭は別物（A と B は別の sig で、共通の原子がない）
+  differentInstances: { oa/first = ob/first } for 3 is unsat
+  // 別名ごとに、それぞれの引数 sig の上の順序になる: B の先頭が A の next に入ることはない
+  instanceIsTyped: { some ob/first & (A >> oa/next) } for 3 is unsat
+}

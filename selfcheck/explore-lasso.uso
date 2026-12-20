@@ -1,0 +1,36 @@
+// uso800 で uso800 を検査する（1b）: 探索の操作の「個数」のモデル（戻り先つき）
+//
+// 対象は selfcheck/explore-target.uso: 長さ 3 の解は、状態 0・1 が X・Y のどちらか（2 通りずつ）、状態 2 は W、
+// 戻り先が 3 通りで 12 個。解を (v0, v1, lp) の組で表し、fork K・new init・new config・new trace の個数を数える。
+// 実装は scripts/selfcheck-explore-test.mjs が `uso800 run selfcheck/explore-target.uso --fork K --next 50` などで確かめる。
+
+enum V2 { X, Y }
+enum Pos { P0, P1, P2 }
+
+sig Sol { v0: one V2, v1: one V2, lp: one Pos }
+
+invariant AllSolutions {
+  all a, b: V2, p: Pos | one x: Sol | x.v0 = a and x.v1 = b and x.lp = p
+}
+
+pred differs[a, s: Sol] { a.v0 != s.v0 or a.v1 != s.v1 or a.lp != s.lp }
+pred fork0[a, s: Sol] { a.v0 = s.v0 and differs[a, s] }
+pred fork1[a, s: Sol] { fork0[a, s] and a.v1 = s.v1 }
+pred fork2[a, s: Sol] { fork1[a, s] }     // 状態 2 は W で固定なので、状態 1 まで同じ = 状態 2 まで同じ（戻り先だけが違う）
+
+// 個数の予想（実装と突き合わせる値）: fork 0 は 5、fork 1 は 2、fork 2 は 2、new trace（= fork 0）は 5
+assert ForkCounts {
+  all a: Sol | #{ s: Sol | fork0[a, s] } = 5 and #{ s: Sol | fork1[a, s] } = 2 and #{ s: Sol | fork2[a, s] } = 2
+}
+// new init は、初期状態（状態 0）がアンカーとも返した解どうしとも違う解を 1 つずつ返す = 状態 0 の別の値の数 = 1 個
+assert NewInitCount { all a: Sol | #(Sol.v0 - a.v0) = 1 }
+// new config は、構造がない（var でない sig・フィールドの違いがない）ので 0 個
+// fork 2 は戻り先だけが違う解（explore.md 5 章の「重複しない」は同じ振る舞いの別表現がないこと。戻り先が違えば別の振る舞い）
+assert Fork2IsLoopOnly { all a, s: Sol | fork2[a, s] implies (a.lp != s.lp and a.v1 = s.v1) }
+assert ForkNested { all a, s: Sol | (fork2[a, s] implies fork1[a, s]) and (fork1[a, s] implies fork0[a, s]) }
+
+check ForkCounts for exactly 12 Sol, 6 bits
+check NewInitCount for exactly 12 Sol, 6 bits
+check Fork2IsLoopOnly for exactly 12 Sol
+check ForkNested for exactly 12 Sol
+run SomeFork2 { some a, s: Sol | fork2[a, s] } for exactly 12 Sol

@@ -1,0 +1,25 @@
+// EL-31（Electrum E18 要求から正例・負例のテストを作って仕様に当てる）の証拠。uso800 は `example`（具体的な例）と
+// `test expect`（正例は is sat、負例は is unsat）で書く。時相の要求（順序・過去）にも書ける（Electrum 側の研究は構造だけ）。
+// 要求: 「出荷は支払いのあとだけ」「支払い済みの注文は未払いに戻らない」。
+// 確かめる意味: 要求を満たす例は通り（正例）、要求を破る例は拒まれる（負例）。どちらかが欠けるとテストは役に立たない。
+
+enum Status { Unpaid, Paid, Shipped }
+sig Order { var status: one Status }
+init { all o: Order | o.status = Unpaid }
+action pay[o: Order]  { o.status = Unpaid  o.status' = Paid }
+action ship[o: Order] { o.status = Paid    o.status' = Shipped }
+
+example OneOrder is { some Order } for { Order = `O0 }
+
+test expect {
+  // 正例: 支払ってから出荷する実行がある
+  PayThenShip: { some o: Order | eventually (pay[o] ; ship[o]) } for 2 Order, 6 steps is sat
+  // 負例: 支払わずに出荷する実行はない
+  ShipWithoutPay: { some o: Order | eventually (ship[o] and not once pay[o]) } for 2 Order, 6 steps is unsat
+  // 負例: 支払い済みが未払いに戻る実行はない
+  UnpayAfterPay: { some o: Order | eventually (o.status = Paid and after o.status = Unpaid) } for 2 Order, 6 steps is unsat
+  // 正例: 未払いのまま止まる実行はある（stutter）
+  StayUnpaid: { all o: Order | always o.status = Unpaid } for 2 Order, 6 steps is sat
+  // 要求を定理として: 出荷された注文は、支払い済みの過去がある
+  ShippedWasPaid: { all o: Order | always (o.status = Shipped implies once (o.status = Paid)) } for 2 Order, 6 steps is theorem
+}

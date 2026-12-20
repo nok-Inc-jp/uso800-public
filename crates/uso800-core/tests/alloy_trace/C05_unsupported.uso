@@ -1,0 +1,4 @@
+// alloy: C05 無界検査（Alloy の `for 1.. steps` の書き方は読めない。uso800 では `unbounded steps`）
+// expect-diag: E0201
+var sig P {}
+check { always some P } for 3, 1.. steps

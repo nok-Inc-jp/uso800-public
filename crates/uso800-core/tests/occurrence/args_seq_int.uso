@@ -1,0 +1,24 @@
+// expect: ok, sat, unsat, sat, ok, sat, unsat
+// 列（`seq`）と整数の引数を持つ操作の発生（grammar 21 章）。引数の値は呼んだ位置の値。列でない値は渡せない。
+// 整数の引数が範囲外（桁あふれ）なら発生は偽。Alloy には seq の引数を持つ操作の発生は書き出さない（alloy-diff は飛ばす）。
+sig Item {}
+sig Queue { var items: seq Item, var level: lone Int }
+init { all q: Queue | isEmpty[q.items] and no q.level }
+action load[q: Queue, s: seq Item] { #s <= 2 and q.items' = s }
+action pop[q: Queue] { some q.items and q.items' = rest[q.items] }
+action setLevel[q: Queue, n: Int] { n >= 0 and q.level' = n }
+
+// 列を丸ごと渡す: 今の列（q.items'）をそのまま渡すと、次の状態の値が引数
+assert LoadSame { always (all q: Queue | load[q, q.items'] implies #q.items' <= 2) }
+check LoadSame for 1 Queue, 2 Item, 4 steps, 3 seq, 4 bits
+// 長さ 2 の列を load する発生
+run { eventually (some q: Queue | load[q, q.items'] and #q.items' = 2) } for 1 Queue, 2 Item, 4 steps, 3 seq, 4 bits
+// 長さ 3 の列は load の本体（#s <= 2）に反して、発生にならない
+run { eventually (some q: Queue | load[q, q.items'] and #q.items' = 3) } for 1 Queue, 2 Item, 4 steps, 3 seq, 4 bits
+// 整数の引数: 3 で setLevel
+run { eventually (some q: Queue | setLevel[q, 3]) } for 1 Queue, 2 Item, 4 steps, 3 seq, 4 bits
+// 負の引数は本体の `n >= 0` に反する（plus[7, 1] は 4 bits で桁あふれして未定義なので、発生は偽）
+assert NoNegative { always (all q: Queue | not setLevel[q, minus[0, 1]]) }
+check NoNegative for 1 Queue, 2 Item, 4 steps, 3 seq, 4 bits
+run { eventually (some q: Queue | setLevel[q, 7]) } for 1 Queue, 2 Item, 4 steps, 3 seq, 4 bits
+run { eventually (some q: Queue | setLevel[q, plus[7, 1]]) } for 1 Queue, 2 Item, 4 steps, 3 seq, 4 bits

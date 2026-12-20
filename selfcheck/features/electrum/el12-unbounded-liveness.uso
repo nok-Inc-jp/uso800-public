@@ -1,0 +1,15 @@
+// EL-12（Electrum E05 の無界の検査・活性）の証拠。方式は recurrence-diameter（既定）。
+// 確かめる意味: `unbounded steps` は `eventually P`・`always eventually P`・`always (P implies eventually Q)` などの活性を、
+// 公平性（`fair action`）を仮定した輪つきのトレースの上で、長さに上限なしに調べる。
+// 成り立つべき: 公平な go はいつか done を立てる（eventually done）。成り立たないべき: 公平でない ta は実行されないままでもよいので、a はいつか立つとは言えない。
+
+one sig S { var done: lone S, var a: lone S }
+init { no S.done  no S.a }
+fair action go[s: S] { no s.done  s.done' = s }
+action ta[s: S] { (some s.a) iff (no s.a') }
+
+assert Done { eventually (some S.done) }
+assert FlipA { eventually (some S.a) }
+
+check Done for 1 S, unbounded steps
+check FlipA for 1 S, unbounded steps

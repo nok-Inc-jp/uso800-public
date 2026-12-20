@@ -1,0 +1,9 @@
+// alloy: X03 stuttering を禁止する（option stutter = off）
+// expect: unsat, ok
+option stutter = off
+enum S { U, V }
+sig O { var st: one S }
+init { all o: O | o.st = U }
+action go[o: O] { o.st = U  o.st' = V }
+run { always some o: O | o.st = U } for 1, 3 steps
+check { eventually some o: O | o.st = V } for 1, 3 steps

@@ -1,0 +1,31 @@
+// expect: violation, ok, sat
+// states: 0=5
+// known: 2 つのプロセスの相互排除。素朴な手順「相手の旗が下りているのを確かめてから、自分の旗を立てて臨界区間に入る」は、確かめと旗立ての間に相手が割り込むと、2 つとも臨界区間に入ってしまう（違反）。
+//   最短の反例: P0 が確かめる、P1 が確かめる、P0 が旗を立てて入る、P1 が旗を立てて入る。状態は 5 個（0 番）
+// known: 状態が 4 個以内では、2 つのプロセスが同時に臨界区間に入ることはない（1 番、範囲内で反例なし）
+// known: 片方のプロセスは臨界区間に入れる（2 番）
+enum PC { Idle, Set, Crit }
+enum Flag { Down, Up }
+sig Proc { other: one Proc, var pc: one PC, var flag: one Flag }
+invariant Pair { all p: Proc | p.other != p and p.other.other = p }
+init { all p: Proc | p.pc = Idle and p.flag = Down }
+// 相手の旗が下りているのを確かめる
+action probe[p: Proc] {
+  p.pc = Idle
+  p.other.flag = Down
+  p.pc' = Set
+}
+// 旗を立てて臨界区間に入る
+action enter[p: Proc] {
+  p.pc = Set
+  p.flag' = Up
+  p.pc' = Crit
+}
+action leave[p: Proc] {
+  p.pc = Crit
+  p.flag' = Down
+  p.pc' = Idle
+}
+check { always all disj p, q: Proc | not (p.pc = Crit and q.pc = Crit) } for exactly 2 Proc, 5 steps
+check { always all disj p, q: Proc | not (p.pc = Crit and q.pc = Crit) } for exactly 2 Proc, 4 steps
+run { eventually some p: Proc | p.pc = Crit } for exactly 2 Proc, 3 steps

@@ -1,0 +1,4 @@
+// QN-25: 観測（Quint の observation）。--observe EXPR は、式が成り立つ状態に着いたシミュレーションの数を数え、着かなければ never と警告します。
+sig Ctr { var n: one Int }
+init { all c: Ctr | c.n = 0 }
+action inc[c: Ctr] { c.n < 3  c.n' = plus[c.n, 1] }

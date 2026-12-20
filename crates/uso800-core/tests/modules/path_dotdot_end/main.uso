@@ -1,0 +1,5 @@
+// expect: -
+// expect-diag: E0810
+sig A {}
+open lib/..
+run { some A } for 2

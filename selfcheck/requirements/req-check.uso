@@ -1,0 +1,268 @@
+// uso800 req check の判定の規則（要件は req-check.requirements.md）
+// 版: プラグインのスキル（uso800-requirements）が作った版（docs/spec/selfcheck.md の 4.7）を、人が直した（Result と、入力の制約を足した）。
+// 行 = 要件（Req）、仕様の宣言 = Decl の種類（DKind）。「この行にこの診断が出る」を pred で定義する。
+// 対象は docs/spec/requirements.md の 1・2 章と 8.1〜8.3 節。
+
+// REQ-RC-01 要件の表の 1 行は、種類・仕様の項目・例の項目・観測・案かを持つ。仕様の宣言は種類で表す
+enum Kind { Structure, Operation, Safety, Liveness, Assumption }
+enum DKind { KSig, KPred, KInvariant, KInit, KAction, KFairAction, KAssert, KFun }
+enum Flag { On, Off }
+enum Code { Zero, One, Two }
+
+sig Decl { dkind: one DKind }
+
+sig Req {
+  kind: one Kind,
+  specs: set Decl,          // 「仕様」の列で、名前が仕様の中にあったもの
+  fairs: set Decl,          // 「仕様」の列の `fair 名前` で、名前が仕様の中にあったもの
+  badSpec: one Flag,        // 「仕様」の項目に、仕様にない名前がある
+  badExample: one Flag,     // 「例」の項目に、仕様にない名前がある
+  hasExample: one Flag,     // 「例」が空でない
+  observe: one Flag,        // 「観測」が空でない
+  vague: one Flag,          // 「要件」の文にあいまいな語がある
+  draft: one Flag,          // 先頭に [案] がある
+  badShape: one Flag,       // 行の形が違う（列の数・ID の形・知らない種類・例の形・空の文）
+  dupId: one Flag           // ID が、前の行と重なっている
+}
+
+one sig Env {
+  tableOk: one Flag,        // `## 要件` の表が読めた
+  specValid: one Flag       // 仕様の構文・型にエラーがない
+}
+
+// 要件として数える行（E1002 の行は数えない）
+// 表が読めた（行が 1 つもない表は E1001。8.1）
+pred tableRead { Env.tableOk = On and some Req }
+
+pred active[r: Req] { tableRead and r.badShape = Off }
+
+// 仕様との突き合わせをする行（仕様が読めているときだけ）
+pred specChecked[r: Req] { active[r] and Env.specValid = On }
+
+pred specEmpty[r: Req] { no r.specs and no r.fairs and r.badSpec = Off }
+
+// REQ-RC-02 種類と宣言の合い方（1 章の表）。項目のどれか 1 つが合えばよい
+pred fits[r: Req] {
+  (r.kind = Structure and some d: r.specs | d.dkind in KInvariant + KInit + KSig + KPred)
+  or (r.kind = Operation and some d: r.specs | d.dkind in KAction + KFairAction)
+  or (r.kind in Safety + Liveness and some d: r.specs | d.dkind = KAssert)
+  or (r.kind = Assumption and
+      ((some d: r.specs | d.dkind in KInvariant + KInit) or (some d: r.fairs | d.dkind = KFairAction)))
+}
+
+// REQ-RC-12 表の形の診断（E1001・E1002・E1003）
+pred hasE1001 { not tableRead }
+pred hasE1002[r: Req] { tableRead and r.badShape = On }
+pred hasE1003[r: Req] { active[r] and r.dupId = On }
+
+// REQ-RC-03 名前が仕様にない、または fair の名前が操作でない
+pred hasE1004[r: Req] {
+  specChecked[r] and
+  (r.badSpec = On or r.badExample = On or (some d: r.fairs | not (d.dkind in KAction + KFairAction)))
+}
+
+// REQ-RC-04 種類と宣言が合わない。仕様が空なら、[案] でない行だけ
+pred specNameBad[r: Req] {
+  r.badSpec = On or (some d: r.fairs | not (d.dkind in KAction + KFairAction))
+}
+
+pred hasE1005[r: Req] {
+  specChecked[r] and not specNameBad[r] and
+  ((specEmpty[r] and r.draft = Off) or (not specEmpty[r] and not fits[r]))
+}
+
+// REQ-RC-05 活性の要件があるのに、公平性を付けた操作が仕様に 1 つもない（活性の行ごと）
+pred hasE1006[r: Req] {
+  specChecked[r] and r.kind = Liveness and no d: Decl | d.dkind = KFairAction
+}
+
+// REQ-RC-06 どの要件の行からも指されていない assert（宣言ごと。行にはよらない）
+pred hasE1007[d: Decl] {
+  tableRead and Env.specValid = On and d.dkind = KAssert and
+  no r: Req | active[r] and d in r.specs
+}
+
+// REQ-RC-07〜10 仕様がなくても分かる注意
+pred hasE1008[r: Req] { active[r] and r.kind != Assumption and r.hasExample = Off }
+pred hasE1009[r: Req] { active[r] and r.vague = On }
+pred hasE1010[r: Req] { active[r] and r.kind = Operation and r.observe = Off }
+pred hasE1011[r: Req] { active[r] and r.draft = On and specEmpty[r] }
+
+pred errorRow[r: Req] { hasE1002[r] or hasE1003[r] or hasE1004[r] or hasE1005[r] }
+pred hasError { some r: Req | errorRow[r] }
+
+// REQ-RC-11 終了コードと ok
+pred exit2 { not tableRead or Env.specValid = Off }
+pred exit1 { not exit2 and hasError }
+pred exit0 { not exit2 and not hasError }
+pred okFlag { Env.specValid = On and tableRead and not hasError }
+
+// REQ-RC-22 判定の結果: 診断が出る行・宣言の集まりと、終了コード・ok（本物の `req check` と突き合わせるために、pred で決まったものを関係にした）
+one sig Result {
+  e1001: one Flag,
+  e1002: set Req,
+  e1003: set Req,
+  e1004: set Req,
+  e1005: set Req,
+  e1006: set Req,
+  e1007: set Decl,
+  e1008: set Req,
+  e1009: set Req,
+  e1010: set Req,
+  e1011: set Req,
+  exit: one Code,
+  ok: one Flag,
+}
+invariant ResultDefinition {
+  Result.e1001 = On iff hasE1001
+  Result.e1002 = { r: Req | hasE1002[r] }
+  Result.e1003 = { r: Req | hasE1003[r] }
+  Result.e1004 = { r: Req | hasE1004[r] }
+  Result.e1005 = { r: Req | hasE1005[r] }
+  Result.e1006 = { r: Req | hasE1006[r] }
+  Result.e1007 = { d: Decl | hasE1007[d] }
+  Result.e1008 = { r: Req | hasE1008[r] }
+  Result.e1009 = { r: Req | hasE1009[r] }
+  Result.e1010 = { r: Req | hasE1010[r] }
+  Result.e1011 = { r: Req | hasE1011[r] }
+  Result.exit = (exit2 => Two else (exit1 => One else Zero))
+  Result.ok = On iff okFlag
+}
+
+// REQ-RC-23 入力の制約（表に書けるもの）: 「例」の名前が誤りなら例は空でない・init は仕様に高々 1 つ・ID が重なる行には重なる相手（誤りのない別の行）がある
+invariant InputShape {
+  all r: Req | r.badExample = On implies r.hasExample = On
+  lone d: Decl | d.dkind = KInit
+  all r: Req | r.dupId = On implies (some p: Req | p != r and p.dupId = Off and p.badShape = Off)
+  all r: Req | r.dupId = On implies r.badShape = Off
+}
+
+// REQ-RC-13 「仕様」の列の名前が仕様にない行には、E1005 を重ねない（例の名前の誤りの E1004 とは重なる）
+assert NoDoubleReport {
+  all r: Req | specNameBad[r] implies not hasE1005[r]
+}
+
+// REQ-RC-14 [案] で仕様が空の行は、E1011（注意）が出て、E1005（エラー）は出ない（例の名前が仕様にないときの E1004 は別）
+assert DraftEmptyOnlyE1011 {
+  all r: Req | (specChecked[r] and specEmpty[r] and r.draft = On) implies
+    (hasE1011[r] and not hasE1005[r])
+}
+
+// REQ-RC-15 注意だけなら、終了コードは 0 で ok
+assert WarningsKeepExit0 {
+  ((some r: Req | hasE1006[r] or hasE1008[r] or hasE1009[r] or hasE1010[r] or hasE1011[r])
+    or (some d: Decl | hasE1007[d])) and not hasError and tableRead and Env.specValid = On
+  implies (exit0 and okFlag)
+}
+
+// REQ-RC-16 終了コードは、0・1・2 のちょうど 1 つ
+assert ExitExclusive {
+  (exit0 and not exit1 and not exit2) or (exit1 and not exit0 and not exit2) or (exit2 and not exit0 and not exit1)
+}
+
+// REQ-RC-17 ok は、終了コード 0 のときだけ真
+assert OkIffExit0 {
+  okFlag iff exit0
+}
+
+// REQ-RC-18 仕様が読めないときは、突き合わせの診断（E1004〜E1007）を出さず、終了コードは 2
+assert InvalidSpecSkipsMatching {
+  Env.specValid = Off implies
+    ((all r: Req | not hasE1004[r] and not hasE1005[r] and not hasE1006[r])
+     and (all d: Decl | not hasE1007[d]) and exit2 and not okFlag)
+}
+
+// REQ-RC-19 仮定の行には、E1008（例が空）を出さない
+assert AssumptionNeverE1008 {
+  all r: Req | r.kind = Assumption implies not hasE1008[r]
+}
+
+// REQ-RC-20 E1006 は、活性の行で公平性を付けた操作がないときだけ
+assert LivenessNeedsFair {
+  all r: Req | specChecked[r] and r.kind = Liveness implies
+    ((hasE1006[r] implies no d: Decl | d.dkind = KFairAction) and ((no d: Decl | d.dkind = KFairAction) implies hasE1006[r]))
+}
+
+// REQ-RC-20（逆向き）E1006 は、活性の行だけに出る
+assert E1006OnlyLiveness {
+  all r: Req | hasE1006[r] implies (r.kind = Liveness and no d: Decl | d.dkind = KFairAction)
+}
+
+// REQ-RC-21 数えている行から指された assert には、E1007 を出さない
+assert AssertCoveredNoE1007 {
+  all r: Req | active[r] implies (all d: r.specs | d.dkind = KAssert implies not hasE1007[d])
+}
+
+check NoDoubleReport for 4 Req, 4 Decl
+check DraftEmptyOnlyE1011 for 4 Req, 4 Decl
+check WarningsKeepExit0 for 4 Req, 4 Decl
+check ExitExclusive for 4 Req, 4 Decl
+check OkIffExit0 for 4 Req, 4 Decl
+check InvalidSpecSkipsMatching for 4 Req, 4 Decl
+check AssumptionNeverE1008 for 4 Req, 4 Decl
+check LivenessNeedsFair for 4 Req, 4 Decl
+check E1006OnlyLiveness for 4 Req, 4 Decl
+check AssertCoveredNoE1007 for 4 Req, 4 Decl
+
+// REQ-RC-22 結果が決まる例（終了コード 1・診断つき）
+run ResultSample { some Req and Result.exit = One and some Result.e1004 } for 2 Req, 2 Decl
+
+test expect {
+  rowShape:          { some r: Req | r.kind = Structure and some r.specs and r.draft = Off } for 2 Req, 2 Decl is sat
+  kindless:          { some r: Req | not one r.kind } for 2 Req, 2 Decl is unsat
+  noRowsTable:       { Env.tableOk = On and no Req and okFlag } for 0 Req, 2 Decl is unsat
+  noRowsE1001:       { Env.tableOk = On and no Req and hasE1001 and exit2 } for 0 Req, 2 Decl is sat
+  funOnlyNoMatch:    { some r: Req | r.kind = Structure and some r.specs and (all d: r.specs | d.dkind = KFun) and fits[r] } for 2 Req, 2 Decl is unsat
+  assumptionByFair:  { some r: Req | r.kind = Assumption and no r.specs and some r.fairs and fits[r] } for 2 Req, 2 Decl is sat
+  doubleReportBad:   { some r: Req | specNameBad[r] and hasE1005[r] } for 2 Req, 2 Decl is unsat
+  exampleBadKeepsE1005: { some r: Req | r.badExample = On and hasE1004[r] and hasE1005[r] } for 2 Req, 2 Decl is sat
+  twoExits:          { exit0 and exit1 } for 2 Req, 2 Decl is unsat
+  warningStillExit0: { some r: Req | hasE1008[r] and exit0 and okFlag } for 2 Req, 2 Decl is sat
+  invalidNoE1004:    { Env.specValid = Off and some r: Req | hasE1004[r] } for 2 Req, 2 Decl is unsat
+  invalidKeepsE1008: { Env.specValid = Off and some r: Req | hasE1008[r] } for 2 Req, 2 Decl is sat
+  e1006OnPlainSafety: { some r: Req | r.kind != Liveness and hasE1006[r] } for 2 Req, 2 Decl is unsat
+
+  anyOneMatches:     { some r: Req | r.kind = Structure and fits[r] and
+                         (some d1, d2: r.specs | d1.dkind = KAssert and d2.dkind = KSig) } for 2 Req, 2 Decl is sat
+  opNeedsAction:     { some r: Req | r.kind = Operation and fits[r] and
+                         no d: r.specs | d.dkind in KAction + KFairAction } for 2 Req, 3 Decl is unsat
+
+  unknownNameE1004:  { some r: Req | hasE1004[r] and r.badSpec = On } for 2 Req, 2 Decl is sat
+  fairNotAction:     { some r: Req | hasE1004[r] and r.badSpec = Off and r.badExample = Off } for 2 Req, 2 Decl is sat
+  cleanRowNoE1004:   { some r: Req | specChecked[r] and r.badSpec = Off and r.badExample = Off and
+                         (all d: r.fairs | d.dkind in KAction + KFairAction) and hasE1004[r] } for 2 Req, 3 Decl is unsat
+
+  mismatchE1005:     { some r: Req | hasE1005[r] and not specEmpty[r] } for 2 Req, 2 Decl is sat
+  emptyE1005:        { some r: Req | hasE1005[r] and specEmpty[r] } for 2 Req, 2 Decl is sat
+  draftEmptyNoE1005: { some r: Req | specChecked[r] and specEmpty[r] and r.draft = On and hasE1005[r] } for 2 Req, 2 Decl is unsat
+  plainFairNoMatch:  { some r: Req | r.kind = Assumption and no r.specs and some r.fairs and
+                         (all d: r.fairs | d.dkind = KAction) and hasE1005[r] } for 2 Req, 2 Decl is sat
+
+  livenessNoFair:    { some r: Req | hasE1006[r] } for 2 Req, 2 Decl is sat
+  livenessWithFair:  { some r: Req | hasE1006[r] and some d: Decl | d.dkind = KFairAction } for 2 Req, 3 Decl is unsat
+
+  unreferencedAssert: { some d: Decl | hasE1007[d] } for 2 Req, 2 Decl is sat
+  referencedAssert:  { some r: Req, d: r.specs | active[r] and d.dkind = KAssert and hasE1007[d] } for 2 Req, 3 Decl is unsat
+
+  noExampleE1008:    { some r: Req | hasE1008[r] and r.draft = On } for 2 Req, 2 Decl is sat
+  assumptionNoExample: { some r: Req | r.kind = Assumption and r.hasExample = Off and hasE1008[r] } for 2 Req, 2 Decl is unsat
+
+  vagueE1009:        { some r: Req | hasE1009[r] } for 2 Req, 2 Decl is sat
+  notVague:          { some r: Req | r.vague = Off and hasE1009[r] } for 2 Req, 2 Decl is unsat
+
+  opNoObserve:       { some r: Req | hasE1010[r] } for 2 Req, 2 Decl is sat
+  safetyNoObserve:   { some r: Req | r.kind = Safety and r.observe = Off and hasE1010[r] } for 2 Req, 2 Decl is unsat
+
+  draftEmptyE1011:   { some r: Req | hasE1011[r] } for 2 Req, 2 Decl is sat
+  nonDraftE1011:     { some r: Req | r.draft = Off and hasE1011[r] } for 2 Req, 2 Decl is unsat
+
+  exit0Sat:          { exit0 and okFlag } for 2 Req, 2 Decl is sat
+  exit1Sat:          { exit1 } for 2 Req, 2 Decl is sat
+  exit2Sat:          { exit2 and Env.specValid = Off } for 2 Req, 2 Decl is sat
+  invalidNotOk:      { okFlag and Env.specValid = Off } for 2 Req, 2 Decl is unsat
+
+  tableMissingNoRows: { hasE1001 and some r: Req | hasE1002[r] or hasE1003[r] } for 2 Req, 2 Decl is unsat
+  badShapeE1002:     { some r: Req | hasE1002[r] } for 2 Req, 2 Decl is sat
+  dupIdE1003:        { some r: Req | hasE1003[r] } for 2 Req, 2 Decl is sat
+  dupOnBadShape:     { some r: Req | hasE1003[r] and hasE1002[r] } for 2 Req, 2 Decl is unsat
+}

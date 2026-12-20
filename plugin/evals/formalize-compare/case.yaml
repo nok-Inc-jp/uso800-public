@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: formalize-compare
+context:
+  scaffold_script: scaffold.sh

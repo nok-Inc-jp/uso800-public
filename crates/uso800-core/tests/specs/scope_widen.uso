@@ -1,0 +1,15 @@
+// expect: sat, sat, sat, unsat, sat, unsat, sat
+// 親の数は、子の「ちょうど」の数（`one sig`・`exactly N`）の合計まで広がる。`N X`（高々）は広げない（Alloy と同じ。
+// Alloy 6.2.0 との差分テストで、abstract な親に `one sig` の子が 2 つあると `for 1` で矛盾していた食い違いを直した）
+abstract sig C {}
+one sig C1 extends C {}
+one sig C2 extends C {}
+sig P {}
+sig S extends P {}
+run { #C = 2 } for 1
+run { some C1 and some C2 } for 1
+run { #S = 2 } for 1, exactly 2 S
+run { #S = 2 } for 1, 2 S
+run { #P = 2 and #S = 2 } for 1, exactly 2 S
+run { #P = 3 and #S = 3 } for 2, exactly 2 S
+run { #S = 1 } for 1, exactly 1 S

@@ -1,0 +1,9 @@
+// expect: ok, ok, ok, sat
+// パラメータつきのモジュールの中から、別のパラメータつきのモジュールを開く（引数は引き継がれる）
+open lib/stack[Item]
+sig Item {}
+check { all s: Stack | all i: s.items | i in Item }
+// 引数は sig の名前（モジュールの中の `Thing` は `Item` に置き換わる）
+check { all s: Stack | s.top in s.items }
+check { all s: Stack | #s.top <= 1 }
+run { some Stack and some Item }

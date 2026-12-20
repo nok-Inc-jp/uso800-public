@@ -1,0 +1,13 @@
+// 最小の反例・例（minimize・maximize）: 注文と商品
+// expect: sat, sat, violation, violation, sat, ok
+// value: 3; 2,1; 3; 1; 4; -
+sig Item {}
+sig Order { items: set Item }
+pred Busy { some o: Order | #o.items >= 2 }
+run Busy for 4 minimize atoms
+run Busy for 4 minimize #Item, #Order
+check { all o: Order | #o.items < 2 } for 3 minimize atoms
+check { all o: Order | #o.items < 2 } for 3 minimize #Order
+run Busy for 4 maximize #Order
+// 反例がない（ok）コマンドには、最小化の結果は付かない
+check { all o: Order | #o.items < 4 } for 3 minimize atoms

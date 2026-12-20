@@ -1,0 +1,8 @@
+// 集合を引数に取る操作と、帰納法の骨組み（Round 15）
+sig A { var up: set A }
+init { no up }
+action grow[s: set A, t: one A] {
+  all a: s | a.up' = a.up + t
+}
+assert Subset { always (up in A -> A) }
+check Subset for exactly 2 A, 3 steps

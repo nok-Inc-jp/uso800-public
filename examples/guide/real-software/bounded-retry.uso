@@ -1,0 +1,26 @@
+// 手引きの 2.8: 上限つきの繰り返し（再試行）の型
+// 上限（Cfg.max）は事実で渡す。「上限を超えない」は通り、「いつか成功する」は破れる（毎回失敗しうるので）
+// 使い方: uso800 check examples/guide/real-software/bounded-retry.uso --all --plain --inst-from bounded-retry.json
+
+sig Cfg { max: one Int }
+one sig R {
+  var tries: one Int,
+  var ok: one Int,       // 0/1
+}
+
+init { R.tries = 0 and R.ok = 0 }
+
+fair action attempt {
+  R.ok = 0
+  all c: Cfg | R.tries < c.max
+  R.tries' = plus[R.tries, 1]
+  R.ok' = 0 or R.ok' = 1
+}
+
+// 約束: 試行の回数は上限を超えない
+assert NeverOverMax { all c: Cfg | always R.tries <= c.max }
+// 嘘かもしれない約束: いつか成功する（毎回失敗すると、上限で止まる）
+assert EventuallySucceeds { eventually R.ok = 1 }
+
+check NeverOverMax for 6 steps, 4 bits
+check EventuallySucceeds for 6 steps, 4 bits

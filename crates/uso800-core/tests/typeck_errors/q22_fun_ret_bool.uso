@@ -1,0 +1,3 @@
+// expect: E0301
+sig A {}
+fun f[a: A]: A { some a }

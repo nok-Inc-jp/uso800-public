@@ -1,0 +1,18 @@
+// QN-17: 決まった手順（Quint の run: init.then(a).then(b).expect(P)）。action の発生と after で手順を書き、test expect で確かめます。
+// 構文として手順を書く run はないので partial。.fail()（その手順は拒まれる）は is unsat で書きます（QN-16）。
+enum Status { Unpaid, Paid, Shipped, Cancelled }
+sig Order { var status: one Status }
+
+init { all o: Order | o.status = Unpaid }
+action pay[o: Order]    { o.status = Unpaid  o.status' = Paid }
+action ship[o: Order]   { o.status = Paid    o.status' = Shipped }
+action cancel[o: Order] { o.status in Unpaid + Paid  o.status' = Cancelled }
+
+test expect {
+  // init.then(pay(o)).then(ship(o)).expect(o.status == Shipped) に当たる手順は通る
+  payShipExpect: { some o: Order | pay[o] and after (ship[o] and after (o.status = Shipped)) } for 2 Order, 4 steps is sat
+  // expect が偽なら通らない: 手順の最後に Paid のはずがない（ship のあとは Shipped）
+  payShipWrongExpect: { some o: Order | pay[o] and after (ship[o] and after (o.status = Paid)) } for 2 Order, 4 steps is unsat
+  // 途中で別の注文を挟んでもよい（別の注文の手順は独立）
+  interleave: { some disj a, b: Order | pay[a] and after (pay[b] and after (ship[a] and after ship[b])) } for 2 Order, 5 steps is sat
+}

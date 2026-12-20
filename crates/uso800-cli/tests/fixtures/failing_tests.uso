@@ -1,0 +1,11 @@
+// test expect: 1 件は通り、1 件は外れる。example は代入した解を調べて合格になる
+sig A {}
+
+test expect {
+  someA:   { some A } for 2 is sat
+  wrong:   { some A } for 2 is unsat
+}
+
+example single is { some A } for {
+  A = `A0
+}

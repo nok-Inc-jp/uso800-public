@@ -1,0 +1,26 @@
+// EL-02（Electrum E02）プライム `e'` の証拠。
+// 確かめる意味: `e'` は次の状態での e の値。`(式全体)'` と `x.f'` は同じ値になり、時相演算子とも組み合わせられる。
+// stutter なし（option stutter = off）の 2 状態の切り替えで、`'` が「次の状態の値」を指すことを調べる。
+// 成り立つべき: 毎回かならず切り替わる。成り立たないべき: 値が変わらない実行。
+
+option stutter = off
+one sig F { var on: lone F }
+init { no F.on }
+action toggle[f: F] { f.on' = f - f.on }
+
+test expect {
+  // 次の状態の値は、今と反対（切り替え）
+  NextIsOpposite: { always ((some F.on) iff (no F.on')) } for 1 F, 4 steps is theorem
+  // `(式全体)'` と `F.on'` は同じ値
+  WholeExprPrime: { always ((F.on)' = F.on') } for 1 F, 4 steps is theorem
+  // 式全体に付けた `'`（`+` を含む式）も、次の状態の値
+  CompoundPrime: { always ((F.on + F)' = (F.on' + F)) } for 1 F, 4 steps is theorem
+  // `'` と `after` は同じ状態を指す
+  PrimeIsAfter: { always ((some F.on') iff after (some F.on)) } for 1 F, 4 steps is theorem
+  // 値が変わらない実行はない（毎回切り替わる）
+  NeverStaysSame: { eventually (F.on' = F.on) } for 1 F, 4 steps is unsat
+  // 切り替わる実行はある
+  CanDiffer: { eventually (F.on' != F.on) } for 1 F, 4 steps is sat
+  // 次の状態でオン、はあり得る（`'` がいつも空だと誤実装されていないこと）
+  NextCanBeOn: { eventually (some F.on') } for 1 F, 4 steps is sat
+}

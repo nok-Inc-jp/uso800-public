@@ -1,0 +1,9 @@
+// QN-15: 強い公平性（strongFair）。work は toggle が A のときだけ実行できます。「何度でも実行できるなら、いつかは実行する」ので、終わります。
+enum Pos { A, B }
+one sig J { var pos: one Pos, var done: lone J }
+init { J.pos = A and no J.done }
+fair action toggle[j: J] { j.pos' = (j.pos = A implies B else A) }
+strong fair action work[j: J] { j.pos = A  j.done' = j }
+
+assert Terminates { eventually some J.done }
+check Terminates for 1, 8 steps

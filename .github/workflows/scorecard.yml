@@ -1,0 +1,32 @@
+name: OpenSSF Scorecard
+
+# OpenSSF Scorecard（サプライチェーンの安全の点数）を測る。
+# Actions の利用枠のため、手動（workflow_dispatch）でだけ起動する。ふだんは手元で
+#   scorecard --local . （Go で go install github.com/ossf/scorecard/v5@latest）
+# と node scripts/openssf-check.mjs を回す。
+# リポジトリが非公開のあいだは、結果を公開（publish_results）しない。成果物（artifact）に残すだけ。
+
+on:
+  workflow_dispatch:
+
+# トークンは読み取りだけ（OpenSSF Scorecard の Token-Permissions）。書き込みが要るジョブだけ、ジョブの中で足す
+permissions: read-all
+
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: scorecard.json
+          results_format: json
+          publish_results: false
+      - name: 結果を残す
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: scorecard
+          path: scorecard.json

@@ -1,0 +1,5 @@
+// alloy: A11 結果の出力（JSON）
+// expect: sat, violation
+sig A { r: set A }
+run { some A } for 2
+check { all x: A | some x.r } for 3

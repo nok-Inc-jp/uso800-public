@@ -1,0 +1,27 @@
+// 目的: Forge の sig・フィールド・多重度（one/lone/some/set、extends、abstract、one sig）の意味を確かめます。
+// 成り立つ側は is sat、成り立たない側は is unsat で調べます。
+abstract sig Animal { friend: lone Animal, toys: set Toy }
+sig Cat extends Animal {}
+sig Dog extends Animal { owner: one Person }
+one sig Rex extends Dog {}
+sig Person { pets: some Animal }
+sig Toy {}
+
+test expect {
+  // lone: 友だちは 0 または 1 匹
+  noFriend:     { some a: Animal | no a.friend } for 3 is sat
+  twoFriends:   { some a: Animal | #a.friend = 2 } for 3 is unsat
+  // one: 犬の飼い主はちょうど 1 人
+  dogHasOwner:  { all d: Dog | one d.owner } for 3 is theorem
+  dogNoOwner:   { some d: Dog | no d.owner } for 3 is unsat
+  // some: 人はペットを 1 匹以上持つ
+  personPets:   { all p: Person | some p.pets } for 3 is theorem
+  // one sig: Rex はちょうど 1 つ、Dog の部分
+  rexIsOne:     { one Rex and Rex in Dog } for 3 is theorem
+  // extends: Cat と Dog は重ならない
+  catDogDisjoint: { some Cat & Dog } for 3 is unsat
+  // abstract: Animal は Cat と Dog だけ
+  abstractOnlySubs: { Animal = Cat + Dog } for 3 is theorem
+  // set: 持ち物は 0 個以上いくつでも
+  manyToys:     { some a: Animal | #a.toys = 2 } for 3 is sat
+}

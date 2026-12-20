@@ -1,0 +1,22 @@
+# 依存の更新（OpenSSF Scorecard の Dependency-Update-Tool）。
+# CI は手動でだけ起動するので、Dependabot の PR で Actions は動かない。マージの前に手元で sh scripts/check-all.sh を回す。
+# PR が増えすぎないように、月に 1 回、種類ごとに 1 つの PR にまとめる。
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    groups:
+      cargo:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        patterns: ["*"]

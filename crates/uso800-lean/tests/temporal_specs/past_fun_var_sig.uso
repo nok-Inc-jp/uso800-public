@@ -1,0 +1,24 @@
+// Round 26: `var sig`（部分集合の sig）と `univ` を使う仕様で、本体に時相の演算子がある関数（集合の範囲が時刻で変わる）。
+sig Item {}
+var sig Live in Item {}
+var sig Mark {}
+init { no Live  no Mark }
+fun everLive[]: set univ { {x: univ | once (x in Live)} }
+fun gone[]: set Item { {x: Item | once (x in Live) and not (x in Live)} }
+fun marked[]: set Item { Live & {x: univ | historically (not (x in Mark))} }
+assert A { always (gone[] in everLive[]) }
+assert B { always (no gone[]) }
+assert C { always (everLive[] in Live) }
+assert D { always (Live in everLive[]) }
+assert E { always (no (gone[] & Live)) }
+assert F { always (marked[] in Live) }
+assert G { always (some Live implies some marked[]) }
+check A for 2, 4 steps
+check B for 2, 4 steps
+check C for 2, 4 steps
+check D for 2, 4 steps
+check E for 2, 4 steps
+check F for 2, 4 steps
+check G for 2, 4 steps
+run { eventually (some gone[] and some Live) } for 2, 4 steps
+run { eventually (some marked[] and some everLive[]) } for 2, 4 steps

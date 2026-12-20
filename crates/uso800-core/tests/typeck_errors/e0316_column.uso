@@ -1,0 +1,8 @@
+// expect: E0316
+sig A { f: set B }
+sig B {}
+example ex is { some A } for {
+  A = `A0
+  B = `B0
+  f = `A0 -> `A0
+}

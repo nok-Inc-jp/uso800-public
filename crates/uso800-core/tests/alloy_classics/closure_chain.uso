@@ -1,0 +1,17 @@
+// expect: ok, ok, ok, ok, ok
+// known: 一本道（始まりが 1 つ、終わりが 1 つで、全部がつながった鎖）の n 個の頂点の推移閉包は、n(n-1)/2 組。n=6 で 15 組（0 番、反例なし）。
+//   長さ 5 の道を辿るので、反復二乗（2^3 = 8 ≥ 5）で正確に取らないと、この数にならない（近似では足りない）
+// known: 全部が 1 周する輪（n 頂点）の推移閉包は、全組 N -> N（n^2 組。1 番、反例なし）
+// known: 鎖の始まりの頂点からは、ほかのすべての頂点に辿れる。終わりの頂点からは何も辿れない（2 番、反例なし）
+// known: 鎖には循環がない（3 番、反例なし）。5 番は、反射推移閉包 = 推移閉包 + 恒等関係（反例なし）
+
+sig N { nxt: lone N }
+pred chain {
+  (one n: N | no n.nxt) and (one n: N | no nxt >> n) and (all n: N | lone nxt >> n)
+  and (all n: N | n in (N - (N >> nxt)) >> *nxt)
+}
+check { chain implies #(^nxt) = 15 } for exactly 6 N, 5 bits
+check { ((all n: N | one n.nxt) and (all n: N | N in n >> ^nxt)) implies ^nxt = N -> N } for exactly 6 N
+check { chain implies (all s: N | (no nxt >> s) implies (all n: N | n in s >> *nxt)) } for exactly 6 N
+check { chain implies (all n: N | not (n in n >> ^nxt)) } for exactly 4 N
+check { *nxt = ^nxt + iden } for 5 N

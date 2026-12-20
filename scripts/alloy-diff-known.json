@@ -1,0 +1,147 @@
+[
+ {
+  "file": "crates/uso800-core/tests/int_specs/div_zero_wrap",
+  "cmd": null,
+  "reason": "0 での除算の扱いの違い（設計判断）。uso800 は wrap でも div[x, 0] を未定義（真でも偽でもない）とする。Alloy は div[x, 0] に値を持つ（-1 など）"
+ },
+ {
+  "file": "crates/uso800-core/tests/int_specs/int_field",
+  "cmd": 7,
+  "reason": "sum の桁あふれ判定の違い（設計判断）。uso800 は『正確な合計が収まるか』（bitvec::sum）。Alloy の -n は途中の部分和の桁あふれも除くので、-8..7 の全部の和（-8）は 4 bits でも除かれる"
+ },
+ {
+  "file": "crates/uso800-core/tests/int_specs/pred_fun",
+  "cmd": 2,
+  "reason": "桁あふれの扱いの違い（設計判断）。uso800 の reject は『桁あふれした原子の式は肯定でも否定でも偽』。Alloy の -n は、含意・iff の前件側や all の本体では桁あふれを検査せず（巻き戻った値のまま評価する）、そのため uso800 が UNSAT の反例が出る"
+ },
+ {
+  "file": "crates/uso800-core/tests/int_specs/pred_fun",
+  "cmd": 4,
+  "reason": "桁あふれの扱いの違い（設計判断）。uso800 の reject は『桁あふれした原子の式は肯定でも否定でも偽』。Alloy の -n は、含意・iff の前件側や all の本体では桁あふれを検査せず（巻き戻った値のまま評価する）、そのため uso800 が UNSAT の反例が出る"
+ },
+ {
+  "file": "crates/uso800-core/tests/int_specs/reject",
+  "cmd": 6,
+  "reason": "桁あふれの扱いの違い（設計判断）。uso800 の reject は『桁あふれした原子の式は肯定でも否定でも偽』。Alloy の -n は、含意・iff の前件側や all の本体では桁あふれを検査せず（巻き戻った値のまま評価する）、そのため uso800 が UNSAT の反例が出る"
+ },
+ {
+  "file": "crates/uso800-core/tests/alloy_trace/L04_multi",
+  "cmd": 4,
+  "reason": "桁あふれの扱いの違い（設計判断）。uso800 の reject は『桁あふれした原子の式は肯定でも否定でも偽』。Alloy の -n は、含意・iff の前件側や all の本体では桁あふれを検査せず（巻き戻った値のまま評価する）、そのため uso800 が UNSAT の反例が出る"
+ },
+ {
+  "file": "crates/uso800-core/tests/alloy_trace/L04_multi",
+  "cmd": 5,
+  "reason": "桁あふれの扱いの違い（設計判断）。uso800 の reject は『桁あふれした原子の式は肯定でも否定でも偽』。Alloy の -n は、含意・iff の前件側や all の本体では桁あふれを検査せず（巻き戻った値のまま評価する）、そのため uso800 が UNSAT の反例が出る"
+ },
+ {
+  "file": "crates/uso800-lean/tests/int_specs/params",
+  "cmd": 8,
+  "reason": "桁あふれの扱いの違い（設計判断）。uso800 の reject は『桁あふれした原子の式は肯定でも否定でも偽』。Alloy の -n は、含意・iff の前件側や all・one・lone の本体では桁あふれを検査せず（巻き戻った値のまま評価する）。Lean の書き出しの題材は、この uso800 の意味を Lean で確かめるためのもの（Round 23 で比べる対象に入れた）"
+ },
+ {
+  "file": "crates/uso800-lean/tests/int_specs/quants",
+  "cmd": 3,
+  "reason": "桁あふれの扱いの違い（設計判断）。uso800 の reject は『桁あふれした原子の式は肯定でも否定でも偽』。Alloy の -n は、含意・iff の前件側や all・one・lone の本体では桁あふれを検査せず（巻き戻った値のまま評価する）。Lean の書き出しの題材は、この uso800 の意味を Lean で確かめるためのもの（Round 23 で比べる対象に入れた）"
+ },
+ {
+  "file": "crates/uso800-lean/tests/int_specs/quants",
+  "cmd": 4,
+  "reason": "桁あふれの扱いの違い（設計判断）。uso800 の reject は『桁あふれした原子の式は肯定でも否定でも偽』。Alloy の -n は、含意・iff の前件側や all・one・lone の本体では桁あふれを検査せず（巻き戻った値のまま評価する）。Lean の書き出しの題材は、この uso800 の意味を Lean で確かめるためのもの（Round 23 で比べる対象に入れた）"
+ },
+ {
+  "file": "crates/uso800-lean/tests/int_specs/quants",
+  "cmd": 5,
+  "reason": "桁あふれの扱いの違い（設計判断）。uso800 の reject は『桁あふれした原子の式は肯定でも否定でも偽』。Alloy の -n は、含意・iff の前件側や all・one・lone の本体では桁あふれを検査せず（巻き戻った値のまま評価する）。Lean の書き出しの題材は、この uso800 の意味を Lean で確かめるためのもの（Round 23 で比べる対象に入れた）"
+ },
+ {
+  "file": "crates/uso800-lean/tests/int_specs/quants",
+  "cmd": 8,
+  "reason": "桁あふれの扱いの違い（設計判断）。uso800 の reject は『桁あふれした原子の式は肯定でも否定でも偽』。Alloy の -n は、含意・iff の前件側や all・one・lone の本体では桁あふれを検査せず（巻き戻った値のまま評価する）。Lean の書き出しの題材は、この uso800 の意味を Lean で確かめるためのもの（Round 23 で比べる対象に入れた）"
+ },
+ {
+  "file": "crates/uso800-lean/tests/int_specs/quants",
+  "cmd": 9,
+  "reason": "桁あふれの扱いの違い（設計判断）。uso800 の reject は『桁あふれした原子の式は肯定でも否定でも偽』。Alloy の -n は、含意・iff の前件側や all・one・lone の本体では桁あふれを検査せず（巻き戻った値のまま評価する）。Lean の書き出しの題材は、この uso800 の意味を Lean で確かめるためのもの（Round 23 で比べる対象に入れた）"
+ },
+ {
+  "file": "crates/uso800-lean/tests/int_specs/quants",
+  "cmd": 12,
+  "reason": "桁あふれの扱いの違い（設計判断）。uso800 の reject は『桁あふれした原子の式は肯定でも否定でも偽』。Alloy の -n は、含意・iff の前件側や all・one・lone の本体では桁あふれを検査せず（巻き戻った値のまま評価する）。Lean の書き出しの題材は、この uso800 の意味を Lean で確かめるためのもの（Round 23 で比べる対象に入れた）"
+ },
+ {
+  "file": "crates/uso800-lean/tests/int_specs/signs",
+  "cmd": 8,
+  "reason": "桁あふれの扱いの違い（設計判断）。uso800 の reject は『桁あふれした原子の式は肯定でも否定でも偽』。Alloy の -n は、含意・iff の前件側や all・one・lone の本体では桁あふれを検査せず（巻き戻った値のまま評価する）。Lean の書き出しの題材は、この uso800 の意味を Lean で確かめるためのもの（Round 23 で比べる対象に入れた）"
+ },
+ {
+  "file": "crates/uso800-lean/tests/int_specs/univ_by_command",
+  "cmd": 0,
+  "reason": "整数の原子が宇宙に入るかの違い（設計判断。Round 11 の意味の違い 2）。uso800 は、コマンドから届く式に Int の集合などがあるときだけ univ に整数の原子を入れる。Alloy の univ には常に整数の原子が入る"
+ },
+ {
+  "file": "crates/uso800-lean/tests/int_specs/univ_by_command",
+  "cmd": 1,
+  "reason": "整数の原子が宇宙に入るかの違い（設計判断。Round 11 の意味の違い 2）。uso800 は、コマンドから届く式に Int の集合などがあるときだけ univ に整数の原子を入れる。Alloy の univ には常に整数の原子が入る"
+ },
+ {
+  "file": "crates/uso800-lean/tests/string_specs/univ",
+  "cmd": 0,
+  "reason": "文字列の原子と宇宙の違い（設計判断。Round 14）。uso800 の String は、コマンドから届くリテラルだけの原子で、整数を使わない仕様の univ に整数の原子は入らない。Alloy は String・Int の原子の置き方が違い、整数を使わない仕様は 0 Int で書き出すので `#univ > 4` のような数の比較も比べられない"
+ },
+ {
+  "file": "crates/uso800-lean/tests/string_specs/univ",
+  "cmd": 1,
+  "reason": "文字列の原子と宇宙の違い（設計判断。Round 14）。uso800 の String は、コマンドから届くリテラルだけの原子で、整数を使わない仕様の univ に整数の原子は入らない。Alloy は String・Int の原子の置き方が違い、整数を使わない仕様は 0 Int で書き出すので `#univ > 4` のような数の比較も比べられない"
+ },
+ {
+  "file": "crates/uso800-lean/tests/string_specs/univ",
+  "cmd": 3,
+  "reason": "文字列の原子と宇宙の違い（設計判断。Round 14）。uso800 の String は、コマンドから届くリテラルだけの原子で、整数を使わない仕様の univ に整数の原子は入らない。Alloy は String・Int の原子の置き方が違い、整数を使わない仕様は 0 Int で書き出すので `#univ > 4` のような数の比較も比べられない"
+ },
+ {
+  "file": "crates/uso800-lean/tests/string_specs/univ",
+  "cmd": 9,
+  "reason": "文字列の原子と宇宙の違い（設計判断。Round 14）。uso800 の String は、コマンドから届くリテラルだけの原子で、整数を使わない仕様の univ に整数の原子は入らない。Alloy は String・Int の原子の置き方が違い、整数を使わない仕様は 0 Int で書き出すので `#univ > 4` のような数の比較も比べられない"
+ },
+ {
+  "file": "crates/uso800-lean/tests/string_specs/temporal",
+  "cmd": 3,
+  "reason": "文字列の原子と宇宙の違い（設計判断。Round 14）。uso800 の String は、コマンドから届くリテラルだけの原子で、整数を使わない仕様の univ に整数の原子は入らない。Alloy は String・Int の原子の置き方が違い、整数を使わない仕様は 0 Int で書き出すので `#univ > 4` のような数の比較も比べられない"
+ },
+ {
+  "file": "crates/uso800-lean/tests/temporal_specs/past_pred_args",
+  "cmd": 1,
+  "reason": "述語の引数の disj の違い（Round 23 で見つけ、Round 24 で uso800 の意味のままと決めた）。uso800 は `pred p[disj a, b: T]` の呼び出しで『a と b が別』を述語の条件に足す（lean4.md の引数の表）。Alloy 6.2.0 は引数の宣言（disj・多重度）を呼び出しで課さないので、p[a, a] が真になりうる"
+ },
+ {
+  "file": "crates/uso800-core/tests/alloy_trace/S07_nested_outer",
+  "cmd": 0,
+  "reason": "入れ子の矢印の多重度の違い（Round 23 で範囲を確かめ、Round 24 で uso800 の意味（Alloy の本の定義）のままと決めた）。外側の左に多重度があり、外側の右が無しか some で、内側に one・some があると、Alloy 6.2.0 は外側の左の多重度を課さない。uso800 は Alloy の本の定義どおり両方に課す（grammar.md の 11 章）"
+ },
+ {
+  "file": "crates/uso800-core/tests/alloy_trace/S07_nested_outer",
+  "cmd": 1,
+  "reason": "入れ子の矢印の多重度の違い（Round 23 で範囲を確かめ、Round 24 で uso800 の意味（Alloy の本の定義）のままと決めた）。外側の左に多重度があり、外側の右が無しか some で、内側に one・some があると、Alloy 6.2.0 は外側の左の多重度を課さない。uso800 は Alloy の本の定義どおり両方に課す（grammar.md の 11 章）"
+ },
+ {
+  "file": "crates/uso800-core/tests/alloy_trace/S07_nested_outer",
+  "cmd": 3,
+  "reason": "入れ子の矢印の多重度の違い（Round 23 で範囲を確かめ、Round 24 で uso800 の意味（Alloy の本の定義）のままと決めた）。外側の左に多重度があり、外側の右が無しか some で、内側に one・some があると、Alloy 6.2.0 は外側の左の多重度を課さない。uso800 は Alloy の本の定義どおり両方に課す（grammar.md の 11 章）"
+ },
+ {
+  "file": "crates/uso800-core/tests/alloy_trace/P02_param_disj",
+  "cmd": 4,
+  "reason": "述語の引数の disj の違い（Round 23 で見つけ、Round 24 で uso800 の意味のままと決めた）。uso800 は `pred p[disj a, b: T]` の呼び出しで『a と b が別』を述語の条件に足す（lean4.md の引数の表）。Alloy 6.2.0 は引数の宣言（disj・多重度）を呼び出しで課さないので、p[a, a] が真になりうる"
+ },
+ {
+  "file": "crates/uso800-lean/tests/temporal_specs/past_pred_var_args",
+  "cmd": 1,
+  "reason": "述語の引数を読む時刻の違い（Round 25 で見つけ、Round 26 で uso800 の意味のままと決めた）。uso800 は引数の式を『呼び出した時刻の値』で束ねて本体に渡す（評価器の pred_setup・翻訳・Lean の書き出しで同じ）。Alloy 6.2.0 は引数の式を本体に置き換えるので、本体の時相の演算子（once・before など）の中では、引数の var を別の時刻で読む。引数が var を読み、本体に時相の演算子があるときだけ違う（grammar.md の 12 章）"
+ },
+ {
+  "file": "crates/uso800-lean/tests/temporal_specs/past_pred_var_int_args",
+  "cmd": 3,
+  "reason": "述語の引数を読む時刻の違い（Round 25 で見つけ、Round 26 で uso800 の意味のままと決めた）。uso800 は引数の式を『呼び出した時刻の値』で束ねて本体に渡す（評価器の pred_setup・翻訳・Lean の書き出しで同じ）。Alloy 6.2.0 は引数の式を本体に置き換えるので、本体の時相の演算子（once・before など）の中では、引数の var を別の時刻で読む。引数が var を読み、本体に時相の演算子があるときだけ違う（grammar.md の 12 章）"
+ }
+]

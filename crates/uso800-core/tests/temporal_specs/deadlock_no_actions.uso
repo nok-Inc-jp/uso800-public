@@ -1,0 +1,8 @@
+// expect: deadlock
+// 操作が 1 つもなければ、init を満たす状態がそのまま行き止まり
+enum C { A, B }
+one sig S { var v: one C }
+
+init { S.v = A }
+
+check deadlock for 3 steps

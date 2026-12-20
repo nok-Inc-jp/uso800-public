@@ -1,0 +1,19 @@
+// alloy: S07 矢印の多重度（入れ子・3 項）
+// expect: ok, ok, sat, unsat, unsat, unsat, sat, unsat, sat
+// `A one -> B lone -> C` は `A one -> (B lone -> C)`（右結合）。左の `one`: 各 (b, c) に A がちょうど 1 つ。
+// 入れ子の `lone`: 各 a について、各 c に B が高々 1 つ。したがって B -> A の単射が c ごとにあり、A が B より少ないと解がない
+sig A {}
+sig B {}
+sig C {}
+sig R1 { f: A one -> B lone -> C }
+sig R2 { g: A -> (B one -> lone C) }
+check { all r: R1 | #(r.f) = mul[#B, #C] } for exactly 1 R1, exactly 2 A, exactly 2 B, exactly 2 C
+check { all r: R1, a: A | #(a >> r.f) <= #C } for 2
+run { some r: R1 | some a: A | #(a >> r.f) = 2 } for exactly 1 R1, exactly 2 A, exactly 2 B, exactly 2 C
+run { some r: R1 | some a: A | #(a >> r.f) = 3 } for exactly 1 R1, exactly 2 A, exactly 2 B, exactly 2 C
+run { some R1 } for exactly 1 R1, exactly 1 A, exactly 2 B, exactly 2 C
+// `A -> (B one -> lone C)`: 各 a について C から B への全域な単射。C が B より多いと解がない
+run { some R2 and some A } for exactly 1 R2, exactly 1 A, exactly 2 B, exactly 3 C
+run { some R2 and some A } for exactly 1 R2, exactly 1 A, exactly 3 B, exactly 2 C
+run { some R1 } for exactly 1 R1, exactly 2 A, exactly 3 B, exactly 2 C
+run { some R1 } for exactly 1 R1, exactly 3 A, exactly 3 B, exactly 2 C

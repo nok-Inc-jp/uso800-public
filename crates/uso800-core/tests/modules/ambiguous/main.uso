@@ -1,0 +1,7 @@
+// expect: -
+// expect-diag: E0809
+open lib/box[A] as ba
+open lib/box[B] as bb
+sig A {}
+sig B {}
+check { some Box }

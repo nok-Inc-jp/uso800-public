@@ -1,0 +1,13 @@
+// expect: holds:7, holds:7, holds:7
+// weak_only.uso の go を強い公平性にした版。t が何度も立つ（flip は公平）ので、go は何度も実行できる状態になり、
+// 強い公平性が go を必ず実行させる。done は立ったままなので、活性は成り立つ。
+one sig S { var t: lone S, var done: lone S }
+init { no S.t  no S.done }
+fair action flip[s: S] { (some s.t) iff (no s.t') }
+strong fair action go[s: S] { some s.t  no s.done  s.done' = s }
+assert Done { eventually (some S.done) }
+check Done for 1 S, unbounded steps
+assert Done2 { always eventually (some S.done) }
+check Done2 for 1 S, unbounded steps
+assert Resp { always ((no S.done) implies eventually (some S.done)) }
+check Resp for 1 S, unbounded steps

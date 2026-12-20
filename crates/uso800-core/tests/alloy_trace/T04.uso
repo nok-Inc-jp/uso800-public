@@ -1,0 +1,8 @@
+// alloy: T04 until
+// expect: ok, ok, violation, violation
+var sig P {}
+var sig Q {}
+check { (some Q) implies (some P until some Q) } for 3, 4 steps
+check { (some P until some Q) implies eventually some Q } for 3, 4 steps
+check { eventually some Q implies (some P until some Q) } for 3, 4 steps
+check { (no Q until some Q) iff (some Q) } for 3, 4 steps

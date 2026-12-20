@@ -1,0 +1,8 @@
+// 目的: inst の境界が構造の制約（invariant）と食い違うと、その run は unsat になる（境界を黙って無視しない）ことを確かめます。
+sig Order { next: lone Order }
+invariant NoSelf { all o: Order | o.next != o }
+inst Loop {
+  Order = `o1
+  next = `o1 -> `o1
+}
+run { some Order } for inst Loop

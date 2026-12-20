@@ -1,0 +1,6 @@
+// 目的: fg13-wheat-against.uso と fg13b-chaff-against.uso が参照する、人が承認した正解（wheat）の仕様です。
+// 文書は読み手がどの文書をいつ読めるかを決め、所有者は必ず読めます。
+sig Doc {}
+sig User { reads: set Doc, owns: set Doc }
+invariant OwnersCanRead { all u: User | u.owns in u.reads }
+pred canRead[u: User, d: Doc] { d in u.reads }

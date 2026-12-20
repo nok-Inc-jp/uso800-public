@@ -1,0 +1,12 @@
+// Round 20: 公平な操作のある仕様の、帰納法の骨組み。`facts` の最後に公平性の仮定 `fairness` が入るので、骨組みの本体は
+// それを使わずに捨てる（`X_init`・`X_step` の仮定は変わらない）。
+one sig Flag {}
+sig P { var ran: set Flag }
+init { no ran }
+fair action step[p: P] {
+  no p.ran
+  p.ran' = Flag
+}
+assert Safe { always (all p: P | p.ran in Flag) }
+check Safe for exactly 2 P, 4 steps
+check inductive Safe for exactly 2 P

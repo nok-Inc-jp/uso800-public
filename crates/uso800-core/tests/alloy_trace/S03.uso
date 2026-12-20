@@ -1,0 +1,8 @@
+// alloy: S03 部分型
+// expect: ok, ok, violation
+sig A {}
+sig B extends A {}
+sig C extends A {}
+check { B in A } for 3
+check { no B & C } for 3     // 兄弟は交わらない
+check { A = B + C } for 3    // 抽象でない親には、子でない原子もある

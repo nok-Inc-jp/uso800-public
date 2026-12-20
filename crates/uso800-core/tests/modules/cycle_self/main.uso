@@ -1,0 +1,3 @@
+// expect: -
+// expect-diag: E0802
+open main

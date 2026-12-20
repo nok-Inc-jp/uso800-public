@@ -1,0 +1,8 @@
+// alloy: P12 private（開いたモジュールの private は外から使えない）
+// expect: -
+// expect-diag: E0805, E0805
+// util/ordering の Ord は private
+open util/ordering[A]
+sig A {}
+check { some Ord }
+check { some ordering/Ord }

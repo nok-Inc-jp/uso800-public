@@ -1,0 +1,9 @@
+// alloy: P06 表明
+// expect: ok, violation
+// assert は動く。AI が assert を弱めて通すのを防ぐ「性質文の凍結」は MCP の仕事でまだない
+sig A { r: set A }
+invariant Irrefl { no iden & r }
+assert NoSelf { all a: A | not (a in a.r) }
+assert Bad { all a: A | some a.r }
+check NoSelf for 3
+check Bad for 3

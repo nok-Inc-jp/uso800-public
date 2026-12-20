@@ -1,0 +1,17 @@
+// EL-13（Electrum E05 の k-liveness。nuXmv の無界の活性の検査に当たる）の証拠。uso800 では opt-in（--liveness k-liveness）。
+// 確かめる意味: 独立に反転する旗が 4 つあって再帰の直径が大きいため、既定の recurrence-diameter は `--max-k 8` では決着しない
+// （undecided）が、k-liveness なら「公平な go は done を立てる」を成り立つと決着できる。反例のある性質は、どちらの方式でも反例。
+// 成り立つべき: eventually done（k-liveness）。成り立たないべき: 公平でない旗 a は立たないままでもよい（eventually a は反例）。
+
+one sig S { var done: lone S, var a: lone S, var b: lone S, var c: lone S, var d: lone S }
+init { no S.done  no S.a  no S.b  no S.c  no S.d }
+fair action go[s: S] { no s.done  s.done' = s }
+action ta[s: S] { (some s.a) iff (no s.a') }
+action tb[s: S] { (some s.b) iff (no s.b') }
+action tc[s: S] { (some s.c) iff (no s.c') }
+action td[s: S] { (some s.d) iff (no s.d') }
+
+assert Done { eventually (some S.done) }
+assert FlipA { always eventually (some S.a) }
+check Done for 1 S, unbounded steps
+check FlipA for 1 S, unbounded steps

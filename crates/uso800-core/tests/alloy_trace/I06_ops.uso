@@ -1,0 +1,14 @@
+// alloy: I06 seq の演算（範囲内の添字だけ。Alloy の util/sequniv と同じ意味になる範囲）
+// expect: ok, ok, ok, ok, ok, ok, ok, violation, sat
+sig Item {}
+sig Box { items: seq Item }
+
+check { all b: Box | some b.items implies insert[rest[b.items], 0, first[b.items]] = b.items } for 3 but 3 seq
+check { all b: Box | some b.items implies add[butlast[b.items], last[b.items]] = b.items } for 3 but 3 seq
+check { all b: Box, e: Item | some b.items implies #setAt[b.items, 0, e] = #b.items and first[setAt[b.items, 0, e]] = e } for 3 but 3 seq
+check { all b: Box | some b.items implies delete[b.items, 0] = rest[b.items] } for 3 but 3 seq
+check { all a, b: Box | plus[#a.items, #b.items] <= 3 implies #append[a.items, b.items] = plus[#a.items, #b.items] } for 3 but 3 seq
+check { all b: Box | #b.items = 3 implies subseq[b.items, 0, 1] = butlast[b.items] } for 3 but 3 seq
+check { all b: Box, e: Item | e in elems[b.items] implies idxOf[b.items, e] in indsOf[b.items, e] and lastIdxOf[b.items, e] in indsOf[b.items, e] } for 3 but 3 seq
+check { all b: Box | some b.items implies delete[b.items, 0] = butlast[b.items] } for 3 but 3 seq
+run { some b: Box | #b.items = 2 and afterLastIdx[b.items] = 2 and isEmpty[rest[rest[b.items]]] } for 3 but 3 seq

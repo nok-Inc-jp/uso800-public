@@ -1,0 +1,25 @@
+// EL-16（Electrum E07 の stuttering。Electrum は `act skip {}` で足す）の証拠。意味が違う点を含む。
+// uso800: stutter（何も変えない遷移）は既定で許す（TLA+ と同じ。[決定] Round 5）。`option stutter = off` で切る。
+// Electrum の action 層: 既定では入れない。`act skip {}` を宣言すると足せる。
+// 確かめる意味: 既定では何も変わらない遷移がある。stutter が許すのは「何も変えない」だけで、action 以外の変化は許さない。
+// 成り立つべき: 何も変わらない実行（ずっと待つ）がある、変化は action 経由だけ。成り立たないべき: action なしで a が立つ。
+
+one sig W { var a: lone W }
+init { no W.a }
+action setA[w: W] { no w.a and w.a' = w }
+
+test expect {
+  // 既定: ずっと何もしない実行がある（stutter）
+  IdleForever: { always (no W.a) } for 1 W, 4 steps is sat
+  // stutter があっても、a が立つ遷移は setA の本体を満たす（a は一度立てば setA は再び動かない）
+  ChangeOnlyViaAction: { always ((some W.a) implies always (some W.a)) } for 1 W, 4 steps is theorem
+  // stutter は a を勝手に変えない: 立った a は（消す action がないので）消えない
+  NoSpontaneousChange: { eventually (some W.a and after no W.a) } for 1 W, 4 steps is unsat
+  // 立たない実行と立つ実行が両方ある
+  CanSet: { eventually (some W.a) } for 1 W, 4 steps is sat
+  // 公平性なしでは stutter し続けられるので「いつか a が立つ」は定理ではない
+  EventuallySetNotForced: { not eventually (some W.a) } for 1 W, 4 steps is sat
+}
+
+assert EventuallySet { eventually (some W.a) }
+check EventuallySet for 1 W, 4 steps

@@ -1,0 +1,66 @@
+// Round 26: 本体に時相の演算子がある関数が 2 項の関係を返す・結合・転置・積・制限・集合の比較（`lone`・`one`・`no`）、
+// 2 項の関係の `var` を読む引数を関数・述語に渡す呼び出し（`Uso800.subsetFns2`）。
+sig Item {}
+sig Box { var held: set Item, var link: set Box }
+fun everHeldAll[]: Box -> Item { {b: Box, i: Item | once (i in b.held)} }
+fun everLinked[]: Box -> Box { {a, b: Box | once (b in a.link)} }
+fun heldNow[]: Box -> Item { {b: Box, i: Item | i in b.held and historically (some b.held)} }
+// 結合・転置・積・制限
+fun reach[b: Box]: set Item { (b >> everHeldAll[]) }
+fun viaLink[b: Box]: set Item { ((b >> everLinked[]) >> everHeldAll[]) }
+fun inv[]: Item -> Box { ~everHeldAll[] }
+fun prodNow[b: Box]: Box -> Item { b -> reach[b] }
+fun restr[b: Box]: Box -> Item { b <: everHeldAll[] }
+fun restr2[s: set Item]: Box -> Item { everHeldAll[] :> s }
+// 2 項の関係の引数（`var` を読む）
+fun seenRows[r: Box -> Item]: set Box { {b: Box | once (some (b >> r))} }
+// 引数は呼び出しの時刻の値（本体の `before` の中でも、いまの値のまま）
+fun prevSeen[r: Box -> Item]: set Box { {b: Box | before (some (b >> r))} }
+pred hadRel[r: Box -> Item, b: Box] { once (some (b >> r)) }
+pred sameAs[r: Box -> Item] { r = everHeldAll[] }
+init { no held  no link }
+action put[b: Box, i: Item] { not (i in b.held)  b.held' = b.held + i }
+action drop[b: Box, i: Item] { i in b.held  b.held' = b.held - i }
+action connect[a: Box, b: Box] { not (b in a.link)  a.link' = a.link + b }
+assert A { always (all b: Box | reach[b] = (b >> everHeldAll[])) }
+assert B { always (all b: Box | b.held in reach[b]) }
+assert C { always (all b: Box | reach[b] in b.held) }
+assert D { always (all b: Box | viaLink[b] in (Box >> everHeldAll[])) }
+assert E { always (all b: Box | no b.link or some viaLink[b] or no (Box >> everHeldAll[])) }
+assert F { always (all b: Box | b.held in (b >> everHeldAll[])) }
+assert G { always (all i: Item | lone (i >> inv[]) or some Box) }
+assert H { always (all i: Item | one (i >> inv[])) }
+assert I { always (heldNow[] in everHeldAll[]) }
+assert J { always (everHeldAll[] in heldNow[]) }
+assert K { always (all b: Box | prodNow[b] in everHeldAll[] implies restr[b] = prodNow[b] or no b.held) }
+assert L { always (all b: Box | restr[b] in everHeldAll[]) }
+assert M { always (all b: Box | (b >> restr[b]) = (b >> everHeldAll[]) or some b.held) }
+assert N { always (restr2[Item] in everHeldAll[] and restr2[none] in everHeldAll[]) }
+assert O { always (all b: Box | b in seenRows[held] implies some b.held or hadRel[held, b] ) }
+assert P { always (all b: Box | b in seenRows[held] implies some b.held) }
+assert Q { always (sameAs[held] implies held = everHeldAll[]) }
+assert R { always (sameAs[held']) }
+assert S { always (all b: Box | b in prevSeen[held] implies before (some b.held)) }
+check A for exactly 2 Box, 2 Item, 4 steps
+check B for exactly 2 Box, 2 Item, 4 steps
+check C for exactly 2 Box, 2 Item, 4 steps
+check D for exactly 2 Box, 2 Item, 4 steps
+check E for exactly 2 Box, 2 Item, 4 steps
+check F for exactly 2 Box, 2 Item, 4 steps
+check G for exactly 2 Box, 2 Item, 4 steps
+check H for exactly 2 Box, 2 Item, 4 steps
+check I for exactly 2 Box, 2 Item, 4 steps
+check J for exactly 2 Box, 2 Item, 4 steps
+check K for exactly 2 Box, 2 Item, 4 steps
+check L for exactly 2 Box, 2 Item, 4 steps
+check M for exactly 2 Box, 2 Item, 4 steps
+check N for exactly 2 Box, 2 Item, 4 steps
+check O for exactly 2 Box, 2 Item, 4 steps
+check P for exactly 2 Box, 2 Item, 4 steps
+check Q for exactly 2 Box, 2 Item, 4 steps
+check R for exactly 2 Box, 2 Item, 4 steps
+check S for exactly 2 Box, 2 Item, 4 steps
+// 呼び出しの時刻の値で束縛するので、前の状態で何も持っていなくても、いま持っていれば `prevSeen[held]` に入る
+run { eventually (some b: Box | b in prevSeen[held] and some b.held and before (no b.held)) } for exactly 2 Box, 2 Item, 4 steps
+run { eventually (some b: Box | some viaLink[b]) } for exactly 2 Box, 2 Item, 5 steps
+run { eventually (some restr2[Item] and some inv[]) } for exactly 2 Box, 2 Item, 4 steps

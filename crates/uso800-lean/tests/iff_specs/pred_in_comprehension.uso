@@ -1,0 +1,7 @@
+// bugs.md B20（S4）の回帰: `var` を読む述語を、操作の中の内包表記で使う（ラッソの証拠のない場所の `decide`）。
+enum Flag { On, Off }
+sig File { var present: one Flag }
+sig Hook { var listed: set File }
+pred blocks[f: File] { f.present = On }
+action stop[h: Hook] { h.listed' = { f: File | blocks[f] } }
+run { some Hook } for 2

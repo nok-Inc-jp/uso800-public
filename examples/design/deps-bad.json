@@ -1,0 +1,12 @@
+{
+  "sigs": { "Module": ["page", "usecase", "model", "store"] },
+  "fields": {
+    "layer": [
+      ["page", "@Ui"], ["usecase", "@App"], ["model", "@Domain"], ["store", "@Infra"]
+    ],
+    "imports": [
+      ["page", "usecase"], ["usecase", "model"],
+      ["model", "store"], ["store", "usecase"]
+    ]
+  }
+}

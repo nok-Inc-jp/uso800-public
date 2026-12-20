@@ -1,0 +1,15 @@
+// expect: holds, counterexample, consistent, vacuous, holds
+// 時相の仕様でも同じ（var・action・steps）
+sig S {}
+one sig Box { var v: set S }
+init { no Box.v }
+action add[s: S] {
+  not (s in Box.v)
+  Box.v' = Box.v + s
+}
+
+assert { always (all s: S | s in Box.v implies after s in Box.v) } is sufficient for { always (some Box.v implies after some Box.v) } for 3 but 4 steps
+assert { eventually some Box.v } is sufficient for { always no Box.v } for 2 but 4 steps
+assert { eventually some Box.v } is consistent with { always some S } for 2 but 4 steps
+assert { eventually some Box.v } is consistent with { always no Box.v } for 2 but 4 steps
+assert { always no Box.v } is necessary for { always (no Box.v and no S) } for 2 but 3 steps

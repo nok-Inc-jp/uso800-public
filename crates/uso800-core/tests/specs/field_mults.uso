@@ -1,0 +1,12 @@
+// フィールドの多重度 lone / some / set
+// expect: ok, ok, violation, violation, sat, unsat, sat
+sig T {}
+sig S { l: lone T, m: some T, s: set T }
+
+check { all x: S | lone x.l } for 3
+check { all x: S | some x.m } for 3
+check { all x: S | some x.s } for 3
+check { all x: S | one x.l } for 3
+run { some x: S | no x.l and no x.s } for 3
+run { some x: S | no x.m } for 3
+run { some x: S | some x.l and some x.s } for 3

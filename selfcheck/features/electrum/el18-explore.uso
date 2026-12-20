@@ -1,0 +1,22 @@
+// EL-18〜21（Electrum E08 探索の 4 操作 fork・new init・new config・new trace）の証拠に使う仕様。
+// 構造 cfg（var なし。3 通り）と、状態ごとに変わる s（var。3 通り）を持つ。init も action も書かないので s は状態ごとに自由。
+// どの run も「状態 0 の s と状態 1 の s が違う」例なので、いちばん短い例は 2 状態のラッソ（戻り先は状態 0 か 1）。
+// コマンドごとに、固定する部分（構造・状態 0・状態 1・戻り先）を変えてある。`--fork K`・`--new init|config|trace` で、
+// 「同じにするところ」を固定して「変えるところ」だけが違う例が出る（出ないときは「別のインスタンスはありません」）。
+// 番号は `--cmd`（0 から）。
+//   0 Free      何も固定しない
+//   1 PinCfg    構造 cfg = Red に固定（new config は出ない）
+//   2 PinInit   状態 0 の s = Red に固定（new init は出ない）
+//   3 PinAll    構造・状態 0・状態 1・戻り先まで全部を固定（解は 1 つ。どの操作も出ない）
+//   4 PinPrefix 構造・状態 0・状態 1 を固定（戻り先だけ自由。new trace・fork 1 が戻り先だけを変える）
+//   5 PinHead   構造・状態 0 を固定（状態 1 は 2 通り・戻り先は 2 通り。fork 0 と new trace は同じ条件、fork 1 は戻り先だけ）
+
+enum Color { Red, Blue, Green }
+one sig K { cfg: one Color, var s: one Color }
+
+run Free      { K.s != K.s' } for 2 steps
+run PinCfg    { K.s != K.s' and K.cfg = Red } for 2 steps
+run PinInit   { K.s != K.s' and K.s = Red } for 2 steps
+run PinAll    { K.cfg = Red and K.s = Red and after (K.s = Blue) and after after (K.s = Red) } for 2 steps
+run PinPrefix { K.cfg = Red and K.s = Red and after (K.s = Blue) } for 2 steps
+run PinHead   { K.s != K.s' and K.cfg = Red and K.s = Red } for 2 steps

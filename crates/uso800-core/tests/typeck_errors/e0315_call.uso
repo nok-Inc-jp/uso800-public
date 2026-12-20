@@ -1,0 +1,3 @@
+// expect: E0315
+sig A {}
+pred p[a: A] { some A[a] }

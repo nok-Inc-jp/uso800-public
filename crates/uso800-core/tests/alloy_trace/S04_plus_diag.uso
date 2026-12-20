@@ -1,0 +1,6 @@
+// alloy: S04 部分集合シグネチャ（`extends` に `+` は書けない）
+// expect-diag: E0201
+// expect: -
+sig A {}
+sig B {}
+sig C extends A + B {}

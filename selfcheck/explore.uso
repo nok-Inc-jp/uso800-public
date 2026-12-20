@@ -1,0 +1,136 @@
+// uso800 で uso800 を検査する（1）: 探索の操作（fork K・new init・new config・new trace）
+//
+// 設計: docs/spec/explore.md の 1・4 章。実装: crates/uso800-core/src/run/explore.rs
+//
+// 解を「構造 cfg・状態 0〜2 の var の値 s0〜s2」の 4 つの Bit で表す。Sol の原子 1 つが解 1 つで、
+// 16 通りがすべて 1 回ずつ現れる（全解の集合）。ラッソの戻り先は、状態のセルに畳めないので入れていない
+// （fork K の「K より先と戻り先」のうち、戻り先は抽象化で落とした）。
+
+enum Bit { B0, B1 }
+enum Op { Fork0, Fork1, NewInit, NewConfig }
+
+sig Sol { cfg: one Bit, s0: one Bit, s1: one Bit, s2: one Bit }
+
+// 解の全体: 16 通りがちょうど 1 つずつ
+invariant AllSolutions {
+  all c, a, b, d: Bit | one x: Sol | x.cfg = c and x.s0 = a and x.s1 = b and x.s2 = d
+}
+
+pred differs[a, s: Sol] { a.cfg != s.cfg or a.s0 != s.s0 or a.s1 != s.s1 or a.s2 != s.s2 }
+
+// 4 つの操作の条件（explore.md 1 章の表）
+pred fork0[a, s: Sol]     { a.cfg = s.cfg and a.s0 = s.s0 and differs[a, s] }   // 状態 0 まで同じ
+pred fork1[a, s: Sol]     { fork0[a, s] and a.s1 = s.s1 }                        // 状態 1 まで同じ
+pred newInit[a, s: Sol]   { a.cfg = s.cfg and a.s0 != s.s0 }                     // 構造は同じ・初期状態が違う
+pred newConfig[a, s: Sol] { a.cfg != s.cfg }                                     // 構造が違う
+pred newTrace[a, s: Sol]  { a.cfg = s.cfg and a.s0 = s.s0 and differs[a, s] }   // 構造と初期状態が同じ
+
+pred cond[o: Op, a, s: Sol] {
+  o = Fork0 implies fork0[a, s]
+  o = Fork1 implies fork1[a, s]
+  o = NewInit implies newInit[a, s]
+  o = NewConfig implies newConfig[a, s]
+}
+
+// ---- 静的な性質（解の集合の関係）----
+
+// new trace と fork 0 は同じ条件（explore.md 1 章の注）
+assert NewTraceIsFork0 { all a, s: Sol | newTrace[a, s] iff fork0[a, s] }
+
+// fork K は K が大きいほど狭い（入れ子）
+assert ForkNested { all a, s: Sol | fork1[a, s] implies fork0[a, s] }
+
+// アンカー自身はどの操作でも返らない（「アンカーと違う」）
+assert AnchorExcluded { all a: Sol, o: Op | not cond[o, a, a] }
+
+// 返る解はすべてアンカーと違う
+assert AlwaysDifferent { all a, s: Sol, o: Op | cond[o, a, s] implies differs[a, s] }
+
+// 漏れも重なりもない: アンカーと違う解は、new config・new init・fork 0 のうちちょうど 1 つに入る
+assert PartitionExact {
+  all a, s: Sol | differs[a, s] implies
+    ((newConfig[a, s] and not newInit[a, s] and not fork0[a, s])
+     or (newInit[a, s] and not newConfig[a, s] and not fork0[a, s])
+     or (fork0[a, s] and not newConfig[a, s] and not newInit[a, s]))
+}
+
+// 抽象化では戻り先を落としたので、状態 2 まで同じ解は返らない。
+// 実装では戻り先だけが違う解は返りうる（scripts/selfcheck-explore-test.mjs で確かめる）
+assert ForkLastIsEmptyWithoutLoop {
+  all a, s: Sol | (a.cfg = s.cfg and a.s0 = s.s0 and a.s1 = s.s1 and differs[a, s]) implies a.s2 != s.s2
+}
+
+// 条件の個数: アンカー 1 つあたり、new config 8 個・new init 4 個・fork 0 は 3 個、fork 1 は 1 個
+assert Counts {
+  all a: Sol | #{ s: Sol | newConfig[a, s] } = 8 and #{ s: Sol | newInit[a, s] } = 4
+    and #{ s: Sol | fork0[a, s] } = 3 and #{ s: Sol | fork1[a, s] } = 1
+}
+
+// 関係のテスト（Round 19）
+pred Fork1Any { some a, s: Sol | fork1[a, s] }
+pred Fork0Any { some a, s: Sol | fork0[a, s] }
+pred ConfigAny { some a, s: Sol | newConfig[a, s] }
+pred InitAndConfig { some a, s: Sol | newConfig[a, s] and newInit[a, s] }
+assert Fork1Any is sufficient for Fork0Any for exactly 16 Sol
+assert Fork0Any is necessary for Fork1Any for exactly 16 Sol
+assert ConfigAny is consistent with Fork1Any for exactly 16 Sol
+assert InitAndConfig is inconsistent with Fork0Any for exactly 16 Sol
+
+// ---- 繰り返し: 返した解を除きながら尽きるまで ----
+//
+// explore.rs の読み方: 「違いを見る部分」（fork・new trace は解全体、new init は初期状態、new config は構造）が、
+// アンカーとも、それまでに返した解とも違う解だけを返す。だから new init・new config は、
+// 初期状態・構造の値の数だけで尽きる（条件を満たす解の数より少ない）。
+pred sameWatch[o: Op, x, y: Sol] {
+  (o = Fork0 or o = Fork1) implies (x.cfg = y.cfg and x.s0 = y.s0 and x.s1 = y.s1 and x.s2 = y.s2)
+  o = NewInit implies x.s0 = y.s0
+  o = NewConfig implies x.cfg = y.cfg
+}
+
+one sig Run { anchor: one Sol, op: one Op, var ret: set Sol }
+
+init { no Run.ret }
+
+// 1 回の探索 = 条件を満たし、まだ返していない解を 1 つ返す
+action emit[r: Run, s: Sol] {
+  cond[Run.op, Run.anchor, s]
+  all x: Run.ret + Run.anchor | not sameWatch[Run.op, x, s]
+  r.ret' = r.ret + s
+}
+
+// 返した解はすべて条件を満たす・アンカーは返らない・返した解は減らない（重なりがない）
+assert OnlyValid { always all s: Run.ret | cond[Run.op, Run.anchor, s] }
+assert NoAnchor  { always not (Run.anchor in Run.ret) }
+assert Monotone  { always Run.ret in Run.ret' }
+// 返せる解がもうないなら、条件を満たす解の「違いを見る部分」はすべて、アンカーか返した解のどれかと同じ
+// （「もう別の解はありません」が正しい。漏れがない）
+assert ExhaustedMeansComplete {
+  always ((no s: Sol | cond[Run.op, Run.anchor, s] and all x: Run.ret + Run.anchor | not sameWatch[Run.op, x, s]) implies
+          (all s: Sol | cond[Run.op, Run.anchor, s] implies some x: Run.ret + Run.anchor | sameWatch[Run.op, x, s]))
+}
+// 返した解どうしは「違いを見る部分」が必ず違う（重なりがない）
+assert NoOverlap {
+  always all disj x, y: Run.ret | not sameWatch[Run.op, x, y]
+}
+// 1 ステップで増えるのは高々 1 つ（重なりなし）
+assert OneAtATime { always (Run.ret != Run.ret' implies #(Run.ret' - Run.ret) = 1) }
+
+check OnlyValid for exactly 16 Sol, 6 steps
+check NoAnchor for exactly 16 Sol, 6 steps
+check Monotone for exactly 16 Sol, 6 steps
+check ExhaustedMeansComplete for exactly 16 Sol, 6 steps
+check OneAtATime for exactly 16 Sol, 6 steps
+check NoOverlap for exactly 16 Sol, 6 steps
+
+// 尽きるところまで行ける（空振りでない）: 操作ごとに
+run FullFork1 { Run.op = Fork1 and eventually (all s: Sol | cond[Run.op, Run.anchor, s] implies some x: Run.ret + Run.anchor | sameWatch[Run.op, x, s]) and eventually some Run.ret } for exactly 16 Sol, 3 steps
+run FullFork0 { Run.op = Fork0 and eventually (all s: Sol | cond[Run.op, Run.anchor, s] implies some x: Run.ret + Run.anchor | sameWatch[Run.op, x, s]) and eventually some Run.ret } for exactly 16 Sol, 5 steps
+run FullConfig { Run.op = NewConfig and eventually (all s: Sol | cond[Run.op, Run.anchor, s] implies some x: Run.ret + Run.anchor | sameWatch[Run.op, x, s]) and eventually some Run.ret } for exactly 16 Sol, 3 steps
+run FullInit { Run.op = NewInit and eventually (all s: Sol | cond[Run.op, Run.anchor, s] implies some x: Run.ret + Run.anchor | sameWatch[Run.op, x, s]) and eventually some Run.ret } for exactly 16 Sol, 6 steps
+check NewTraceIsFork0 for exactly 16 Sol
+check ForkNested for exactly 16 Sol
+check AnchorExcluded for exactly 16 Sol
+check AlwaysDifferent for exactly 16 Sol
+check PartitionExact for exactly 16 Sol
+check ForkLastIsEmptyWithoutLoop for exactly 16 Sol
+check Counts for exactly 16 Sol

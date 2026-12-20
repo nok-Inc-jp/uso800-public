@@ -1,0 +1,11 @@
+// alloy: I02 算術（plus / minus / mul / div / rem）
+// expect: ok, ok, ok, ok, ok, violation, ok, ok
+sig A {}
+check { plus[1, 2] = 3 } for 4 bits
+check { minus[5, 2] = 3 } for 4 bits
+check { mul[2, 3] = 6 } for 4 bits
+check { div[7, 2] = 3 } for 4 bits
+check { rem[7, 2] = 1 } for 4 bits
+check { plus[1, 2] = 4 } for 4 bits
+check { div[-7, 2] = -3 } for 4 bits
+check { rem[-7, 2] = -1 } for 4 bits

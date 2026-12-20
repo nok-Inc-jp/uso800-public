@@ -1,0 +1,4 @@
+// expect: E0421
+var sig P {}
+assert Deep { always once historically before once some P }
+check Deep for 2 steps

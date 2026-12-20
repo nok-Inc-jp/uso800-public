@@ -1,0 +1,5 @@
+// expect: E0420
+sig A { var f: set A }
+action step[a: A] { a.f' = a.f }
+assert Primed { always (all a: A | a.f = a.f') }
+check inductive Primed for 2

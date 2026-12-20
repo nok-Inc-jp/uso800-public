@@ -1,0 +1,7 @@
+// 前提だけで矛盾している仕様（空振りの確認用）
+sig A { r: set A }
+invariant Some1 { some A }
+invariant None1 { no A }
+assert Anything { all a: A | a in a.r }
+check Anything for 3
+run { some A } for 3

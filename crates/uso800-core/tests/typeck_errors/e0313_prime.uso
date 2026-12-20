@@ -1,0 +1,3 @@
+// expect: E0313
+sig A { f: set A }
+action act[a: A] { a.f' = a.f }

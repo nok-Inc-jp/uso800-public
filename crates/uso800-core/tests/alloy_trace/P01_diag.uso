@@ -1,0 +1,5 @@
+// alloy: P01 fact は使えない
+// expect: -
+// expect-diag: E0501
+sig A {}
+fact { some A }

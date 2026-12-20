@@ -1,0 +1,2 @@
+module lib/exact[exactly S]
+sig Marker { at: lone S }

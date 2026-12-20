@@ -1,0 +1,11 @@
+// expect: ok, violation, violation, sat
+// init は状態 0 だけ。遷移に制約のない系（操作なし）なので、あとの状態は自由
+enum B { X, Y }
+one sig S { var v: one B }
+
+init { S.v = X }
+
+check { S.v = X } for 3 steps
+check { always S.v = X } for 3 steps
+check { after S.v = X } for 3 steps
+run { eventually S.v = Y } for 3 steps

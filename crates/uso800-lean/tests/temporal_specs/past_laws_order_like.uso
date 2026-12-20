@@ -1,0 +1,42 @@
+// Round 17: 過去の演算子の有名な同値（core の past_laws.rs と同じ法則）を Lean に書き出す題材。
+// 成り立つ法則は反例なし（Decidable の型検査だけ）、成り立たない法則は反例を Lean の decide で確かめる。
+enum St { New, Paid, Shipped }
+sig O { var st: one St }
+init { all o: O | o.st = New }
+action pay[o: O] { o.st = New  o.st' = Paid }
+action ship[o: O] { o.st = Paid  o.st' = Shipped }
+check { (historically (some o: O | o.st = Paid)) iff (not once not (some o: O | o.st = Paid)) } for 2 O, 3 St, 5 steps
+check { (once (some o: O | o.st = Paid)) iff (not historically not (some o: O | o.st = Paid)) } for 2 O, 3 St, 5 steps
+check { ((some o: O | o.st = Paid) since (all o: O | o.st = Shipped)) iff (not ((not (some o: O | o.st = Paid)) triggered (not (all o: O | o.st = Shipped)))) } for 2 O, 3 St, 5 steps
+check { ((some o: O | o.st = Paid) triggered (all o: O | o.st = Shipped)) iff (not ((not (some o: O | o.st = Paid)) since (not (all o: O | o.st = Shipped)))) } for 2 O, 3 St, 5 steps
+check { ((some o: O | o.st = Paid) releases (all o: O | o.st = Shipped)) iff (not ((not (some o: O | o.st = Paid)) until (not (all o: O | o.st = Shipped)))) } for 2 O, 3 St, 5 steps
+check { ((some o: O | o.st = Paid) until (all o: O | o.st = Shipped)) iff (not ((not (some o: O | o.st = Paid)) releases (not (all o: O | o.st = Shipped)))) } for 2 O, 3 St, 5 steps
+check { (always (some o: O | o.st = Paid)) iff (not eventually not (some o: O | o.st = Paid)) } for 2 O, 3 St, 5 steps
+check { ((some o: O | o.st = Paid) ; (all o: O | o.st = Shipped)) iff ((some o: O | o.st = Paid) and after (all o: O | o.st = Shipped)) } for 2 O, 3 St, 5 steps
+check { ((some o: O | o.st = Paid) ; (all o: O | o.st = Shipped) ; (some o: O | o.st = Paid)) iff ((some o: O | o.st = Paid) and after ((all o: O | o.st = Shipped) and after (some o: O | o.st = Paid))) } for 2 O, 3 St, 5 steps
+check { always ((after ((some o: O | o.st = Paid) ; (all o: O | o.st = Shipped))) iff ((after (some o: O | o.st = Paid)) and after after (all o: O | o.st = Shipped))) } for 2 O, 3 St, 5 steps
+check { always (after before (some o: O | o.st = Paid) iff (some o: O | o.st = Paid)) } for 2 O, 3 St, 5 steps
+check { always (before after (some o: O | o.st = Paid) implies (some o: O | o.st = Paid)) } for 2 O, 3 St, 5 steps
+check { always (before after (some o: O | o.st = Paid) iff ((some o: O | o.st = Paid) and before ((some o: O | o.st = Paid) or not (some o: O | o.st = Paid)))) } for 2 O, 3 St, 5 steps
+check { not before ((some o: O | o.st = Paid) or not (some o: O | o.st = Paid)) } for 2 O, 3 St, 5 steps
+check { always (once (some o: O | o.st = Paid) iff ((some o: O | o.st = Paid) or before once (some o: O | o.st = Paid))) } for 2 O, 3 St, 5 steps
+check { always (historically (some o: O | o.st = Paid) iff ((some o: O | o.st = Paid) and (not before ((some o: O | o.st = Paid) or not (some o: O | o.st = Paid)) or before historically (some o: O | o.st = Paid)))) } for 2 O, 3 St, 5 steps
+check { always (((some o: O | o.st = Paid) since (all o: O | o.st = Shipped)) iff ((all o: O | o.st = Shipped) or ((some o: O | o.st = Paid) and before ((some o: O | o.st = Paid) since (all o: O | o.st = Shipped))))) } for 2 O, 3 St, 5 steps
+check { always (((some o: O | o.st = Paid) triggered (all o: O | o.st = Shipped)) iff ((all o: O | o.st = Shipped) and ((some o: O | o.st = Paid) or not before ((some o: O | o.st = Paid) or not (some o: O | o.st = Paid)) or before ((some o: O | o.st = Paid) triggered (all o: O | o.st = Shipped))))) } for 2 O, 3 St, 5 steps
+check { always (((some o: O | o.st = Paid) until (all o: O | o.st = Shipped)) iff ((all o: O | o.st = Shipped) or ((some o: O | o.st = Paid) and after ((some o: O | o.st = Paid) until (all o: O | o.st = Shipped))))) } for 2 O, 3 St, 5 steps
+check { always (((some o: O | o.st = Paid) releases (all o: O | o.st = Shipped)) iff ((all o: O | o.st = Shipped) and ((some o: O | o.st = Paid) or after ((some o: O | o.st = Paid) releases (all o: O | o.st = Shipped))))) } for 2 O, 3 St, 5 steps
+check { (always (some o: O | o.st = Paid)) iff (always historically (some o: O | o.st = Paid)) } for 2 O, 3 St, 5 steps
+check { (eventually (some o: O | o.st = Paid)) iff (eventually once (some o: O | o.st = Paid)) } for 2 O, 3 St, 5 steps
+check { always ((some o: O | o.st = Paid) implies once (some o: O | o.st = Paid)) } for 2 O, 3 St, 5 steps
+check { always (historically (some o: O | o.st = Paid) implies (some o: O | o.st = Paid)) } for 2 O, 3 St, 5 steps
+check { always (after once (some o: O | o.st = Paid) iff (after (some o: O | o.st = Paid) or once (some o: O | o.st = Paid))) } for 2 O, 3 St, 5 steps
+check { (eventually (some o: O | o.st = Paid)) implies (eventually always once (some o: O | o.st = Paid)) } for 2 O, 3 St, 5 steps
+check { (eventually always once (some o: O | o.st = Paid)) implies (eventually (some o: O | o.st = Paid)) } for 2 O, 3 St, 5 steps
+check { (always eventually (some o: O | o.st = Paid)) implies (always eventually (once (some o: O | o.st = Paid) and (some o: O | o.st = Paid))) } for 2 O, 3 St, 5 steps
+check { always (once historically (some o: O | o.st = Paid) implies once (some o: O | o.st = Paid)) } for 2 O, 3 St, 5 steps
+check { always ((once (some o: O | o.st = Paid) and once (all o: O | o.st = Shipped)) implies (once ((some o: O | o.st = Paid) and once (all o: O | o.st = Shipped)) or once ((all o: O | o.st = Shipped) and once (some o: O | o.st = Paid)))) } for 2 O, 3 St, 5 steps
+check { always (once (some o: O | o.st = Paid) implies historically (some o: O | o.st = Paid)) } for 2 O, 3 St, 5 steps
+check { ((some o: O | o.st = Paid) releases (all o: O | o.st = Shipped)) iff ((some o: O | o.st = Paid) until (all o: O | o.st = Shipped)) } for 2 O, 3 St, 5 steps
+check { ((some o: O | o.st = Paid) since (all o: O | o.st = Shipped)) iff ((all o: O | o.st = Shipped) since (some o: O | o.st = Paid)) } for 2 O, 3 St, 5 steps
+check { always ((some o: O | o.st = Paid) implies before (some o: O | o.st = Paid)) } for 2 O, 3 St, 5 steps
+check { ((some o: O | o.st = Paid) ; (all o: O | o.st = Shipped)) iff ((all o: O | o.st = Shipped) ; (some o: O | o.st = Paid)) } for 2 O, 3 St, 5 steps

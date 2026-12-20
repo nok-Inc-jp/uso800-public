@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "command -v uso800 >/dev/null 2>&1 && uso800 hook post-tool-use || true" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "command -v uso800 >/dev/null 2>&1 && uso800 hook stop || true" }
+        ]
+      }
+    ]
+  }
+}

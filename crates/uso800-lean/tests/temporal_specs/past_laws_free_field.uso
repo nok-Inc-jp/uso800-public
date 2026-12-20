@@ -1,0 +1,38 @@
+// Round 17: 過去の演算子の有名な同値（core の past_laws.rs と同じ法則）を Lean に書き出す題材。
+// 成り立つ法則は反例なし（Decidable の型検査だけ）、成り立たない法則は反例を Lean の decide で確かめる。
+sig N { var mark: lone N }
+check { (historically (some n: N | some n.mark)) iff (not once not (some n: N | some n.mark)) } for 2 but 4 steps
+check { (once (some n: N | some n.mark)) iff (not historically not (some n: N | some n.mark)) } for 2 but 4 steps
+check { ((some n: N | some n.mark) since (all n: N | no n.mark)) iff (not ((not (some n: N | some n.mark)) triggered (not (all n: N | no n.mark)))) } for 2 but 4 steps
+check { ((some n: N | some n.mark) triggered (all n: N | no n.mark)) iff (not ((not (some n: N | some n.mark)) since (not (all n: N | no n.mark)))) } for 2 but 4 steps
+check { ((some n: N | some n.mark) releases (all n: N | no n.mark)) iff (not ((not (some n: N | some n.mark)) until (not (all n: N | no n.mark)))) } for 2 but 4 steps
+check { ((some n: N | some n.mark) until (all n: N | no n.mark)) iff (not ((not (some n: N | some n.mark)) releases (not (all n: N | no n.mark)))) } for 2 but 4 steps
+check { (always (some n: N | some n.mark)) iff (not eventually not (some n: N | some n.mark)) } for 2 but 4 steps
+check { ((some n: N | some n.mark) ; (all n: N | no n.mark)) iff ((some n: N | some n.mark) and after (all n: N | no n.mark)) } for 2 but 4 steps
+check { ((some n: N | some n.mark) ; (all n: N | no n.mark) ; (some n: N | some n.mark)) iff ((some n: N | some n.mark) and after ((all n: N | no n.mark) and after (some n: N | some n.mark))) } for 2 but 4 steps
+check { always ((after ((some n: N | some n.mark) ; (all n: N | no n.mark))) iff ((after (some n: N | some n.mark)) and after after (all n: N | no n.mark))) } for 2 but 4 steps
+check { always (after before (some n: N | some n.mark) iff (some n: N | some n.mark)) } for 2 but 4 steps
+check { always (before after (some n: N | some n.mark) implies (some n: N | some n.mark)) } for 2 but 4 steps
+check { always (before after (some n: N | some n.mark) iff ((some n: N | some n.mark) and before ((some n: N | some n.mark) or not (some n: N | some n.mark)))) } for 2 but 4 steps
+check { not before ((some n: N | some n.mark) or not (some n: N | some n.mark)) } for 2 but 4 steps
+check { always (once (some n: N | some n.mark) iff ((some n: N | some n.mark) or before once (some n: N | some n.mark))) } for 2 but 4 steps
+check { always (historically (some n: N | some n.mark) iff ((some n: N | some n.mark) and (not before ((some n: N | some n.mark) or not (some n: N | some n.mark)) or before historically (some n: N | some n.mark)))) } for 2 but 4 steps
+check { always (((some n: N | some n.mark) since (all n: N | no n.mark)) iff ((all n: N | no n.mark) or ((some n: N | some n.mark) and before ((some n: N | some n.mark) since (all n: N | no n.mark))))) } for 2 but 4 steps
+check { always (((some n: N | some n.mark) triggered (all n: N | no n.mark)) iff ((all n: N | no n.mark) and ((some n: N | some n.mark) or not before ((some n: N | some n.mark) or not (some n: N | some n.mark)) or before ((some n: N | some n.mark) triggered (all n: N | no n.mark))))) } for 2 but 4 steps
+check { always (((some n: N | some n.mark) until (all n: N | no n.mark)) iff ((all n: N | no n.mark) or ((some n: N | some n.mark) and after ((some n: N | some n.mark) until (all n: N | no n.mark))))) } for 2 but 4 steps
+check { always (((some n: N | some n.mark) releases (all n: N | no n.mark)) iff ((all n: N | no n.mark) and ((some n: N | some n.mark) or after ((some n: N | some n.mark) releases (all n: N | no n.mark))))) } for 2 but 4 steps
+check { (always (some n: N | some n.mark)) iff (always historically (some n: N | some n.mark)) } for 2 but 4 steps
+check { (eventually (some n: N | some n.mark)) iff (eventually once (some n: N | some n.mark)) } for 2 but 4 steps
+check { always ((some n: N | some n.mark) implies once (some n: N | some n.mark)) } for 2 but 4 steps
+check { always (historically (some n: N | some n.mark) implies (some n: N | some n.mark)) } for 2 but 4 steps
+check { always (after once (some n: N | some n.mark) iff (after (some n: N | some n.mark) or once (some n: N | some n.mark))) } for 2 but 4 steps
+check { (eventually (some n: N | some n.mark)) implies (eventually always once (some n: N | some n.mark)) } for 2 but 4 steps
+check { (eventually always once (some n: N | some n.mark)) implies (eventually (some n: N | some n.mark)) } for 2 but 4 steps
+check { (always eventually (some n: N | some n.mark)) implies (always eventually (once (some n: N | some n.mark) and (some n: N | some n.mark))) } for 2 but 4 steps
+check { always (once historically (some n: N | some n.mark) implies once (some n: N | some n.mark)) } for 2 but 4 steps
+check { always ((once (some n: N | some n.mark) and once (all n: N | no n.mark)) implies (once ((some n: N | some n.mark) and once (all n: N | no n.mark)) or once ((all n: N | no n.mark) and once (some n: N | some n.mark)))) } for 2 but 4 steps
+check { always (once (some n: N | some n.mark) implies historically (some n: N | some n.mark)) } for 2 but 4 steps
+check { ((some n: N | some n.mark) releases (all n: N | no n.mark)) iff ((some n: N | some n.mark) until (all n: N | no n.mark)) } for 2 but 4 steps
+check { ((some n: N | some n.mark) since (all n: N | no n.mark)) iff ((all n: N | no n.mark) since (some n: N | some n.mark)) } for 2 but 4 steps
+check { always ((some n: N | some n.mark) implies before (some n: N | some n.mark)) } for 2 but 4 steps
+check { ((some n: N | some n.mark) ; (all n: N | no n.mark)) iff ((all n: N | no n.mark) ; (some n: N | some n.mark)) } for 2 but 4 steps

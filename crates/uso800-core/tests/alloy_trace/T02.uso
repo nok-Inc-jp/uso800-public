@@ -1,0 +1,7 @@
+// alloy: T02 次の状態（x'）
+// expect: sat, violation, violation, violation
+sig A { var f: lone A }
+run { some a: A | no a.f and some a.f' } for 2, 3 steps
+check { all a: A | a.f' = a.f } for 2, 3 steps
+check { always all a: A | a.f' = a.f } for 2, 3 steps
+check { all a: A | (a.f)' = a.f } for 2, 3 steps

@@ -1,0 +1,17 @@
+// 引数つきの pred / fun と run pred
+// expect: ok, ok, sat, sat, sat, unsat, ok, sat
+sig U { f: set U }
+pred linked[a: U, b: U] { b in a.f }
+fun succ[a: U]: set U { a.f }
+fun image[s: set U]: set U { s >> f }
+pred symmetric[disj a, b: U] { linked[a, b] implies linked[b, a] }
+pred never[a: U] { some a and no a }
+
+check { all a, b: U | linked[a, b] iff b in succ[a] } for 3
+check { all a: U | image[a] = a.f } for 3
+run linked for 3
+run { some a: U | linked[a, a] } for 3
+run symmetric for 3
+run never for 3
+check { all s: U, t: U | image[s + t] = image[s] + image[t] } for 3
+run { some a: U | no succ[a] } for 3

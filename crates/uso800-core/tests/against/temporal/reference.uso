@@ -1,0 +1,15 @@
+// 時相の参照: 箱に物を入れたり出したりする
+sig Item {}
+one sig Box { var items: set Item }
+
+init { no Box.items }
+
+action add[i: Item] {
+  not (i in Box.items)
+  Box.items' = Box.items + i
+}
+
+action remove[i: Item] {
+  i in Box.items
+  Box.items' = Box.items - i
+}

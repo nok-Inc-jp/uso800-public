@@ -1,0 +1,8 @@
+// EL-18〜21 の補足: 時相でない（var のない）仕様では、探索の操作のうち `--new config`（別の構造）だけが使える。
+// `--fork`・`--new init`・`--new trace` は、状態の列がないので断られる（E0010。終了コード 64）。
+// 確かめる意味: 構造（var のない sig・フィールド）だけが解の中身のとき、new config が別の構造を返す。
+
+enum Color { Red, Blue }
+one sig K { cfg: one Color }
+
+run Any { some K.cfg } for 1 K

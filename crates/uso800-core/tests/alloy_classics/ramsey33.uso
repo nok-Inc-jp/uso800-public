@@ -1,0 +1,14 @@
+// expect: sat, unsat, sat
+// known: ラムゼー数 R(3,3) = 6。完全グラフ K6 の辺を赤と青の 2 色で塗ると、必ず単色の三角形ができる（6 頂点は unsat）。K5 なら単色三角形のない塗り方がある（5 頂点は sat）
+// known: 2 つめの条件（0 番）は、K5 の塗り方の存在（五角形と星形の塗り分け）
+// 辺は無向。赤の関係 red を対称・自己ループなしにし、赤でない辺（自己ループを除く）を青とする
+sig V {}
+one sig Edges { red: V -> V }
+pred sym { Edges.red = ~(Edges.red) and no (Edges.red & iden) }
+pred noRed { no disj a, b, c: V | (a -> b) in Edges.red and (b -> c) in Edges.red and (a -> c) in Edges.red }
+pred noBlue {
+  no disj a, b, c: V | not ((a -> b) in Edges.red) and not ((b -> c) in Edges.red) and not ((a -> c) in Edges.red)
+}
+run { sym and noRed and noBlue } for exactly 5 V
+run { sym and noRed and noBlue } for exactly 6 V
+run { sym and noRed and noBlue } for exactly 4 V

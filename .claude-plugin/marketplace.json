@@ -1,0 +1,15 @@
+{
+  "name": "uso800-marketplace",
+  "description": "uso800（嘘八百）の Claude Code プラグイン",
+  "owner": {
+    "name": "nok Inc.",
+    "url": "https://github.com/nok-Inc-jp"
+  },
+  "plugins": [
+    {
+      "name": "uso800",
+      "source": "./plugin",
+      "description": "仕様の嘘を見つける uso800 の MCP サーバーとスキル"
+    }
+  ]
+}

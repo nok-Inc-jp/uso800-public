@@ -1,0 +1,11 @@
+// 整数の仕様で、表明が invariant から出る題材（帰納法の骨組みの補題を手で証明するテストに使う）
+sig Acc { var bal: one Int }
+init { all a: Acc | a.bal = 0 }
+action reset[a: Acc] { a.bal' = 0 }
+
+invariant NonNeg { all a: Acc | a.bal >= 0 }
+
+assert NonNegAlways { always all a: Acc | a.bal >= 0 }
+
+check NonNegAlways for 2 Acc, 4 steps, 3 bits
+check inductive NonNegAlways for 2 Acc, 3 bits

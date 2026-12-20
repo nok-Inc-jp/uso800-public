@@ -1,0 +1,5 @@
+// expect: E0501
+fact Foo {
+  all o: Order | o.status = Unpaid
+}
+sig Order {}

@@ -1,0 +1,4 @@
+// expect: E0201
+sig A {
+  x: B
+sig C {}

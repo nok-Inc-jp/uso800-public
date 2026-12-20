@@ -1,0 +1,33 @@
+// EL-03（Electrum E03 の未来演算子 always・eventually・after）の証拠。
+// 確かめる意味: ラッソ（輪つきの無限の列）の上で、always は「これ以降すべて」、eventually は「これ以降どこか」、after は「次の状態」。
+// 成り立つべき: always P implies after P、双対（not always P iff eventually not P）。
+// 成り立たないべき: eventually P implies always P（反例がある）、after は初期状態を見ない。
+
+option stutter = off
+one sig F { var on: lone F }
+init { no F.on }
+action toggle[f: F] { f.on' = f - f.on }
+
+test expect {
+  AlwaysImpliesAfter: { (always (some F.on or no F.on)) implies after (some F.on or no F.on) } for 1 F, 4 steps is theorem
+  AlwaysImpliesNow: { (always (no F.on)) implies (no F.on) } for 1 F, 4 steps is theorem
+  AlwaysImpliesEventually: { (always (no F.on)) implies eventually (no F.on) } for 1 F, 4 steps is theorem
+  DualityAlways: { (not always (some F.on)) iff (eventually (no F.on)) } for 1 F, 4 steps is theorem
+  DualityEventually: { (not eventually (some F.on)) iff (always (no F.on)) } for 1 F, 4 steps is theorem
+  // 切り替えの系では、1 つ後の状態はいつもオン（init が空だから）、2 つ後は空
+  AfterSeesNext: { after (some F.on) } for 1 F, 4 steps is theorem
+  AfterAfter: { after after (no F.on) } for 1 F, 4 steps is theorem
+  AfterIsNotNow: { after (no F.on) } for 1 F, 4 steps is unsat
+  // 反対側: 「どこかでオン」でも「ずっとオン」ではない
+  EventuallyNotAlways: { eventually (some F.on) and not always (some F.on) } for 1 F, 4 steps is sat
+  EventuallyDoesNotImplyAlwaysTheorem: { not ((eventually (some F.on)) implies always (some F.on)) } for 1 F, 4 steps is sat
+  // 1 状態だけの輪（stutter なしでは切り替えが要るので 1 状態は取れない）
+  OneStateLoopImpossible: { always (no F.on) } for 1 F, 4 steps is unsat
+}
+
+assert AlwaysOff { always (no F.on) }
+assert EventuallyOn { eventually (some F.on) }
+check AlwaysOff for 1 F, 4 steps
+assert EvImpliesAlways { (eventually (some F.on)) implies always (some F.on) }
+check EventuallyOn for 1 F, 4 steps
+check EvImpliesAlways for 1 F, 4 steps

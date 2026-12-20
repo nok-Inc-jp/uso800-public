@@ -1,0 +1,22 @@
+// Round 20: 強い公平性・引数が 2 つの操作（組ごと）・`fair any`・集合の引数の公平性。
+one sig Flag {}
+sig W {}
+sig J { var ran: set W }
+sig Box { var got: set Flag }
+init { no ran  no got }
+strong fair action work[j: J, w: W] {
+  no j.ran
+  j.ran' = j.ran + w
+}
+fair any action fill[b: Box, s: set Flag] {
+  no b.got
+  some s
+  b.got' = s
+}
+assert AllRan { eventually (all j: J | some j.ran) }
+assert AllGot { eventually (all b: Box | some b.got) }
+assert OneGot { eventually (some b: Box | some b.got) }
+check AllRan for exactly 2 J, 2 W, 1 Box, 4 steps
+check AllGot for exactly 2 J, 2 W, 2 Box, 4 steps
+check OneGot for exactly 2 J, 2 W, 2 Box, 4 steps
+run { eventually (all j: J | some j.ran) } for exactly 2 J, 2 W, 1 Box, 4 steps

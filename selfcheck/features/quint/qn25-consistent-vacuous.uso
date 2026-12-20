@@ -1,0 +1,12 @@
+// QN-25: 到達の観測（有界版）の空振り。初期状態が出荷済みの例は init と両立しないので、不合格（vacuous）になります。
+enum Status { Unpaid, Paid, Shipped }
+sig Order { var status: one Status }
+init { all o: Order | o.status = Unpaid }
+action pay[o: Order]  { o.status = Unpaid  o.status' = Paid }
+action ship[o: Order] { o.status = Paid    o.status' = Shipped }
+
+pred StartsUnpaid { all o: Order | o.status = Unpaid }
+pred ShippedAtStart { some o: Order | o.status = Shipped }
+
+// 通らない（空振り）: 初期状態が出荷済み、は init と両立しない
+assert ShippedAtStart is consistent with StartsUnpaid for 2 Order, 4 steps

@@ -1,0 +1,9 @@
+{
+  "name": "order-impl-ts",
+  "private": true,
+  "type": "module",
+  "description": "examples/order.uso の TypeScript 実装の例。mbt.ts（fast-check）を回すときだけ npm install が要る",
+  "devDependencies": {
+    "fast-check": "^4.11.0"
+  }
+}

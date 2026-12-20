@@ -1,0 +1,19 @@
+// EL-01（Electrum E01）可変の sig・フィールド `var` の証拠。
+// 確かめる意味: `var` を付けない sig・フィールドは全状態で同じ（構造）、`var` を付けたものは状態ごとに変わりうる。
+// 成り立つべき: 構造は always で不変。成り立たないべき: var は不変ではない（変わる実行がある）。
+
+sig A { fixed: set A, var moving: set A }
+var sig Tok {}
+
+test expect {
+  // 構造（var なし）のフィールドは、いまあるタプルが先の状態でも同じ
+  StructureStaysPut: { all a, x: A | (x in a.fixed) implies always (x in a.fixed) } for 3 A, 2 Tok, 4 steps is theorem
+  StructureStaysAbsent: { all a, x: A | not (x in a.fixed) implies always not (x in a.fixed) } for 3 A, 2 Tok, 4 steps is theorem
+  // var のフィールドは変わりうる（不変だとは言えない）
+  VarFieldCanChange: { some a, x: A | (x in a.moving) and eventually not (x in a.moving) } for 3 A, 2 Tok, 4 steps is sat
+  VarFieldNotAlwaysStill: { all a, x: A | (x in a.moving) implies always (x in a.moving) } for 3 A, 2 Tok, 4 steps is sat
+  // var sig は存在そのものが変わりうる
+  VarSigAppears: { no Tok and eventually some Tok } for 3 A, 2 Tok, 4 steps is sat
+  // var でない sig の原子は消えない
+  PlainSigConstant: { all a: A | always (a in A) } for 3 A, 2 Tok, 4 steps is theorem
+}

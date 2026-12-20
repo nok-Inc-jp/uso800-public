@@ -1,0 +1,8 @@
+// 時相の仕様で整数（wrap: カウンタが巻き戻る）
+// expect: violation, sat
+option overflow = wrap
+sig Counter { var n: one Int }
+init { all c: Counter | c.n = 0 }
+action inc[c: Counter] { c.n' = plus[c.n, 1] }
+check { always all c: Counter | c.n >= 0 } for 1 Counter, 10 steps, 3 bits
+run { eventually (some c: Counter | c.n = 3) and eventually (some c: Counter | c.n = -4) } for 1 Counter, 10 steps, 3 bits

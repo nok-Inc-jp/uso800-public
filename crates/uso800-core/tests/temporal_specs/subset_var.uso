@@ -1,0 +1,15 @@
+// 時間で変わる部分集合 sig（`var sig Live in Item`）。所属は状態ごとに変わる
+// expect: sat, ok, violation, ok, violation
+sig Item {}
+var sig Live in Item {}
+sig Tag in Item {}
+init { no Live }
+action add[i: Item] {
+  not (i in Live)
+  Live' = Live + i
+}
+run { eventually some Live } for 2 Item, 3 steps
+check { always Live in Item } for 2 Item, 3 steps
+check { always no Live } for 2 Item, 3 steps
+check { always (Live & Tag) in Tag } for 2 Item, 3 steps
+check { always (Live in Tag) } for 2 Item, 3 steps

@@ -1,0 +1,17 @@
+// QN-09: var と const。var を付けたフィールドは状態ごとに変わり、付けないフィールドは定数です（Quint の var / const）。
+sig Acct { cap: one Int, var bal: one Int }
+
+init { all a: Acct | a.bal = 0 and a.cap = 3 }
+
+action deposit[a: Acct] {
+  a.bal < a.cap
+  a.bal' = plus[a.bal, 1]
+}
+
+// 成り立つ: 定数 cap は init で決めた値のまま、すべての状態で変わらない
+assert CapIsConst { always (all a: Acct | a.cap = 3) }
+// 嘘: bal も変わらない、と主張する。deposit で変わるので反例が出る
+assert BalIsConst { always (all a: Acct | a.bal = a.bal') }
+
+check CapIsConst for 2 Acct, 4 bits, 4 steps
+check BalIsConst for 2 Acct, 4 bits, 4 steps

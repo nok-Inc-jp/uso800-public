@@ -1,0 +1,18 @@
+[package]
+name = "uso800-sat"
+description = "uso800 の SatBackend trait と、そのバックエンド（BatSat・CaDiCaL）"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[features]
+default = ["batsat"]
+batsat = ["dep:batsat"]
+# CaDiCaL（C++。ビルドに C++ コンパイラが要る）。WASM では使わない。
+cadical = ["dep:cadical-sys"]
+
+[dependencies]
+batsat = { workspace = true, optional = true }
+cadical-sys = { version = "0.8", optional = true }

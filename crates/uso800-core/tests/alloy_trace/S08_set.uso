@@ -1,0 +1,13 @@
+// alloy: S08 disj フィールド（set・3 つ・型の中の disj）
+// expect: ok, sat, sat, unsat, ok, violation, sat, unsat
+// `disj f, g, h: set B` は 3 つが互いに素。`k: disj set B` は持ち主が違えば値が互いに素（k が重ならない）。
+sig B {}
+sig A { disj f, g, h: set B, k: disj set B }
+check { all a: A | no (a.f & a.g) and no (a.f & a.h) and no (a.g & a.h) } for 3
+run { some a: A | some a.f and some a.g and some a.h } for 3
+run { some disj a, b: A | some (a.f & b.f) } for 3
+run { some disj a, b: A | some (a.k & b.k) } for 3
+check { all b: B | lone (k >> b) } for 3
+check { all disj a, b: A | no (a.f & b.f) } for 3
+run { some a: A | some a.k and some a.f & a.k } for 3
+run { some a: A | some a.f & a.g } for 3

@@ -1,0 +1,9 @@
+{
+  "sigs": { "Coll": ["users", "posts", "tags"], "Rule": ["r1", "r2", "r3", "r4"] },
+  "fields": {
+    "sensitive": [["users", 1], ["posts", 0], ["tags", 0]],
+    "coll": [["r1", "users"], ["r2", "users"], ["r3", "posts"], ["r4", "tags"]],
+    "op":   [["r1", "@Read"], ["r2", "@Write"], ["r3", "@Read"], ["r4", "@Write"]],
+    "who":  [["r1", "@Owner"], ["r2", "@Owner"], ["r3", "@Anyone"], ["r4", "@Anyone"]]
+  }
+}

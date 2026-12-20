@@ -1,0 +1,13 @@
+// expect: holds:8, holds:15, holds:10, violated:8
+// 3 ビットのカウンタが 0..7 を回り続ける（公平な inc）。どの値も無限に何度も現れるので、活性は成り立つ。
+one sig S { var b0: lone S, var b1: lone S, var b2: lone S }
+init { no S.b0 and no S.b1 and no S.b2 }
+fair action inc[s: S] { (some s.b0') iff (not ((some S.b0) iff ((some S.b0 or no S.b0))))  (some s.b1') iff (not ((some S.b1) iff (some S.b0)))  (some s.b2') iff (not ((some S.b2) iff (some S.b0 and some S.b1))) }
+assert Zero { always eventually (no S.b0 and no S.b1 and no S.b2) }
+check Zero for 1 S, unbounded steps
+assert Seven { eventually (some S.b0 and some S.b1 and some S.b2) }
+check Seven for 1 S, unbounded steps
+assert Resp { always ((some S.b0 and some S.b1 and no S.b2) implies eventually (no S.b0 and some S.b1 and no S.b2)) }
+check Resp for 1 S, unbounded steps
+assert Pers { eventually always (no S.b0 and no S.b1 and no S.b2) }
+check Pers for 1 S, unbounded steps

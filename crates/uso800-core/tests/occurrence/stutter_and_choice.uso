@@ -1,0 +1,25 @@
+// expect: violation, ok, ok, ok, ok, sat
+// stuttering と、1 つの遷移が複数の操作で説明できるとき（grammar 21 章）。
+// 「発生」は、遷移が操作の本体とフレームを満たすこと。どの操作の発生でもない遷移は、本体を満たさない遷移だけ。
+one sig F { var x: lone F, var y: lone F }
+init { no F.x and no F.y }
+action setX { no F.x and F.x' = F }               // y は触れない（フレームで変わらない）
+action setY { no F.y and F.y' = F }               // x は触れない
+action setXorY { F.x' = F or F.y' = F }           // 本体だけ（フレームは自動で効かない）。setX も setY も満たす
+action nop { F.x' = F.x and F.y' = F.y }          // 何も変えない遷移で成り立つ
+
+// 何も起きない遷移（stuttering）は、setX でも setY でもないので、これは破れる
+assert SomeActionAlways { always (setX or setY) }
+// nop は、何も変えない遷移（stuttering を含む）の発生。逆も成り立つ
+assert StutterIsNop { always ((F.x' = F.x and F.y' = F.y) implies nop) }
+assert NopIsStutter { always (nop implies (F.x' = F.x and F.y' = F.y)) }
+// setX が発生した遷移は setXorY の発生でもある（複数の操作で説明できる遷移は、どの操作の発生にも数える）
+assert SetXIsSetXorY { always (setX implies setXorY) }
+// setX と setY は同時には発生しない（どちらも「自分が埋まる」遷移で、1 つの遷移で両方は埋まらない）
+assert NotBoth { always (not (setX and setY)) }
+check SomeActionAlways for 1 F, 5 steps
+check StutterIsNop for 1 F, 5 steps
+check NopIsStutter for 1 F, 5 steps
+check SetXIsSetXorY for 1 F, 5 steps
+check NotBoth for 1 F, 5 steps
+run { eventually (setXorY and setX) } for 1 F, 4 steps

@@ -1,0 +1,38 @@
+// Round 17: 過去の演算子の入れ子（深さ 3）・未来との入れ子・after との組み合わせの反例・例を Lean で確かめる。
+var sig P {}
+var sig Q {}
+var sig R {}
+// 過去の入れ子（once once once は once と同じ。historically の入れ子も）
+check { always ((once once once some P) iff (once some P)) } for 2, 5 steps
+check { always ((historically historically some P) implies (historically some P)) } for 2, 5 steps
+// 成り立たない: 入れ子の過去の値は、1 周回っても変わらないが、輪の前の状態は見える
+check { always (some P implies before before some P) } for 2, 5 steps
+check { always (some P implies before once some Q) } for 2, 5 steps
+check { always (once (some P and before some Q) implies once some Q) } for 2, 5 steps
+check { always ((some P since (some Q since some R)) implies once some R) } for 2, 5 steps
+check { always (historically (some P implies once some Q)) } for 2, 5 steps
+check { always (once (historically some P)) } for 2, 5 steps
+// 過去の中に未来
+check { always (some P implies once (eventually some Q)) } for 2, 5 steps
+check { always (once (always some P) implies some P) } for 2, 5 steps
+check { always (historically (eventually some Q)) } for 2, 5 steps
+check { always (before (some P until some Q) implies once some P) } for 2, 5 steps
+// 未来の中に過去
+check { eventually (some P and before some Q) } for 2, 5 steps
+check { always (some P implies eventually (some Q and once some R)) } for 2, 5 steps
+check { (some P until (some Q and once some R)) implies eventually some Q } for 2, 5 steps
+check { (some P releases (some Q and before some P)) implies always some Q } for 2, 5 steps
+check { always ((once some P) releases (before some Q)) } for 2, 5 steps
+check { always (eventually (historically some P)) } for 2, 5 steps
+// after と過去
+check { always (after once some P implies (some P or once some P)) } for 2, 5 steps
+check { always (after before some P implies some P) } for 2, 5 steps
+check { always (after (some P since some Q) implies once some Q) } for 2, 5 steps
+check { always (after after before some P implies after some P) } for 2, 5 steps
+check { always (after (some P triggered some Q) implies after some Q) } for 2, 5 steps
+check { always (after always once some P) } for 2, 5 steps
+// run
+run { eventually (some P and historically no Q and before some R) } for 2, 5 steps
+run { always (some P implies once some Q) and eventually some P and eventually (once some R and no R) } for 2, 5 steps
+run { (some P since some Q) and eventually (before before before some P) } for 2, 6 steps
+run { eventually (some Q triggered some P) } for 2, 5 steps

@@ -1,0 +1,8 @@
+// alloy: S11 文字列アトム
+// expect: sat, ok, unsat, sat
+// 文字列リテラルは仕様に出てきた分だけの原子（同じ文字列は同じ原子）。`String` はその集合。id は `String$0`、ラベルは `"x"`
+sig A { name: one String }
+run { some a: A | a.name = "x" } for 3
+check { all a: A | a.name = "x" implies a.name != "y" } for 3
+run { "x" = "y" } for 3
+run { String = "x" + "y" and #A = 2 } for 3

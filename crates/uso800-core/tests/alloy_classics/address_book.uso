@@ -1,0 +1,30 @@
+// expect: violation, ok, ok, ok, violation, ok
+// known: 住所録に (名前 -> アドレス) を追加し、同じ名前を削除すると、元の住所録に戻る……のは、その名前が元の住所録になかったときだけ。
+//   すでにその名前があった場合、追加は上書き（または同じ組なら変化なし）で、削除すると名前が消えるので元には戻らない（前提なしは反例あり、前提つきは反例なし）
+// known: 追加すれば、その名前でアドレスを引ける。追加は、ほかの名前の項目を変えない（フレーム）。住所録は名前ごとに高々 1 つのアドレスを持つ
+// known: 削除してから追加し直しても元に戻らない場合がある（その名前に別のアドレスがあったとき。4 番、反例あり）。同じ組の追加は冪等（5 番、反例なし）
+sig Name {}
+sig Addr {}
+sig Book { addr: Name -> lone Addr }
+// c は b に n -> a を加えたもの（n に別のアドレスがあれば上書き）
+pred add[b, c: Book, n: Name, a: Addr] { c.addr = b.addr - (n -> Addr) + (n -> a) }
+pred del[b, c: Book, n: Name] { c.addr = b.addr - (n -> Addr) }
+pred known[b: Book, n: Name] { some n >> b.addr }
+
+// 前提なし: 反例あり（n がすでに b にあるとき）
+check { all b, c, d: Book, n: Name, a: Addr | (add[b, c, n, a] and del[c, d, n]) implies d.addr = b.addr } for 3 but 1 Addr
+// 前提つき: n が b にない
+check {
+  all b, c, d: Book, n: Name, a: Addr |
+    (not known[b, n] and add[b, c, n, a] and del[c, d, n]) implies d.addr = b.addr
+} for 4 but 4 Name, 3 Addr
+// 追加したあとに引ける
+check { all b, c: Book, n: Name, a: Addr | add[b, c, n, a] implies n >> c.addr = a } for 4
+// 追加はほかの名前を変えない
+check {
+  all b, c: Book, n, m: Name, a: Addr | (add[b, c, n, a] and m != n) implies m >> c.addr = m >> b.addr
+} for 4
+// 削除してから追加しても元に戻るとは限らない
+check { all b, c, d: Book, n: Name, a: Addr | (del[b, c, n] and add[c, d, n, a]) implies d.addr = b.addr } for 3
+// 追加は冪等（同じ組をもう一度追加しても変わらない）
+check { all b, c, d: Book, n: Name, a: Addr | (add[b, c, n, a] and add[c, d, n, a]) implies d.addr = c.addr } for 4 Book, 3 Name, 3 Addr

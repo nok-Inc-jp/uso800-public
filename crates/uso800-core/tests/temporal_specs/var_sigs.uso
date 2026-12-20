@@ -1,0 +1,21 @@
+// expect: sat, ok, violation, sat, violation, sat
+// var sig: 存在する原子が増えたり減ったりする
+sig User {}
+var sig Session { var who: one User }
+
+init { no Session }
+
+action login[u: User] {
+  some s: Session' - Session | s.who' = u and Session' = Session + s
+}
+
+action logout[s: Session] {
+  Session' = Session - s
+}
+
+run { eventually some Session } for 2 User, 2 Session, 4 steps
+check { always all s: Session | one s.who } for 2 User, 2 Session, 5 steps
+check { always no Session } for 2 User, 2 Session, 4 steps
+run { after some Session and after after no Session } for 2 User, 2 Session, 4 steps
+check { always (some Session implies eventually no Session) } for 2 User, 2 Session, 5 steps
+run { eventually (some s: Session | after not (s in Session)) } for 2 User, 2 Session, 5 steps

@@ -1,0 +1,67 @@
+// ある事例の「必要なことから探す」と「部品だけで組む」
+//
+// 読んだもの: src/template.html の NEEDS（12 の問い）・needMatch・listCases・selectCustom・renderCases、README.md（「当てはまる作りたいものを部品の少ない順に絞る。近いものがなくても、部品だけで組める」）、src/data/app.json の cases（required r・optional o）。
+//
+// 肝（実装の事実）:
+//   - 絞り込みは「チェックした部品が、作りたいものの required に全部入っている」（optional は見ない）。並びは required の数の少ない順、同数は元の順
+//   - 部品だけで組む: hosting と db は常に入れ、チェックした部品を足す。チェックが 0 のときは出ない
+//
+// （--inst-from の整数の幅の検査が別のコマンドの幅で行われる不具合のため、この仕様のコマンドは全部 8 bits にしてある。repro/inst-bits-other-command.uso）
+// 抽象化: 部品 Part（Core は hosting と db の 2 つ）・作りたいもの Case（req・opt・元の順 order）・チェックの組 Query（need）。order は 0〜99（8 bits）。
+
+sig Part {}
+// 画面・API の公開（hosting）とデータ保存（db）。部品だけで組むときに常に入る
+sig Core extends Part {}
+invariant CoreIsTwo { #Core = 2 }
+sig Case { req: set Part, opt: set Part, order: one Int }
+sig Query { need: set Part }
+
+invariant OrderUnique { all disj a, b: Case | a.order != b.order }
+invariant ReqOptDisjoint { all c: Case | no c.req & c.opt }
+
+pred matches[q: Query, c: Case] { q.need in c.req }
+fun hits[q: Query]: set Case { { c: Case | matches[q, c] } }
+// 一覧の並び: required の数の少ない順、同数は元の順
+pred ranksFirst[a, b: Case] { #a.req < #b.req or (#a.req = #b.req and a.order < b.order) }
+fun customParts[q: Query]: set Part { q.need + Core }
+
+// ��り立つはずの性質 ----
+
+// チェックを足すと、候補は増えない（広がらない）
+assert MoreChecksNeverAddCases { all q1, q2: Query | q1.need in q2.need implies hits[q2] in hits[q1] }
+// チェックなしは全部
+assert NoCheckAll { all q: Query | no q.need implies hits[q] = Case }
+// 候補に出たものは、チェックした部品を全部 required に持つ
+assert HitsHaveEveryNeed { all q: Query, c: hits[q] | q.need x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x&x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.xin c.req }
+// 並びは、どの 2 つも前後が決まる（同数でも元の順で決まる）
+assert RankIsTotal { all disj a, b: Case | ranksFirst[a, b] or ranksFirst[b, a] }
+assert RankIsAsymmetric { all a, b: Case | ranksFirst[a, b] implies not ranksFirst[b, a] }
+// 部品だけで組むと、hosting と db は必ず入り、チェックした部品も全部入る
+assert CustomHasHostingDb { all q: Query | Core in customParts[q] }
+assert CustomCoversNeeds { all q: Query | q.need in customParts[q] }
+
+// ---- 嘘の言い方（反例が出る＝実物の振る舞い・要確認）----
+
+// 「その部品を使える作りたいもの（optional を含む）は、チェックで見つかる」→ optional は絞り込みに使われない
+assert OptionalAlsoFound { all q: Query, c: Case | q.need in c.req + c.opt implies matches[q, c] }
+// 「どのチェックの組でも、近い作りたいものが 1 つはある」→ 実物は、12 の問いの 4096 通りのうち 4034 通りで 0 件
+assert NeverEmpty { all q: Query | some hits[q] }
+// 「2 つまでのチェックなら、必ず見つかる」→ 66 組のうち 37 組が 0 件（決済 + AI など）
+assert PairNeverEmpty { all q: Query | #q.need <= 2 implies some hits[q] }
+// 「部品だけで組んだ構成は、どれかの作りたいものの required と同じ」→ そうとは限らない
+assert CustomIsSomeCase { all q: Query | some c: Case | c.req = customParts[q] }
+
+check MoreChecksNeverAddCases for 4 Part, 4 Case, 3 Query, 8 bits
+check NoCheckAll for 4 Part, 4 Case, 3 Query, 8 bits
+check HitsHaveEveryNeed for 4 Part, 4 Case, 3 Query, 8 bits
+check RankIsTotal for 3 Part, 2 Case, 1 Query, 8 bits
+check RankIsAsymmetric for 4 Part, 4 Case, 3 Query, 8 bits
+check CustomHasHostingDb for 4 Part, 4 Case, 3 Query, 8 bits
+check CustomCoversNeeds for 4 Part, 4 Case, 3 Query, 8 bits
+check OptionalAlsoFound for 4 Part, 4 Case, 3 Query, 8 bits
+check NeverEmpty for 4 Part, 4 Case, 3 Query, 8 bits
+check PairNeverEmpty for 5 Part, 3 Case, 2 Query, 8 bits
+check CustomIsSomeCase for 4 Part, 3 Case, 3 Query, 8 bits
+
+// 実物の事実を載せるための解
+run Table { some Part } for 3 Part, 1 Case, 1 Query, 8 bits

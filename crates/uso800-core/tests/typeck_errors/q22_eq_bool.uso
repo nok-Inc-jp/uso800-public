@@ -1,0 +1,3 @@
+// expect: E0301
+sig A {}
+pred q { (some A) = A }

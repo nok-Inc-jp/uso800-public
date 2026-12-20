@@ -1,0 +1,19 @@
+// expect: sat, ok
+// count: 0=10
+// known: 5-クイーン（5x5 の盤に、縦・横・斜めで利き合わない 5 個のクイーンを置く）の解の数は 10 個（OEIS A000170: 1, 0, 0, 2, 10, 4, 40, ...）
+// known: 2 つめのコマンドは「どの行にも、ちょうど 1 個のクイーンがある」という、定義から明らかな性質（反例なし）
+// 盤は Int から Int への部分関数 c（行 -> 列）。Int の原子は固定なので、対称性の除去を切れば解の数がそのまま「置き方の数」になる
+one sig Board { c: Int -> lone Int }
+invariant Rows { all r: Int | (r >= 0 and r < 5) iff some r >> Board.c }
+invariant Cols { all r: Int | all v: Int | v in r >> Board.c implies (v >= 0 and v < 5) }
+invariant Distinct {
+  all r1: Int | all r2: Int |
+    (r1 >= 0 and r1 < 5 and r2 >= 0 and r2 < 5 and r1 != r2) implies (r1 >> Board.c) != (r2 >> Board.c)
+}
+invariant Diag {
+  all r1: Int | all r2: Int |
+    (r1 >= 0 and r1 < 5 and r2 > r1 and r2 < 5) implies
+      (minus[r1 >> Board.c, r2 >> Board.c] != minus[r1, r2] and minus[r1 >> Board.c, r2 >> Board.c] != minus[r2, r1])
+}
+run { some Board } for 4 bits
+check { all r: Int | (r >= 0 and r < 5) implies one r >> Board.c } for 4 bits

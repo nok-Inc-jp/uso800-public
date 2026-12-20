@@ -1,0 +1,6 @@
+// alloy: P03 関数
+// expect: ok, violation
+sig A { r: set A }
+fun reach[x: A]: set A { x.r + x.r >> r }
+check { all x: A | reach[x] in A } for 3
+check { all x: A | reach[x] = x.r } for 3

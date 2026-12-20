@@ -1,0 +1,20 @@
+// 時相の仕様で、表明ごとに届く文字列リテラルが違う（`strCtx_k` を仮定に足す）。`always P` の骨組みは、この場合は書かない
+sig User { var name: lone String }
+
+init { no User.name }
+
+action rename[u: User] { u.name' = "alice" }
+
+assert KnownNames { always (all u: User | u.name in String) }
+assert NotZed { always (all u: User | u.name != "zed") }
+assert OnlyAlice { always (all u: User | some u.name implies u.name = "alice") }
+assert OneString { always (#String = 1) }
+assert TwoStrings { always (#String = 2) }
+
+check KnownNames for 2 User, 3 steps
+check NotZed for 2 User, 3 steps
+check OnlyAlice for 2 User, 3 steps
+check OneString for 2 User, 3 steps
+check TwoStrings for 2 User, 3 steps
+run { eventually (some u: User | u.name = "alice") } for 1 User, 3 steps
+run { eventually (some u: User | u.name = "zed") } for 1 User, 3 steps

@@ -1,0 +1,17 @@
+// alloy: S04 部分集合シグネチャ（フィールド・入れ子・継承との組み合わせ）
+// expect: ok, ok, violation, sat, ok, ok, ok, violation
+// 部分集合 sig のフィールドは、持ち主が部分集合 sig。部分集合 sig の部分集合も、`extends` の子の部分集合も作れる
+abstract sig Role {}
+sig Staff extends Role {}
+sig Boss extends Role {}
+sig Active in Role {}
+sig Hot in Active { score: set Role }
+sig Cold in Staff + Boss {}
+check { Active in Role } for 3
+check { Hot in Active and Active in Role } for 3
+check { no Hot } for 3
+run { some Hot.score and some Hot & Staff and some Active - Hot } for 3
+check { all r: Role | (some r.score) implies r in Hot } for 3
+check { all r: Role - Hot | no r.score } for 3
+check { Cold in Role and Role = Staff + Boss } for 3
+check { Cold in Staff } for 3

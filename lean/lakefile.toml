@@ -1,0 +1,17 @@
+name = "uso800"
+version = "0.1.0"
+defaultTargets = ["Uso800", "Examples", "Tests"]
+
+# Lean の core と Std だけを使う（Mathlib は使わない）。
+
+[[lean_lib]]
+name = "Uso800"
+
+[[lean_lib]]
+name = "Examples"
+roots = ["Examples.Perm", "Examples.Order"]
+
+# 補題の確認と、補題を使った例（docs/spec/lean4.md 14 章）。
+[[lean_lib]]
+name = "Tests"
+roots = ["Tests.RelLemmas", "Tests.PermAcyclic"]

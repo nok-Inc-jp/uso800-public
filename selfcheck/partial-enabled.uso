@@ -1,0 +1,105 @@
+// uso800 で uso800 を検査する（2）: 部分ログからの「いま有効な操作」（enabled・maybe・disabled）
+//
+// 設計: docs/spec/conformance.md の 11.6。実装: crates/uso800-core/src/partial.rs の enabled_partial
+//
+// 世界: ログの未知のセルの「埋め方」を Fill の原子で表す（全部の埋め方）。Log.valid は、ログ全体
+// （構造・init・invariant・説明のついた遷移）が仕様に合う埋め方の集合。ログに制約が増える（遷移を足す・状態が増える）と
+// valid は小さくなる（extend）。Fill の kv は、その埋め方での状態 K の値で、KVal の guard は、その状態で
+// ガードを満たす引数がある action の集合（11.1 の数え上げの結果）。
+
+sig Act {}
+sig KVal { guard: set Act }
+sig Fill { kv: one KVal }
+
+one sig Log { var valid: set Fill }
+
+// 実装の 2 回の SAT の問い（ログの制約 ＋ 状態 K でガードが真／偽）
+pred satGuard[a: Act]    { some f: Log.valid | a in f.kv.guard }
+pred satNotGuard[a: Act] { some f: Log.valid | not (a in f.kv.guard) }
+
+// 設計文書の定義（11.6 の表）: どの埋め方でも／どの埋め方でもない／どちらもある
+pred defEnabled[a: Act]  { some Log.valid and all f: Log.valid | a in f.kv.guard }
+pred defDisabled[a: Act] { some Log.valid and all f: Log.valid | not (a in f.kv.guard) }
+pred defMaybe[a: Act]    { satGuard[a] and satNotGuard[a] }
+pred consistent          { some Log.valid }
+
+// 実装の判定（2 回の SAT の組から）
+pred implEnabled[a: Act]  { satGuard[a] and not satNotGuard[a] }
+pred implDisabled[a: Act] { satNotGuard[a] and not satGuard[a] }
+pred implMaybe[a: Act]    { satGuard[a] and satNotGuard[a] }
+
+// 状態 K に未知がない = ログに合う埋め方のどれでも、状態 K の値が同じ
+pred knownK { all f, g: Log.valid | f.kv = g.kv }
+
+// 次の 5 つは、どの状態でも成り立つ
+// (1) 2 回の SAT の組合せが、文書の定義と一致する
+assert SatMatchesDefinition {
+  always all a: Act | (implEnabled[a] iff defEnabled[a]) and (implDisabled[a] iff defDisabled[a])
+                      and (implMaybe[a] iff defMaybe[a])
+}
+// (2) 一貫していれば、各 action はちょうど 1 つの判定になる（判定の漏れも重なりもない）
+assert ExactlyOneClass {
+  always (consistent implies all a: Act |
+    (implEnabled[a] and not implMaybe[a] and not implDisabled[a])
+    or (implMaybe[a] and not implEnabled[a] and not implDisabled[a])
+    or (implDisabled[a] and not implEnabled[a] and not implMaybe[a]))
+}
+// (3) 一貫していなければ、どの action も判定が付かない（`consistent: false`。終了コード 1）
+assert InconsistentHasNoClass {
+  always (not consistent implies all a: Act | not implEnabled[a] and not implMaybe[a] and not implDisabled[a])
+}
+// (4) 状態 K に未知がなければ maybe は出ず、ふつうの数え上げ（guard）と同じ判定になる
+assert KnownKMeansNoMaybe {
+  always (consistent and knownK implies all a: Act |
+    not implMaybe[a] and (implEnabled[a] iff (a in Log.valid.kv.guard)))
+}
+// (5) enabled・maybe なら、ガードを満たす埋め方があり、例の引数の組を付けられる（example_calls）
+assert HasWitness {
+  always all a: Act | (implEnabled[a] or implMaybe[a]) implies satGuard[a]
+}
+
+// ログが伸びる（埋め方が減る）。埋め方は増えない
+action extend[l: Log, keep: set Fill] { l.valid' = l.valid & keep }
+
+// (6) 単調性: valid が減ると、判定は maybe から enabled・disabled へ動くだけで、enabled と disabled は入れ替わらない
+assert NoFlip {
+  always all a: Act | (implEnabled[a] implies after (implEnabled[a] or not consistent))
+                      and (implDisabled[a] implies after (implDisabled[a] or not consistent))
+}
+// (7) 一貫していないログは、ずっと一貫しない
+assert InconsistentIsFinal { always (not consistent implies always not consistent) }
+// (8) enabled は、ログが伸びても enabled のまま（一貫している限り）
+assert EnabledStays {
+  always all a: Act | implEnabled[a] implies always (consistent implies implEnabled[a])
+}
+// (9) maybe の判定が出ているなら、それより前（短いログ）でも maybe だった: maybe は先頭から単調に減る
+assert MaybeShrinks {
+  always all a: Act | (after implMaybe[a]) implies implMaybe[a]
+}
+
+// 関係のテスト（Round 19）
+pred AnyEnabled { some a: Act | implEnabled[a] }
+pred AnyMaybe   { some a: Act | implMaybe[a] }
+pred AnyDisabled { some a: Act | implDisabled[a] }
+pred Known      { consistent and knownK }
+assert Known is sufficient for { not AnyMaybe } for 3 Act, 3 KVal, 3 Fill, 4 steps
+assert AnyMaybe is inconsistent with Known for 3 Act, 3 KVal, 3 Fill, 4 steps
+assert AnyEnabled is consistent with AnyMaybe for 3 Act, 3 KVal, 3 Fill, 4 steps     // 空振りでない
+assert AnyDisabled is consistent with AnyMaybe for 3 Act, 3 KVal, 3 Fill, 4 steps
+assert { some a: Act | defMaybe[a] } is necessary for { not knownK and consistent and some a: Act | implMaybe[a] } for 3 Act, 3 KVal, 3 Fill, 4 steps
+
+check SatMatchesDefinition for 4 Act, 4 KVal, 4 Fill, 3 steps
+check ExactlyOneClass for 3 Act, 3 KVal, 4 Fill, 3 steps
+check InconsistentHasNoClass for 3 Act, 3 KVal, 4 Fill, 3 steps
+check KnownKMeansNoMaybe for 3 Act, 3 KVal, 4 Fill, 3 steps
+check HasWitness for 3 Act, 3 KVal, 4 Fill, 3 steps
+check NoFlip for 3 Act, 3 KVal, 4 Fill, 4 steps
+check InconsistentIsFinal for 3 Act, 3 KVal, 4 Fill, 4 steps
+check EnabledStays for 3 Act, 3 KVal, 4 Fill, 4 steps
+check MaybeShrinks for 3 Act, 3 KVal, 4 Fill, 4 steps
+
+// 空振りでない: maybe → enabled・disabled・inconsistent と動く例がある
+run MaybeBecomesEnabled { some a: Act | implMaybe[a] and eventually implEnabled[a] } for 3 Act, 3 KVal, 3 Fill, 3 steps
+run MaybeBecomesDisabled { some a: Act | implMaybe[a] and eventually implDisabled[a] } for 3 Act, 3 KVal, 3 Fill, 3 steps
+run BecomesInconsistent { consistent and eventually not consistent } for 3 Act, 3 KVal, 3 Fill, 3 steps
+run UnknownKButNoMaybe { consistent and not knownK and not AnyMaybe } for 3 Act, 3 KVal, 3 Fill, 3 steps

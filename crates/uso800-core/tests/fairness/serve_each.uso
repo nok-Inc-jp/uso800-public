@@ -1,0 +1,10 @@
+// expect: ok, ok
+// expect-off: violation, violation
+// 引数の組ごとの弱い公平性: どのプロセスにも、いつかは順番が回ってくる。
+one sig Flag {}
+sig P { var served: set Flag }
+init { no served }
+fair action serve[p: P] { p.served' = Flag }
+assert AllServed { eventually (all p: P | some p.served) }
+check AllServed for exactly 2 P, 4 steps
+check { eventually always (all p: P | some p.served) } for exactly 2 P, 4 steps

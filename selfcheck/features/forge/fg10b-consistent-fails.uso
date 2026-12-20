@@ -1,0 +1,5 @@
+// 目的: is consistent with が、同時に満たせない組（空振り）では不合格になることを確かめます。
+sig A {}
+pred empty { no A }
+pred some1 { some A }
+assert empty is consistent with some1 for 3

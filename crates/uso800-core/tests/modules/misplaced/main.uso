@@ -1,0 +1,4 @@
+// expect: -
+// expect-diag: E0807
+sig A {}
+module late

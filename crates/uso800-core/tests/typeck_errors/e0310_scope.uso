@@ -1,0 +1,4 @@
+// expect: E0310, E0310, E0303
+one sig Admin {}
+enum Lv { X, Y }
+check { some Admin } for 3 Admin, 5 Lv, 2 Nope

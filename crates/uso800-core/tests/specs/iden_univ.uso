@@ -1,0 +1,13 @@
+// iden と univ
+// expect: ok, ok, ok, unsat, ok, violation, ok, ok
+sig X { r: set X }
+sig Y {}
+
+check { iden in univ -> univ } for 3
+check { all x: X | x >> iden = x } for 3
+check { univ = X + Y } for 3
+run { some X and X != univ and no Y } for 3
+check { no none } for 3
+check { some univ } for 3
+check { all x: X | x.r in univ } for 3
+check { iden & (X -> X) in iden } for 3

@@ -1,0 +1,17 @@
+// expect: holds, counterexample, holds, counterexample, consistent, inconsistent, consistent, vacuous, counterexample
+// 十分・必要・両立（静的な仕様）。答えは手で決めてある
+sig A { x: set A }
+pred Some { some A }
+pred HasEdge { some x }
+pred Empty { no A }
+
+assert HasEdge is sufficient for Some
+assert Some is sufficient for HasEdge
+assert Some is necessary for HasEdge
+assert HasEdge is necessary for Some
+assert Some is consistent with HasEdge
+assert HasEdge is inconsistent with Empty
+assert Some is inconsistent with HasEdge
+// P だけでも成り立たない（A が 1 つ以上必要なのに、同時に A が空）
+assert { some A and no A } is consistent with { some x } for 3
+assert named: { some A } is sufficient for { all a: A | some a.x } for 3

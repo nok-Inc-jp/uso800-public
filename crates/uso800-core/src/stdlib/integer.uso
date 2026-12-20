@@ -1,0 +1,32 @@
+// util/integer: 整数の名前つきの演算と比較（uso800 の標準ライブラリ。Round 16）。
+//
+// uso800 の整数の演算は組み込みの `plus` `minus` `mul` `div` `rem` と、比較の `<` `>` などで書ける
+// （この 5 つはもともと使えるので、ここには入れない）。このモジュールは、Alloy の util/integer にある
+// 名前のうち、組み込みにないものを足す。意味は組み込みと同じ（桁あふれの扱いも `option overflow` に従う）。
+
+module util/integer
+
+fun add[a, b: Int]: Int { plus[a, b] }
+fun sub[a, b: Int]: Int { minus[a, b] }
+fun negate[a: Int]: Int { minus[0, a] }
+fun inc[a: Int]: Int { plus[a, 1] }
+fun dec[a: Int]: Int { minus[a, 1] }
+fun signum[a: Int]: Int { a < 0 => minus[0, 1] else (a > 0 => 1 else 0) }
+
+pred eq[a, b: Int] { a = b }
+pred lt[a, b: Int] { a < b }
+pred gt[a, b: Int] { a > b }
+pred lte[a, b: Int] { a <= b }
+pred gte[a, b: Int] { a >= b }
+pred zero[a: Int] { a = 0 }
+pred pos[a: Int] { a > 0 }
+pred neg[a: Int] { a < 0 }
+pred nonpos[a: Int] { a <= 0 }
+pred nonneg[a: Int] { a >= 0 }
+
+fun larger[a, b: Int]: Int { a < b => b else a }
+fun smaller[a, b: Int]: Int { a < b => a else b }
+
+// 整数の集合の最大・最小（空なら空。Alloy の util/integer の `max[es]`・`min[es]` と同じ考え）。
+fun max[es: set Int]: lone Int { { x: es | no y: es | y > x } }
+fun min[es: set Int]: lone Int { { x: es | no y: es | y < x } }

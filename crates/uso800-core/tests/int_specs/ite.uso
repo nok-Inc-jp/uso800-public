@@ -1,0 +1,7 @@
+// 整数の条件式・比較の組み合わせ
+// expect: ok, sat, ok, ok
+sig A { v: one Int }
+check { all a: A | (a.v > 0 implies a.v >= 1) and (a.v < 0 implies a.v <= -1) } for 3 A, 4 bits
+run { some a: A | (a.v > 2 => plus[a.v, 1] else minus[a.v, 1]) = 4 } for 3 A, 4 bits
+check { all a: A | (a.v >= 0 => a.v else minus[0, a.v]) >= 0 } for 3 A, 4 bits
+check { all a, b: A | a.v < b.v iff b.v > a.v } for 3 A, 4 bits

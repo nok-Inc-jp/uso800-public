@@ -1,0 +1,22 @@
+// expect: ok, unsat, sat, ok, unsat, sat
+// 行単位のフレーム: 引数の行だけが変わり、ほかの原子の値は変わらない
+enum St { Off, On }
+sig D { var st: one St }
+
+init { all d: D | d.st = Off }
+
+action turn[d: D] {
+  d.st = Off
+  d.st' = On
+}
+
+// On になったら戻らない
+check { always all d: D | d.st = On implies always d.st = On } for 2 D, 6 steps
+// 1 ステップで 2 つの D が同時に On にはならない（他の行は変わらない）
+run { some d, e: D | d != e and d.st = Off and e.st = Off and after (d.st = On and e.st = On) } for 2 D, 4 steps
+// いつかは両方 On になる
+run { some d, e: D | d != e and eventually (d.st = On and e.st = On) } for 2 D, 4 steps
+// init は状態 0 だけ
+check { all d: D | d.st = Off } for 2 D, 4 steps
+run { some d: D | d.st = On } for 2 D, 4 steps
+run { some d: D | eventually d.st = On } for 2 D, 4 steps

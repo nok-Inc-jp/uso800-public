@@ -1,0 +1,16 @@
+// alloy: P02 述語の引数の disj と多重度（Round 23 で Alloy 6.2.0 と比べ、Round 24 で uso800 の意味のままと決めた）
+// expect: sat, sat, sat, sat, unsat, sat
+// uso800 は、引数の `disj` を呼び出しのたびに課す（同じ原子を 2 つの引数に渡す呼び出しは偽）。Alloy 6.2.0 は課さないので、
+// 5 番目のコマンドは Alloy では sat（scripts/alloy-diff-known.json）。引数の多重度（既定の `one`・`lone`・`some`）は、
+// uso800 も Alloy も呼び出しでは課さない（1〜4 番目）。grammar.md の 11 章
+sig A {}
+pred p1[a: A] { a = a }
+pred p2[a: lone A] { a = a }
+pred p3[a: some A] { a = a }
+pred pd[disj a, b: A] { a = a }
+run { p1[A] } for exactly 2 A
+run { p1[none] } for exactly 2 A
+run { p2[A] } for exactly 2 A
+run { p3[none] } for 2
+run { some x: A | pd[x, x] } for 2
+run { some disj x, y: A | pd[x, y] } for 2

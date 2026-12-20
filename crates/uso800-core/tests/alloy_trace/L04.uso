@@ -1,0 +1,11 @@
+// alloy: L04 量化子（1変数）
+// expect: ok, violation, violation, violation, violation, violation, ok, ok
+sig A {}
+check { all x: A | x in A } for 3
+check { some x: A | x in A } for 3      // A が空なら偽
+check { no x: A | x in A } for 3
+check { lone x: A | x in A } for 3
+check { one x: A | x in A } for 3
+check { (all x: A | some A) iff some A } for 3
+check { (one x: A | x = x) iff one A } for 3
+check { (lone x: A | x = x) iff lone A } for 3

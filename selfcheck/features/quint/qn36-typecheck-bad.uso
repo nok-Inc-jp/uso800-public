@@ -1,0 +1,3 @@
+// QN-36: 型検査。存在しないフィールドを読む仕様は、検査の前に型の誤り（E0307）として断られます。
+sig Item { price: one Int }
+pred worse[i: Item] { i.colour = 1 }

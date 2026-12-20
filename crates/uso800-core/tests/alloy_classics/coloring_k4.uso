@@ -1,0 +1,17 @@
+// expect: sat, unsat, sat, unsat, sat, sat
+// count: 0=6, 2=24
+// known: 完全グラフ K_n の頂点彩色（隣り合う頂点は別の色）は、色が n 個以上ないとできない。使う色の数が同じなら、彩色は n! 通り
+// known: K3 を 3 色で塗る方法は 3! = 6 通り（0 番）、K4 は 3 色では塗れない（1 番）、4 色なら 4! = 24 通り（2 番）
+// known: 5 頂点の閉路 C5（奇閉路）は 2 色では塗れない（3 番）、3 色なら塗れる（4 番）。偶閉路 C4 は 2 色で塗れる（5 番）
+sig Color {}
+sig V { col: one Color }
+sig C { ccol: one Color, nxt: one C }
+pred proper { all disj u, v: V | u.col != v.col }
+pred cycle { all c: C | C in c >> ^nxt }
+pred cyclic_proper { all c: C | c.ccol != c.nxt.ccol }
+run { proper } for exactly 3 V, exactly 3 Color, exactly 0 C
+run { proper } for exactly 4 V, exactly 3 Color, exactly 0 C
+run { proper } for exactly 4 V, exactly 4 Color, exactly 0 C
+run { cycle and cyclic_proper } for exactly 5 C, exactly 2 Color, exactly 0 V
+run { cycle and cyclic_proper } for exactly 5 C, exactly 3 Color, exactly 0 V
+run { cycle and cyclic_proper } for exactly 4 C, exactly 2 Color, exactly 0 V

@@ -1,0 +1,13 @@
+// ++ / <: / :> / ~ / 引数つきの内包
+// expect: ok, ok, ok, ok, ok, sat, violation, ok, ok
+sig P { f: set P }
+
+check { all a, b: P | (a -> b) in (f ++ (a -> b)) } for 3
+check { all a: P | (a <: f) in f } for 3
+check { all a: P | (f :> a) in f } for 3
+check { ~(~f) = f } for 3
+check { all a, b: P | (a -> b in f) iff (b -> a in ~f) } for 3
+run { some a, b: P | a != b and (f ++ (a -> b)) != f } for 3
+check { all a, b: P | (f ++ (a -> b)) = f } for 3
+check { all a, b: P | a >> (f ++ (a -> b)) = b } for 3
+check { all a: P | ((a <: f) ++ f) = f } for 3

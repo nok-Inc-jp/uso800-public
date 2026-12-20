@@ -1,0 +1,5 @@
+// 感度の確認用（`lean_rejects_mutated_string_atoms`）: リテラルの原子を取り違える・同じ原子にすると Lean が落ちる
+sig A { name: one String }
+
+run { (some a: A | a.name = "x") and (all b: A | b.name != "y") } for 2
+check { all a: A | a.name != "x" } for 2

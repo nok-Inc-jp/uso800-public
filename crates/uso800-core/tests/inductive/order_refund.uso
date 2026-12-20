@@ -1,0 +1,25 @@
+// expect: ok, violation, ok, ok
+// phase: 1=step
+// known: 注文は、返金（refund）されるのは Cancelled のときだけ。だから「Shipped の注文は返金済みではない」は、到達できる状態では成り立つ（0 番の check、反例なし）
+// known: ただし帰納的ではない。「Paid なのに返金済み」という到達できない状態から ship すると、Shipped で返金済みになる（1 番、step の CTI）
+// known: 「Cancelled 以外は返金済みではない」と強めると帰納的になる（2 番）。強めた性質は init でも成り立つので base も通る
+// known: 「status は 4 つの値のどれか」は enum の構造で決まるので、どの遷移でも崩れない。帰納的（3 番）
+enum Status { Unpaid, Paid, Shipped, Cancelled }
+sig Order {
+  var status: one Status,
+  var refunded: lone Order,
+}
+init { all o: Order | o.status = Unpaid and no o.refunded }
+action pay[o: Order] { o.status = Unpaid and o.status' = Paid }
+action ship[o: Order] { o.status = Paid and o.status' = Shipped }
+action cancel[o: Order] { o.status in Unpaid + Paid and o.status' = Cancelled }
+action refund[o: Order] { o.status = Cancelled and no o.refunded and o.refunded' = o }
+
+assert ShippedNotRefunded { always (all o: Order | o.status = Shipped implies no o.refunded) }
+assert RefundOnlyCancelled { always (all o: Order | some o.refunded implies o.status = Cancelled) }
+assert ValidStatus { always (all o: Order | o.status in Unpaid + Paid + Shipped + Cancelled) }
+
+check ShippedNotRefunded for 2 Order, 8 steps
+check inductive ShippedNotRefunded for 2 Order
+check inductive RefundOnlyCancelled for 2 Order
+check inductive ValidStatus for 2 Order

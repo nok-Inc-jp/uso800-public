@@ -1,0 +1,20 @@
+// 手引きの 2.7: import の網（モジュールの依存）を調べる型
+// 事実: import-net.json（読む補助が、ソースの import を解決して作る）。cyc は わざと入れた循環
+
+sig Mod {
+  imports: set Mod,
+}
+one sig Entry { start: one Mod }
+
+// 約束: 循環しない
+assert Acyclic {
+  no m: Mod | m in m >> ^imports
+}
+
+// 約束: すべてのモジュールが、入口から import をたどって届く（使われないモジュールがない）
+assert AllReachable {
+  all m: Mod | m = Entry.start or m in Entry.start >> ^imports
+}
+
+check Acyclic for 6 Mod
+check AllReachable for 6 Mod

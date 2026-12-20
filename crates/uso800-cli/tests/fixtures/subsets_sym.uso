@@ -1,0 +1,4 @@
+// subsets.uso と同じ仕様で、対称性の除去が有効（既定）。同型な解が除かれて 3 つになる
+sig Item {}
+one sig S { items: set Item }
+run {} for exactly 2 Item

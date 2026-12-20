@@ -1,0 +1,12 @@
+// alloy: C05 無界検査（for 1.. steps → uso800 では unbounded steps）
+// expect: ok, violation, ok
+enum St { A, B, C }
+one sig M { var s: one St }
+init { M.s = A }
+action ab[m: M] { m.s = A  m.s' = B }
+action bc[m: M] { m.s = B  m.s' = C }
+assert NotC { always M.s != C }
+assert Total { always (M.s = A or M.s = B or M.s = C) }
+check NotC for 1 M, 2 steps                // 2 steps では C まで届かないので、見逃す
+check NotC for 1 M, unbounded steps        // トレースの長さの上限がないので、見つかる（状態 3 個）
+check Total for 1 M, unbounded steps       // どんな長さのトレースでも成り立つ（k-帰納法）

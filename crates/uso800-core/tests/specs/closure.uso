@@ -1,0 +1,10 @@
+// 推移閉包: 全域で循環なしの関係は、空でない有限集合では作れない
+// expect: unsat, sat, ok, ok
+sig Node { next: set Node }
+invariant Total { all n: Node | some n.next }
+invariant Acyclic { no n: Node | n in n >> ^next }
+
+run { some Node } for 4
+run { no Node } for 4
+check { all n: Node | not (n in n >> ^next) } for 4
+check { all n: Node | some n.next } for 4

@@ -1,0 +1,19 @@
+[package]
+name = "order-impl"
+description = "examples/order.uso の注文の状態遷移を Rust で実装した例（uso800 で実装のずれを探す手引き用）"
+version.workspace = true
+edition.workspace = true
+publish = false
+repository.workspace = true
+
+# 実装そのもの（src/）は uso800 に依存しない。ログを JSON で書くための serde_json だけ使う。
+[dependencies]
+serde_json.workspace = true
+
+# テストだけが uso800-core（判定役）を使う。CLI を使う場合は docs/guide/implementation-testing.md を参照。
+[dev-dependencies]
+uso800-core.workspace = true
+
+# 生成した spec_order.rs の `#[cfg(kani)]`（Kani のハーネス）を、未知の cfg として警告しない
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

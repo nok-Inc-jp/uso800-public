@@ -1,0 +1,3 @@
+// expect: E0101
+sig A { f: set A }
+pred P { all a: A | a.f → a }

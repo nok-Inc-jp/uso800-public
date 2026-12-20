@@ -1,0 +1,5 @@
+// alloy: C01 解を探す（run）
+// expect: sat, unsat
+sig A {}
+run { some A } for 3
+run { #A > 3 } for 3 but 4 bits

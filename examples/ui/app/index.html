@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- 画面遷移の見本アプリ（依存なし）。仕様は examples/ui/screens.uso。
+     ログイン → 一覧 → 詳細 → 削除の確認（モーダル）。
+     わざと壊した版は URL の ?bug=名前 で選ぶ（examples/ui/ci.sh）。
+       skip-confirm … 詳細の「削除」が、確認を出さずに項目を消す
+       login-anytime … 一覧・詳細にも「ログイン」ボタンが出る（仕様は Login 画面だけ） -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>見本アプリ</title>
+<style>
+  body { font-family: sans-serif; margin: 2rem auto; max-width: 28rem; padding: 0 1rem; }
+  button { margin: .25rem .25rem .25rem 0; padding: .4rem .8rem; }
+  [role=dialog] { border: 2px solid #888; padding: 1rem; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<main id="app" data-item="present"></main>
+<script>
+  const bug = new URLSearchParams(location.search).get('bug') || '';
+  const state = { screen: 'Login', item: 'Present' };
+  const btn = (id, label) => `<button id="${id}" type="button">${label}</button>`;
+
+  function render() {
+    const app = document.getElementById('app');
+    app.dataset.item = state.item.toLowerCase();           // 項目の状態（計装: 画面の見た目に出ない値）
+    const anyLogin = bug === 'login-anytime' ? btn('login', 'ログイン') : '';
+    if (state.screen === 'Login') {
+      app.innerHTML = `<h1>ログイン</h1>${btn('login', 'ログイン')}`;
+    } else if (state.screen === 'List') {
+      const body = state.item === 'Present'
+        ? `<p><a id="open-detail" href="#detail">項目 1</a></p>`
+        : '<p>項目はありません</p>';
+      app.innerHTML = `<h1>項目一覧</h1>${body}${btn('logout', 'ログアウト')}${anyLogin}`;
+    } else if (state.screen === 'Detail') {
+      app.innerHTML = `<h1>項目の詳細</h1>${btn('back', '一覧へ戻る')}${btn('ask-delete', '削除')}${btn('logout', 'ログアウト')}${anyLogin}`;
+    } else {
+      app.innerHTML = `<h1>項目の詳細</h1><div role="dialog" aria-modal="true" aria-label="削除の確認">` +
+        `<p>この項目を削除しますか？</p>${btn('confirm-delete', '削除する')}${btn('cancel-delete', 'やめる')}</div>`;
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('button, a');
+    if (!t) return;
+    e.preventDefault();
+    switch (t.id) {
+      case 'login': state.screen = 'List'; break;
+      case 'open-detail': state.screen = 'Detail'; break;
+      case 'back': state.screen = 'List'; break;
+      case 'ask-delete':
+        if (bug === 'skip-confirm') { state.screen = 'List'; state.item = 'Removed'; }   // 確認を飛ばす間違い
+        else state.screen = 'ConfirmDelete';
+        break;
+      case 'cancel-delete': state.screen = 'Detail'; break;
+      case 'confirm-delete': state.screen = 'List'; state.item = 'Removed'; break;
+      case 'logout': state.screen = 'Login'; break;
+      default: return;
+    }
+    render();
+  });
+  render();
+</script>
+</body>
+</html>

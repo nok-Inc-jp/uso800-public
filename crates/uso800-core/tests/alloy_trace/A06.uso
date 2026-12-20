@@ -1,0 +1,6 @@
+// alloy: A06 評価器（内部。uso800 eval はまだ）
+// expect: violation
+sig A { r: set A }
+invariant Irrefl { no iden & r }
+assert Total { all x: A | some x.r }
+check Total for 3

@@ -1,0 +1,8 @@
+// 鳩ノ巣原理
+// expect: unsat, sat
+sig Hole {}
+sig Pigeon { hole: one Hole }
+invariant Injective { all disj p, q: Pigeon | p.hole != q.hole }
+
+run { some Pigeon } for exactly 4 Pigeon, 3 Hole
+run { some Pigeon } for exactly 3 Pigeon, 3 Hole

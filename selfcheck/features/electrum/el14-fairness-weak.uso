@@ -1,0 +1,19 @@
+// EL-14（Electrum E06 公平性）の証拠 1/3: 弱い公平性（`fair action`）。
+// 確かめる意味: 公平性は action に付ける仮定で、公平なトレースだけを調べる（TLA+ の WF(A) と同じ考え方）。
+// （blink も弱い公平性で動き続ける）弱い公平性は「ずっと実行できる操作はいつか実行される」だけなので、ときどきしか実行できない操作（点滅する扉）は
+// 実行されないままのトレースが残り、「いつか開く」は破れる。
+// 成り立つべき: ずっと実行できる go は、公平ならいつか done を立てる（Done。反例なし）。成り立たないべき: 点滅する扉はいつか開く（Opens。反例）。
+
+one sig G { var done: lone G }
+init { no G.done }
+fair action go[g: G] { no g.done and g.done' = g }
+
+one sig D { var lit: lone D, var opened: lone D }
+init { no D.lit and no D.opened }
+fair action blink[d: D] { (some d.lit) iff (no d.lit') }
+fair action open[d: D] { some d.lit and no d.opened and d.opened' = d }
+
+assert Done { eventually (some G.done) }
+assert Opens { eventually (some D.opened) }
+check Done for 1 G, 1 D, 8 steps
+check Opens for 1 G, 1 D, 8 steps

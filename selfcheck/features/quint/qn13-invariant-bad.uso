@@ -1,0 +1,7 @@
+// QN-13: 状態の不変条件。ガードを書き忘れた版では、4 回目の inc で破れ、反例（操作の列つき）が出ます。
+sig Ctr { var n: one Int }
+init { all c: Ctr | c.n = 0 }
+action inc[c: Ctr] { c.n' = plus[c.n, 1] }
+
+assert Small { always (all c: Ctr | c.n <= 3) }
+check Small for 2 Ctr, 4 bits, 6 steps

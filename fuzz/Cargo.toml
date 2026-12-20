@@ -1,0 +1,71 @@
+[package]
+name = "uso800-fuzz-targets"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+uso800-fuzz = { path = "../crates/uso800-fuzz" }
+
+# 本体のワークスペースには入れない（nightly の cargo-fuzz だけが使う）
+[workspace]
+
+[[bin]]
+name = "spec"
+path = "fuzz_targets/spec.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "log"
+path = "fuzz_targets/log.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "itf"
+path = "fuzz_targets/itf.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "spec_and_log"
+path = "fuzz_targets/spec_and_log.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "req"
+path = "fuzz_targets/req.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import"
+path = "fuzz_targets/import.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "formalize_draft"
+path = "fuzz_targets/formalize_draft.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "formalize_compare"
+path = "fuzz_targets/formalize_compare.rs"
+test = false
+doc = false
+bench = false

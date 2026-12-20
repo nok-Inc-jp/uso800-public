@@ -1,0 +1,14 @@
+// expect: ok
+// ガードの近似: bad のガード（S.v = A）は成り立つので「実行できる」とみなす。
+// 本体は矛盾していて本当は実行できないが、事後条件までは見ないので行き止まりとは報告しない
+enum C { A, B }
+one sig S { var v: one C }
+
+init { S.v = A }
+
+action bad {
+  S.v = A
+  S.v' = A and S.v' = B
+}
+
+check deadlock for 4 steps

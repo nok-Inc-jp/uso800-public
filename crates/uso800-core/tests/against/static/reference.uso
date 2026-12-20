@@ -1,0 +1,10 @@
+// 参照の仕様（人が承認したもの）。文書とユーザーと、読める・持っている関係
+sig Doc {}
+sig User { reads: set Doc, owns: set Doc }
+
+invariant OwnersCanRead { all u: User | u.owns in u.reads }
+
+pred canRead[u: User, d: Doc] { d in u.reads }
+pred isOwner[u: User, d: Doc] { d in u.owns }
+pred SomeRead { some u: User | some u.reads }
+pred SomeOwn  { some u: User | some u.owns }

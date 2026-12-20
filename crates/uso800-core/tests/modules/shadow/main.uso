@@ -1,0 +1,7 @@
+// expect: ok, ok
+// 自分の宣言は、開いたモジュールの同じ名前より優先する。別名つきなら開いたほうも使える
+open lib/names
+pred shared { some A }
+sig A {}
+check { shared iff some A }
+check { names/shared iff no names/Q }

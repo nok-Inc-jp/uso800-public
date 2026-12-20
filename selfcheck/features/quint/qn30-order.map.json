@@ -1,0 +1,13 @@
+{
+  "description": "order-quint.itf.json の写像。仕様のフィールドと名前が同じ status は自動で対応する。Quint だけの変数 stepCount は無視。items・refunded は ITF にないので、記録されていない値（部分ログ）として SAT で埋める",
+  "sigs": { "Order": ["o1", "o2"], "Item": ["i1"] },
+  "ignore": ["stepCount"],
+  "atoms": { "UNPAID": "Unpaid", "PAID": "Paid", "SHIPPED": "Shipped", "CANCELLED": "Cancelled" },
+  "actions": { "payAction": "pay", "shipAction": "ship", "cancelAction": "cancel", "refundAction": "refund" },
+  "args": {
+    "pay": { "o": "order" },
+    "ship": { "o": "order" },
+    "cancel": { "o": "order" },
+    "refund": { "o": "order" }
+  }
+}

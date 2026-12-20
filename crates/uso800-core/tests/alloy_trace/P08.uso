@@ -1,0 +1,10 @@
+// alloy: P08 モジュール（module・open・別名つきの参照）
+// expect: ok, ok, sat, ok
+module main
+open util/boolean as b
+sig Light { on: Bool }
+check { all l: Light | isTrue[l.on] or isFalse[l.on] }
+check { all l: Light | b/Not[b/Not[l.on]] = l.on }
+run { some l: Light | l.on = b/True }
+// 別名なしでも、修飾なしの名前と `別名/名前` の両方で参照できる
+check { b/True != b/False and True != False }

@@ -1,0 +1,11 @@
+// 到達可能性（反復二乗の閉包は長い道でも正確）
+// expect: ok, ok, violation, sat, unsat, sat
+sig Node { next: lone Node }
+invariant NoCycle { no n: Node | n in n >> ^next }
+
+check { all a, b: Node | b in a >> ^next implies b in a >> *next } for 4
+check { all n: Node | n in n >> *next } for 4
+check { all n: Node | n in n >> ^next } for 4
+run { some a, b: Node | a != b and b in a >> ^next } for 3
+run { some a, b: Node | b in a >> ^next and not (b in a >> next) and not (b in a >> next >> next) } for 3
+run { some a, b: Node | b in a >> ^next and not (b in a >> next) and not (b in a >> next >> next) } for 4

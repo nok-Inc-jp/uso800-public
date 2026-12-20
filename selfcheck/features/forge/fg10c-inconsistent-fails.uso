@@ -1,0 +1,5 @@
+// 目的: is inconsistent with が、同時に満たせる組では不合格になることを確かめます。
+sig A {}
+pred some1 { some A }
+pred two { #A = 2 }
+assert some1 is inconsistent with two for 3

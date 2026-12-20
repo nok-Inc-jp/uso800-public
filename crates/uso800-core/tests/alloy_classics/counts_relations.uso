@@ -1,0 +1,28 @@
+// expect: sat, sat, sat, sat, sat, sat, sat, sat, sat
+// count: 0=16, 1=4, 2=8, 3=13, 4=15, 5=5, 6=171, 7=64, 8=6
+// known: 集合上の二項関係の数は 2^(n^2)。n=2 なら 16（0 番）
+// known: 反射的な関係は 2^(n^2-n) = 4（1 番）、対称な関係は 2^(n(n+1)/2) = 8（2 番）
+// known: 2 要素の推移的な関係は 13 個（OEIS A006905: 1, 2, 13, 171, 3994）。3 要素なら 171（6 番）
+// known: 4 要素の同値関係はベル数 B4 = 15 個、3 要素なら B3 = 5 個（4・5 番）
+// known: 4 頂点のトーナメント（どの 2 頂点の間にも、向きがちょうど 1 つの辺がある）は 2^6 = 64 個（7 番）
+// known: 3 要素の全順序は 3! = 6 個（8 番）
+sig N { r: set N }
+run { some N } for exactly 2 N
+run { all x: N | x in x.r } for exactly 2 N
+run { r = ~r } for exactly 2 N
+run { all x, y, z: N | (y in x.r and z in y.r) implies z in x.r } for exactly 2 N
+run {
+  (all x: N | x in x.r) and r = ~r and (all x, y, z: N | (y in x.r and z in y.r) implies z in x.r)
+} for exactly 4 N
+run {
+  (all x: N | x in x.r) and r = ~r and (all x, y, z: N | (y in x.r and z in y.r) implies z in x.r)
+} for exactly 3 N
+run { all x, y, z: N | (y in x.r and z in y.r) implies z in x.r } for exactly 3 N
+run {
+  (no x: N | x in x.r) and (all x, y: N | x != y implies (y in x.r iff not (x in y.r)))
+} for exactly 4 N
+run {
+  (all x: N | x in x.r) and (all x, y: N | x != y implies (y in x.r or x in y.r))
+  and (all x, y: N | (y in x.r and x in y.r) implies x = y)
+  and (all x, y, z: N | (y in x.r and z in y.r) implies z in x.r)
+} for exactly 3 N

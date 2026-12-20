@@ -1,0 +1,5 @@
+// alloy: P04 再帰は拒否する
+// expect-diag: E0308
+sig A { r: set A }
+pred p[x: A] { p[x] }
+run { some A } for 2

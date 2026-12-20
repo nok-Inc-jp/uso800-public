@@ -1,0 +1,3 @@
+{ "sigs": { "Stage": ["compile", "package"] },
+  "fields": { "code": [["compile", 1], ["package", 0]],
+              "first": [["@Script", "compile"]], "second": [["@Script", "package"]] } }

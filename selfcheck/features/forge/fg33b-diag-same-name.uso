@@ -1,0 +1,5 @@
+// 目的: Forge の診断「述語名が sig と同名」に当たるエラー E0306（名前の重複）を確かめます。
+// uso800 は警告ではなくエラーで断ります。
+sig A { x: set A }
+pred A { some x }
+run A for 2

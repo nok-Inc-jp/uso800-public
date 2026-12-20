@@ -1,0 +1,12 @@
+// alloy: S04 部分集合シグネチャ（診断）
+// expect-diag: E0303, E0310, E0311, E0311, E0311
+// expect: -
+// 知らない親（E0303）、部分集合 sig への数の指定（E0310）、`abstract` な部分集合 sig・部分集合 sig の継承・部分集合の循環（E0311）
+sig A {}
+sig B in Nobody {}
+sig C in A {}
+abstract sig D in A {}
+sig E extends C {}
+sig F in G {}
+sig G in F {}
+run { some A } for 2 but 1 C

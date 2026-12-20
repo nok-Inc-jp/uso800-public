@@ -1,0 +1,19 @@
+// test suite・checked・警告（E0350・E0351）
+sig A { x: set A }
+pred Used { some A }
+pred Other { some x }
+pred Unused { no x }
+
+run Used for 2
+
+test suite for Used {
+  assert Used is necessary for Other
+  assert Other is sufficient for Used
+  example e1 is { Used } for { A = `A0 }
+  example e2 is { Other } for { A = `A0 }
+  test expect {
+    t1: { Used } for 2 is sat
+    t2: { Other implies Used } for 2 is checked
+    t3: { some A and no A } for 2 is unsat
+  }
+}

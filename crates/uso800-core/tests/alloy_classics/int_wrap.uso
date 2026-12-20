@@ -1,0 +1,22 @@
+// expect: violation, sat, sat, ok, ok, ok, ok, ok, ok, ok, ok, sat
+// known: 2 の補数の整数（4 ビットなら -8 〜 7）。桁あふれは 2^4 = 16 を法とする巻き戻し（Alloy の既定の整数の振る舞い。`option overflow = wrap`）
+// known: 7 + 1 は -8 に巻き戻る。だから「どの x でも x+1 > x」は x = 7 で破れる（0 番、反例あり）。x+1 < x になる x がある（1 番）
+// known: 0 - x が x と等しい x は 0 のほかに、最小値 -8 だけ（-(-8) = 8 が巻き戻って -8。2 番）
+// known: 4 * 4 = 16 は 0 に巻き戻る（3 番）。7 + 1 = -8（4 番）。-8 / -1 = 8 は -8 に巻き戻る（5 番）
+// known: 除算は 0 方向への切り捨て（Java と同じ）。-7 / 2 = -3、-7 rem 2 = -1（符号は割られる数。6 番）、7 / -2 = -3、7 rem -2 = 1（7 番）
+// known: 4 ビットの Int の原子は 16 個、3 ビットなら 8 個（8・9 番）。-8 から 7 までの合計は -8（巻き戻して足すと -8。10 番）
+// known: 5 ビットなら 16 は表せる（11 番、sat）
+option overflow = wrap
+sig A {}
+check { all x: Int | plus[x, 1] > x } for 4 bits
+run { some x: Int | plus[x, 1] < x } for 4 bits
+run { one x: Int | x != 0 and minus[0, x] = x } for 4 bits
+check { mul[4, 4] = 0 } for 4 bits
+check { plus[7, 1] = -8 } for 4 bits
+check { div[-8, -1] = -8 } for 4 bits
+check { div[-7, 2] = -3 and rem[-7, 2] = -1 } for 4 bits
+check { div[7, -2] = -3 and rem[7, -2] = 1 } for 4 bits
+check { #Int = 16 } for 4 bits
+check { #Int = 8 } for 3 bits
+check { (sum x: Int | x) = -8 } for 4 bits
+run { some x: Int | x = 15 } for 5 bits

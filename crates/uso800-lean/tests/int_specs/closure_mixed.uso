@@ -1,0 +1,15 @@
+// 整数を含む列のある関係の推移閉包 `^`・`*`（Round 15）。原子と整数が混ざる列（`A + Int`）は `α ⊕ BitVec N` の上で、
+// 整数だけの列（`Int -> Int`）は `BitVec N` の上で閉じる。原子と整数は交わらないので、`A -> Int` の閉包は元と同じ
+sig A { n: one Int, f: set (A + Int), p: lone A }
+sig B { m: Int -> Int }
+
+// 混ざる列: 原子を経由して、整数に着く
+check { all a: A | a >> ^f in a.f } for 3 A, 3 bits
+run { some a: A | some (a >> ^f) & Int and no a.f & Int } for 3 A, 3 bits
+run { some a: A | a in a >> *f and not (a in a.f) } for 2 A, 3 bits
+check { all a: A | a >> *p in A } for 3 A, 3 bits
+// `A -> Int`: 閉包は元と同じ（Int から先へは進めない）
+check { ^n = n } for 3 A, 3 bits
+// 整数だけの列
+check { all b: B | ^(b.m) in b.m } for 2 B, 3 bits
+run { some b: B | some i: Int | i in i >> ^(b.m) and not (i in i >> b.m) } for 1 B, 3 bits

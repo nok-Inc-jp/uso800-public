@@ -1,0 +1,3 @@
+// expect: E0204, E0204
+sig user {}
+enum status { A, B }

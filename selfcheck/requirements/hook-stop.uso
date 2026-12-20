@@ -1,0 +1,174 @@
+// uso800 hook（post-tool-use と stop）の状態遷移（要件は hook-stop.requirements.md）
+// 元の文は docs/spec/requirements.md の 4 章と 8.5 節。実装は crates/uso800-cli/src/hook_cmd.rs。
+// 版: プラグインのスキル（uso800-requirements）が作った版（docs/spec/selfcheck.md の 4.7）を、人が直した。
+// 状態は、.uso800/issues.json の各ファイルの問題のいちばん重い重さ・ファイルがあるか・stop_hook_active・直近の hook の出力。
+
+// REQ-HK-01 問題のいちばん重い重さ。ファイルの問題が 0 件のときは None
+enum Worst { None, Warning, Error, Approval }
+enum Flag { On, Off }
+// 直近に起きたことの出力。stop の出力は Block か Silent、post-tool-use のときは Idle
+enum Out { Idle, Block, Silent }
+// post-tool-use の出力。Quiet = 何も出さない、Context = additionalContext だけ、ContextAndSystem = systemMessage も出す
+enum Post { NoPost, Quiet, Context, ContextAndSystem }
+
+// REQ-HK-01 点検の対象のファイル。SpecFile は .uso（構文・型の誤りと、HEAD との差の「要承認」が出る）。ほかは要件ファイル（表の形の誤り・注意が出る）
+sig File {
+  var worst: one Worst,
+  var present: one Flag,
+}
+sig SpecFile in File {}
+
+// REQ-HK-01 hook が見る状態は 1 つだけ
+one sig Hook {
+  var active: one Flag,   // 次の stop の入力 stop_hook_active（On = true）
+  var input: one Flag,    // 直近の stop が受け取った stop_hook_active
+  var out: one Out,       // 直近の stop の出力
+  var post: one Post,     // 直近の post-tool-use の出力
+  var listed: set File,   // 直近の stop の reason に並んだファイル
+  var fresh: one Flag,    // 直近が新しい依頼（newPrompt）か
+  var edited: lone File,  // 直近の post-tool-use が編集したファイル（post-tool-use のときだけ）
+}
+
+// 止める対象: あるファイルに、エラーか承認が要る変更が残っている（ファイルがなくなっていれば数えない）
+pred blocks[f: File] { f.present = On and f.worst in Error + Approval }
+pred blocking { some f: File | blocks[f] }
+
+// REQ-HK-02 はじめは、どのファイルにも問題がなく、stop_hook_active は false、出力もない
+init {
+  all f: File | f.worst = None and f.present = On
+  Hook.active = Off and Hook.input = Off and Hook.out = Idle and Hook.post = NoPost and no Hook.listed and Hook.fresh = Off and no Hook.edited
+}
+
+// REQ-HK-03 ファイルを編集すると、そのファイルの分が置き換わる（0 件ならそのファイルの分が消える）。「要承認」は .uso だけ。
+// 標準出力は、問題があれば additionalContext、要承認があれば systemMessage も。止めない（stop の状態は変わらない）
+action edit[h: Hook, f: File, w: Worst] {
+  f.present = On
+  (w = Approval) implies f in SpecFile
+  f.worst' = w
+  h.post' = (w = None => Quiet else (w = Approval => ContextAndSystem else Context))
+  h.out' = Idle
+  no h.listed'
+  h.fresh' = Off
+  h.edited' = f
+}
+
+// REQ-HK-04 ファイルが消えても、issues.json のその分は残る。stop は、無いファイルの問題を数えない
+action removeFile[h: Hook, f: File] {
+  f.present = On
+  f.present' = Off
+  h.post' = NoPost
+  h.out' = Idle
+  no h.listed'
+  h.fresh' = Off
+  no h.edited'
+}
+
+// REQ-HK-04 消えたファイルが、同じ名前で戻る（シェルなどで作り直す。hook は呼ばれず、issues.json の分は元のまま）
+action restoreFile[h: Hook, f: File] {
+  f.present = Off
+  f.present' = On
+  h.post' = NoPost
+  h.out' = Idle
+  no h.listed'
+  h.fresh' = Off
+  no h.edited'
+}
+
+// REQ-HK-05 Claude が止まろうとすると、hook が呼ばれる（入力は stop_hook_active = Hook.active）。止める対象があり、入力が false のときだけ block を出し、reason に止める対象のファイルを並べる。ほかは何も出さない。出したら、Claude Code は次から stop_hook_active を true にして呼ぶ
+action stop[h: Hook] {
+  h.input' = Hook.active
+  (Hook.active = Off and blocking) implies {
+    h.out' = Block
+    h.active' = On
+    // （var のある述語を集合の内包表記に置くと、Lean への書き出しが通らない不具合があるので、全称で書いている。docs/spec/selfcheck.md の 4.7）
+    all f: File | (blocks[f] implies f in h.listed') and (f in h.listed' implies blocks[f])
+  } else {
+    h.out' = Silent
+    h.active' = Hook.active
+    no h.listed'
+  }
+  h.post' = NoPost
+  h.fresh' = Off
+  no h.edited'
+}
+
+// REQ-HK-06 新しい依頼が始まると、stop_hook_active は false に戻る
+action newPrompt[h: Hook] {
+  h.active' = Off
+  h.out' = Idle
+  h.post' = NoPost
+  no h.listed'
+  h.fresh' = On
+  no h.edited'
+}
+
+// REQ-HK-07 stop_hook_active が true で呼ばれたら、止めない
+assert NoBlockWhenInputActive {
+  always (Hook.out = Block implies Hook.input = Off)
+}
+
+// REQ-HK-08 止めたら、止める対象のファイルがある。reason に並ぶのは、止める対象のファイルだけで、全部
+assert BlockListsBlockingFiles {
+  always (Hook.out = Block implies (some Hook.listed and (all f: Hook.listed | blocks[f]) and (all f: File | blocks[f] implies f in Hook.listed)))
+}
+
+// REQ-HK-09 止める対象がなければ（直したら・注意だけなら・ファイルが消えたら）止めない
+assert NoBlockWithoutBlocking {
+  always (Hook.out = Block implies blocking)
+}
+
+// REQ-HK-10 1 回だけ止める。止めたら stop_hook_active は true になり、新しい依頼が来るまで true のまま（次の stop は止めない）
+assert BlockOncePerPrompt {
+  always (Hook.out = Block implies Hook.active = On)
+  always (Hook.active = On implies after (Hook.active = On or Hook.fresh = On))
+}
+
+// REQ-HK-11 止める対象があり、入力が false なら、必ず止める（止め漏れがない）。止めなかった（Silent）のに入力が false なら、止める対象はなかった
+assert NoMissedBlock {
+  always ((Hook.out = Silent and Hook.input = Off) implies not blocking)
+}
+
+// REQ-HK-12 post-tool-use の出力は、編集したファイルの問題で決まる: 何も出さないのは問題が 0 件のときだけ。additionalContext だけを出すのは注意かエラー、systemMessage も出すのは承認が要る変更があるとき
+assert PostOutputMatchesWorst {
+  always (Hook.post = Quiet implies Hook.edited.worst = None)
+  always (Hook.post = ContextAndSystem implies Hook.edited.worst = Approval)
+  always (Hook.post = Context implies Hook.edited.worst in Warning + Error)
+  always (some Hook.edited implies Hook.post != NoPost)
+  always (Hook.edited.worst = None implies Hook.post = Quiet)
+  always (Hook.edited.worst = Approval implies Hook.post = ContextAndSystem)
+}
+
+check NoBlockWhenInputActive for 3 File, 8 steps
+check BlockListsBlockingFiles for 3 File, 8 steps
+check NoBlockWithoutBlocking for 3 File, 8 steps
+check BlockOncePerPrompt for 3 File, 8 steps
+check NoMissedBlock for 3 File, 8 steps
+check PostOutputMatchesWorst for 3 File, 8 steps
+
+// 満たす例: 止める → 直す → 止まらない、がありうる
+run BlockThenFix {
+  eventually (Hook.out = Block and eventually (no f: File | blocks[f] and (eventually Hook.out = Silent)))
+} for 2 File, 8 steps
+run ApprovalBlocks { eventually (Hook.out = Block and some f: File | f.worst = Approval) } for 2 File, 6 steps
+
+test expect {
+  startsClean:      { all f: File | f.worst = None } for 2 File, 3 steps is sat
+  startsIdle:       { Hook.out = Idle and Hook.active = Off } for 2 File, 3 steps is sat
+  blockOnError:     { eventually (Hook.out = Block and some f: File | f.worst = Error) } for 2 File, 5 steps is sat
+  blockOnApproval:  { eventually (Hook.out = Block and some f: File | f.worst = Approval) } for 2 File, 5 steps is sat
+  noBlockOnWarning: { eventually (Hook.out = Block and (some f: File | f.worst = Warning) and (all f: File | f.worst in None + Warning)) } for 2 File, 8 steps is unsat
+  warningOnlySilent: { eventually (Hook.out = Silent and some f: File | f.worst = Warning) } for 2 File, 6 steps is sat
+  noBlockOnActiveInput: { eventually (Hook.out = Block and Hook.input = On) } for 2 File, 8 steps is unsat
+  silentWhileActive: { eventually (Hook.out = Silent and Hook.input = On and blocking) } for 2 File, 8 steps is sat
+  fixedNoBlock:     { eventually (some f: File | f.worst = Error and eventually (f.worst = None and eventually (Hook.out = Silent and Hook.input = Off))) } for 1 File, 8 steps is sat
+  removedFileNoBlock: { eventually (Hook.out = Block and (all f: File | f.present = Off or f.worst in None + Warning)) } for 2 File, 8 steps is unsat
+  removedFileKeepsWorst: { eventually (some f: File | f.present = Off and f.worst = Error) } for 2 File, 6 steps is sat
+  secondStopSilent: { eventually (Hook.out = Block and after (Hook.out = Silent and Hook.input = On and blocking)) } for 2 File, 8 steps is sat
+  newPromptBlocksAgain: { eventually (Hook.out = Block and eventually (Hook.fresh = On and eventually Hook.out = Block)) } for 2 File, 8 steps is sat
+  approvalOnlySpec: { eventually (some f: File | f.worst = Approval and not (f in SpecFile)) } for 2 File, 8 steps is unsat
+  specWarning:      { eventually (some f: SpecFile | f.worst = Warning) } for 2 File, 8 steps is sat
+  restoredBlocksAgain: { eventually (some f: File | f.worst = Error and eventually (f.present = Off and eventually (f.present = On and eventually (Hook.out = Block)))) } for 1 File, 10 steps is sat
+  contextOnError:   { eventually (Hook.post = Context and some f: File | f.worst = Error) } for 2 File, 4 steps is sat
+  systemOnApproval: { eventually (Hook.post = ContextAndSystem and some f: File | f.worst = Approval) } for 2 File, 4 steps is sat
+  quietOnClean:     { eventually (Hook.post = Quiet and some f: File | f.worst = None) } for 2 File, 4 steps is sat
+}

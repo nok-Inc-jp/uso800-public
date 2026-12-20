@@ -1,0 +1,10 @@
+// 評価器の式の形（let の集合・let の真偽値・整数の変数を集合として使う）。解の自己検査が評価器で行われる（Round 22）
+// expect: sat, sat, sat, sat, unsat, sat, sat
+sig A { f: set A }
+run { some Int and let s = A.f | some s and s in A and some A } for 3 A, 3 bits
+run { some Int and let b = some A | b and (let c = no A.f | c or b) } for 3 A, 3 bits
+run { some x: Int | x in Int and some A } for 3 A, 3 bits
+run { some Int and all x: Int | x in Int and (let y = x | y = x) and some A } for 3 A, 3 bits
+run { some Int and some A and let s = A | no s } for 3 A, 3 bits
+run { some Int and some (let s = A.f | s + A) and some A } for 3 A, 3 bits
+run { some x: Int | some (A -> x) and some A } for 3 A, 3 bits

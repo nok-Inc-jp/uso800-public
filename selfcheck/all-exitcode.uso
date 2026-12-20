@@ -1,0 +1,39 @@
+// uso800 で uso800 を検査する（3）: `check --all` の終了コード（docs/spec/mcp-cli.md の 13 章）
+//
+// 規則: 終了コードは、各コマンドを単独で回したときの終了コードの最大値
+// （0 = 反例なし／例あり、1 = 反例あり・デッドロック・run の unsat、2 = 仕様のエラー・未対応、3 = 上限。空は 0）。
+// 実装との突き合わせは scripts/selfcheck-all-test.mjs。
+
+enum Code { C0, C1, C2, C3 }
+
+sig Cmd { code: one Code }
+sig Batch { has: set Cmd }       // 回すコマンドの集まり（ファイルのコマンドの一部・全部）
+
+// x <= y（コードの順序）
+pred le[x, y: Code] {
+  x = C0 or (x = C1 and y != C0) or (x = C2 and (y = C2 or y = C3)) or (x = C3 and y = C3)
+}
+
+// m は b の終了コードの最大値（空の b は 0）
+pred isMax[m: Code, b: Batch] {
+  (all c: b.has | le[c.code, m]) and (some b.has implies some c: b.has | c.code = m) and (no b.has implies m = C0)
+}
+
+// 最大値は 1 つに決まる（`--all` の終了コードは 1 つ）
+assert MaxUnique { all m, n: Code, b: Batch | (isMax[m, b] and isMax[n, b]) implies m = n }
+// 0 になるのは、全部が 0 のとき（空のときも）だけ。ひとつでも反例・空振りがあれば 0 にならない
+assert ZeroIffAllZero { all m: Code, b: Batch | isMax[m, b] implies (m = C0 iff (all c: b.has | c.code = C0)) }
+// コマンドを足すと最大値は減らない
+assert Monotone { all m, n: Code, a, b: Batch | (isMax[m, a] and isMax[n, b] and a.has in b.has) implies le[m, n] }
+// 2 つに分けて回して合わせても、全部をまとめて回しても同じ（max）
+assert Splittable {
+  all m, n, k: Code, a, b, z: Batch | (isMax[m, a] and isMax[n, b] and isMax[k, z] and z.has = a.has + b.has)
+    implies (le[m, k] and le[n, k] and (k = m or k = n))
+}
+
+check MaxUnique for exactly 4 Code, 3 Cmd, 3 Batch
+check ZeroIffAllZero for exactly 4 Code, 3 Cmd, 3 Batch
+check Monotone for exactly 4 Code, 3 Cmd, 3 Batch
+check Splittable for exactly 4 Code, 3 Cmd, 4 Batch
+// 空振りでない: 反例あり（1）と上限（3）が混ざると 3
+run Mixed { some b: Batch | isMax[C3, b] and (some c: b.has | c.code = C1) } for exactly 4 Code, 3 Cmd, 2 Batch

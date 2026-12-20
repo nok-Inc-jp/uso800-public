@@ -1,0 +1,10 @@
+// alloy: E02 結合（x.f はフィールド参照、関係の結合は >>）
+// expect: ok, ok, ok, ok, ok, ok, violation
+sig A { r: set A, s: set A }
+check { all x: A | x.r = x.r } for 3
+check { all x: A | x.r.r = x.r >> r } for 3
+check { all x, y: A | y in x.r iff x in y >> ~r } for 3
+check { all x: A | x.r in A } for 3
+check { r >> s in A -> A } for 3
+check { all x: A | x.r.s = x.r >> s } for 3
+check { all x: A | x.r = x.s } for 3

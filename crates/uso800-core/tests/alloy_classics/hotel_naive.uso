@@ -1,0 +1,46 @@
+// expect: violation, ok, sat
+// states: 0=4
+// known: ホテルの電子錠（問題から自分で書いた簡単な版）。オフラインの錠は、現在の鍵か、フロントが最後に発行した新しい鍵で開き、新しい鍵で開けたら錠の鍵をその鍵に替える。
+//   チェックアウトで鍵を無効にしない素朴な設計では、元の客が持っている鍵（新しい鍵のまま、または現在の鍵）で、客のいない部屋に入れてしまう（侵入者の反例あり）。
+//   最短の反例は 4 状態: チェックイン、チェックアウト、持っていた新しい鍵で入室（0 番）。2 状態で入室するだけでは違反しない
+// known: 状態が 3 個以内では起きない（1 番、範囲内で反例なし）。正規の客が入室できる（2 番）。直した版は hotel_fixed.uso（同じ範囲で反例なし）
+// 錠・鍵: room.lock = 錠が今受け付ける鍵、room.fresh = フロントが最後に発行した鍵、g.keys = 客が持つ鍵
+sig Key {}
+sig Guest { var keys: set Key, var inside: lone Room }
+sig Room { var lock: one Key, var fresh: lone Key, var occ: lone Guest }
+one sig Desk { var issued: set Key }
+
+init {
+  (all g: Guest | no g.keys and no g.inside) and (all r: Room | no r.fresh and no r.occ)
+  and (all disj r, s: Room | r.lock != s.lock) and Desk.issued = Room.lock
+}
+action checkin[g: Guest, r: Room, k: Key, d: Desk] {
+  no r.occ
+  not (k in d.issued)
+  r.occ' = g
+  r.fresh' = k
+  g.keys' = g.keys + k
+  d.issued' = d.issued + k
+}
+action checkout[g: Guest, r: Room] {
+  r.occ = g
+  r.occ' = none
+  g.inside' = none
+}
+// 鍵 k で入る。錠が受け付けるのは、現在の鍵か新しい鍵。新しい鍵で開けたら、錠の鍵を替える
+action enter[g: Guest, r: Room, k: Key] {
+  no g.inside
+  k in g.keys
+  k = r.lock or k = r.fresh
+  r.lock' = k
+  g.inside' = r
+}
+action leave[g: Guest] {
+  some g.inside
+  g.inside' = none
+}
+// 安全性: 部屋の中にいる客は、その部屋の今の客である
+pred safe { all g: Guest | some g.inside implies g.inside.occ = g }
+check { always safe } for exactly 1 Guest, exactly 1 Room, exactly 3 Key, 1 Desk, 4 steps
+check { always safe } for exactly 1 Guest, exactly 1 Room, exactly 3 Key, 1 Desk, 3 steps
+run { eventually some g: Guest | some g.inside } for exactly 1 Guest, exactly 1 Room, exactly 3 Key, 1 Desk, 3 steps

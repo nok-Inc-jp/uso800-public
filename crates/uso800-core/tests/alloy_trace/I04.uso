@@ -1,0 +1,6 @@
+// alloy: I04 オーバーフロー（既定は「その解は満たさない」）
+// expect: ok, ok, unsat
+sig A {}
+check { plus[7, 1] = -8 } for 4 bits      // 7 + 1 は桁あふれするので、その解は数えない
+check { plus[7, 1] > 0 } for 4 bits
+run { plus[7, 1] = -8 } for 4 bits

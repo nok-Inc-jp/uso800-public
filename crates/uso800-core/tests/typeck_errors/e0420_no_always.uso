@@ -1,0 +1,4 @@
+// expect: E0420
+sig A { var f: set A }
+assert NoAlways { all a: A | no a.f }
+check inductive NoAlways for 2

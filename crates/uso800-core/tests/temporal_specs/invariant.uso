@@ -1,0 +1,11 @@
+// expect: ok, unsat, ok, unsat
+// invariant は全状態で成り立つ
+enum B { X, Y }
+one sig S { var v: one B }
+
+invariant Stays { S.v = X }
+
+check { always S.v = X } for 3 steps
+run { eventually S.v = Y } for 3 steps
+check { S.v = X } for 1 steps
+run { after S.v = Y } for 2 steps

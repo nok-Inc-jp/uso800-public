@@ -1,0 +1,2316 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>uso800 — 仕様の嘘を探す</title>
+<style>
+:root {
+  --bg: #f6f6f3;
+  --surface: #ffffff;
+  --text: #1d1f23;
+  --muted: #5a616c;
+  --border: #d5d8de;
+  --accent: #2354c6;
+  --accent-fg: #ffffff;
+  --danger: #b3261e;
+  --ok: #17692f;
+  --warn: #8a5a00;
+  --hl: #d4232a;
+  --edge: #5f6673;
+  --code-bg: #f0f1f4;
+  --sel: #fff3b0;
+  --c0: #cfe0ff; --c1: #cdeed3; --c2: #ffe2b0; --c3: #f1cdee;
+  --c4: #cdecec; --c5: #f6cccc; --c6: #e3e3a6; --c7: #d8d2f4;
+  --cs: #3b4350;
+  --cmix: 0%; --emix: 0%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14161a;
+    --surface: #1d2026;
+    --text: #e6e7ea;
+    --muted: #a0a7b3;
+    --border: #363b45;
+    --accent: #8aa9ff;
+    --accent-fg: #0c1220;
+    --danger: #ff8a80;
+    --ok: #6fdc8c;
+    --warn: #ecb958;
+    --hl: #ff6b6b;
+    --edge: #a0a7b3;
+    --code-bg: #262a32;
+    --sel: #5a4f00;
+    --c0: #2c4478; --c1: #28553a; --c2: #6a4a1a; --c3: #5a2f58;
+    --c4: #235556; --c5: #6b2f2f; --c6: #56561f; --c7: #413a73;
+    --cs: #c9ced8;
+    --cmix: 65%; --emix: 35%;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14161a; --surface: #1d2026; --text: #e6e7ea; --muted: #a0a7b3; --border: #363b45;
+  --accent: #8aa9ff; --accent-fg: #0c1220; --danger: #ff8a80; --ok: #6fdc8c; --warn: #ecb958;
+  --hl: #ff6b6b; --edge: #a0a7b3; --code-bg: #262a32; --sel: #5a4f00;
+  --c0: #2c4478; --c1: #28553a; --c2: #6a4a1a; --c3: #5a2f58;
+  --c4: #235556; --c5: #6b2f2f; --c6: #56561f; --c7: #413a73; --cs: #c9ced8;
+  --cmix: 65%; --emix: 35%;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.6 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+}
+code, pre, textarea, .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Noto Sans Mono CJK JP", monospace; }
+header.site { padding: 16px; max-width: 1280px; margin: 0 auto; }
+header.site h1 { margin: 0; font-size: 1.35rem; letter-spacing: .02em; }
+header.site p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 0 16px 32px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+@media (min-width: 960px) {
+  main { grid-template-columns: minmax(340px, 5fr) minmax(0, 7fr); align-items: start; }
+  .editor-pane { position: sticky; top: 12px; }
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  min-width: 0;
+}
+h2 { font-size: 1rem; margin: 0 0 8px; }
+h3 { font-size: .95rem; margin: 14px 0 6px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row + .row { margin-top: 8px; }
+button, select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 12px;
+  min-height: 36px;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+select { max-width: 100%; }
+textarea#src {
+  width: 100%;
+  min-height: 340px;
+  height: 52vh;
+  resize: vertical;
+  font-size: 13px;
+  line-height: 1.55;
+  background: var(--code-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 10px;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+button.stop { background: var(--danger); color: #fff; border-color: var(--danger); font-weight: 600; }
+:root[data-theme="dark"] button.stop { color: #1a0a09; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button.stop { color: #1a0a09; } }
+.run-status { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: .9rem; color: var(--muted); }
+.run-status[hidden], button[hidden] { display: none; }
+.spin { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.9s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.status-line { margin-top: 8px; font-size: .85rem; color: var(--muted); }
+.status-line.bad { color: var(--danger); }
+.status-line.good { color: var(--ok); }
+
+/* 結果 */
+.result { margin-bottom: 16px; }
+.result > header { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; margin-bottom: 8px; }
+.result > header h2 { margin: 0; font-size: 1.05rem; }
+.badge {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  font-weight: 700;
+  font-size: .85rem;
+}
+.st-violation, .st-deadlock, .st-internal_error { color: var(--danger); }
+.st-ok { color: var(--ok); }
+.st-sat { color: var(--accent); }
+.st-unsat, .st-unsupported, .st-timeout, .st-resource_limit { color: var(--warn); }
+.hint { margin: 6px 0; padding: 8px 10px; border-left: 4px solid var(--danger); background: var(--code-bg); border-radius: 0 6px 6px 0; }
+.bounds { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.chip {
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--code-bg);
+  font-size: .85rem;
+  white-space: nowrap;
+}
+.chip.added { border-color: var(--hl); border-width: 2px; font-weight: 700; }
+.chip.removed { border-color: var(--hl); border-style: dashed; text-decoration: line-through; opacity: .85; }
+.note { font-size: .85rem; color: var(--muted); margin: 4px 0; }
+.diag { list-style: none; margin: 6px 0; padding: 0; }
+.diag li { border: 1px solid var(--border); border-left-width: 4px; border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
+.diag li.error { border-left-color: var(--danger); }
+.diag li.warning { border-left-color: var(--warn); }
+.diag li.info { border-left-color: var(--accent); }
+.diag .pos { font-weight: 700; margin-right: 6px; }
+.diag .src { margin: 4px 0 0; padding: 3px 6px; background: var(--code-bg); border-radius: 4px; overflow-x: auto; font-size: 12.5px; white-space: pre; }
+.diag mark { background: var(--sel); color: var(--text); border-bottom: 2px solid var(--danger); }
+.jump { cursor: pointer; text-decoration: underline dotted; background: none; border: 0; padding: 0; min-height: 0; color: inherit; font: inherit; text-align: left; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { border-bottom: 1px solid var(--border); padding: 4px 8px; text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+td .chip { margin: 1px 2px 1px 0; }
+.dot { display: inline-block; width: .8em; height: .8em; border-radius: 3px; margin-right: 4px; border: 1px solid var(--cs); vertical-align: -1px; }
+ul.core { margin: 4px 0 8px; padding-left: 1.2em; }
+
+/* 図 */
+.graph-wrap { overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+svg.graph { display: block; width: 100%; height: auto; max-height: 80vh; user-select: none; -webkit-user-select: none; }
+svg.graph .bg { cursor: grab; }
+svg.graph.panning .bg { cursor: grabbing; }
+.graph-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.graph-tools button { min-height: 32px; padding: 2px 10px; }
+.node { cursor: grab; touch-action: none; }
+.node.dragging { cursor: grabbing; }
+.node.dragging rect, .node.dragging ellipse, .node.dragging polygon { stroke: var(--accent); stroke-width: 2.4; }
+svg.graph text { font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif; fill: var(--text); }
+.node rect, .node ellipse, .node polygon { stroke: var(--cs); stroke-width: 1.4; }
+.node.faded { opacity: .35; }
+.node.faded rect, .node.faded ellipse, .node.faded polygon { stroke-dasharray: 4 3; }
+.node .t1 { font-size: 13px; font-weight: 700; text-anchor: middle; }
+.node .t2 { font-size: 10px; text-anchor: middle; fill: var(--muted); }
+.node.enum .t1 { font-size: 11px; font-weight: 600; }
+.node .t3 { font-size: 10px; text-anchor: middle; }
+.node .t3.added { fill: var(--hl) !important; font-weight: 700; }
+/* テーマで #rrggbb の色をつけた原子: 明るい表示では塗りの明るさで黒か白の字、暗い表示では塗りを暗くして明るい字 */
+.node.custom .t1, .node.custom .t2, .node.custom .t3 { fill: var(--nt-l); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .node.custom text { fill: var(--text); } }
+:root[data-theme="dark"] .node.custom text { fill: var(--text); }
+.edge.custom path { stroke: color-mix(in srgb, var(--ec), var(--text) var(--emix)); }
+.edge.custom text { fill: color-mix(in srgb, var(--ec), var(--text) var(--emix)); }
+.s0 { fill: var(--c0); } .s1 { fill: var(--c1); } .s2 { fill: var(--c2); } .s3 { fill: var(--c3); }
+.s4 { fill: var(--c4); } .s5 { fill: var(--c5); } .s6 { fill: var(--c6); } .s7 { fill: var(--c7); }
+.edge path { fill: none; stroke: var(--edge); stroke-width: 1.4; }
+.edge text { font-size: 11px; text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; fill: var(--edge); }
+.edge.added path { stroke: var(--hl); stroke-width: 3; }
+.edge.added text { fill: var(--hl); font-weight: 700; }
+.edge.removed path { stroke: var(--hl); stroke-width: 1.4; stroke-dasharray: 5 4; opacity: .75; }
+.edge.removed text { fill: var(--hl); opacity: .85; }
+.arrow-norm { fill: var(--edge); }
+.arrow-hl { fill: var(--hl); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0; font-size: .85rem; }
+
+/* 射影・図の設定 */
+.proj-bar { margin: 6px 0; }
+.proj-bar select { min-height: 32px; padding: 2px 8px; }
+.proj-bar button { min-height: 32px; padding: 2px 10px; }
+.proj-bar [hidden] { display: none; }
+.theme-panel { margin-bottom: 16px; }
+.theme-panel > summary { cursor: pointer; font-weight: 600; }
+.theme-panel input[type="text"], .theme-panel textarea {
+  font: inherit; color: var(--text); background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 3px 7px; min-width: 0; width: 100%;
+}
+.theme-panel input[type="color"] { width: 36px; height: 30px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); vertical-align: middle; }
+.theme-panel textarea { min-height: 150px; font-size: 12.5px; white-space: pre; }
+.theme-panel td, .theme-panel th { vertical-align: middle; }
+.theme-panel select { min-height: 30px; padding: 2px 6px; }
+.theme-panel .colorctl { display: inline-flex; gap: 4px; align-items: center; }
+.theme-msg { font-size: .88rem; margin: 6px 0; }
+.theme-msg.bad { color: var(--danger); }
+.theme-msg.good { color: var(--ok); }
+.theme-msg ul { margin: 2px 0; padding-left: 1.2em; }
+
+
+/* 探索の操作 */
+.explore { margin: 10px 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--code-bg); }
+.explore h3 { margin: 0 0 6px; }
+.explore .explore-row { margin: 0; }
+.explore button { white-space: normal; text-align: left; max-width: 100%; }
+.explore button.explore-btn[data-done="1"] { text-decoration: line-through; }
+.explore-line { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.explore-line[hidden] { display: none; }
+.explore-status { margin: 0; min-height: 1.4em; color: var(--muted); }
+.explore-status.good { color: var(--ok); }
+.explore-status.bad { color: var(--danger); }
+.explore-trail { margin: 4px 0 0; }
+.chip.explore-chip { border-color: var(--accent); }
+/* トレース */
+.stepper { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.stepper .pill { min-width: 36px; padding: 2px 8px; min-height: 32px; position: relative; }
+.stepper .pill[aria-current="step"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 700; }
+.stepper .pill.loop::after { content: "↻"; margin-left: 3px; color: var(--warn); font-weight: 700; }
+.stepper .pill[aria-current="step"].loop::after { color: var(--accent-fg); }
+.stepinfo { margin: 6px 0; }
+.action { font-weight: 700; }
+.loopnote { font-size: .88rem; padding: 4px 10px; border: 1px dashed var(--warn); border-radius: 6px; margin: 6px 0; }
+.subterm-true { color: var(--ok); font-weight: 700; }
+.subterm-false { color: var(--danger); font-weight: 700; }
+details.raw { margin-top: 12px; }
+details.raw pre { max-height: 360px; overflow: auto; background: var(--code-bg); padding: 8px; border-radius: 6px; font-size: 12px; }
+.empty { padding: 28px 8px; text-align: center; color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 520px) {
+  body { font-size: 14.5px; }
+  textarea#src { min-height: 260px; height: 40vh; }
+  .result { padding: 10px; }
+}
+</style>
+</head>
+<body>
+<header class="site">
+  <h1>uso800（嘘八百）</h1>
+  <p>仕様の「嘘」（矛盾や反例）を、ブラウザの中だけで探します。仕様はどこにも送られません。</p>
+</header>
+<main>
+  <section class="card editor-pane" aria-labelledby="h-spec">
+    <h2 id="h-spec">仕様</h2>
+    <div class="row" role="group" aria-label="例を読み込む">
+      <span class="muted small">例:</span>
+      <button type="button" id="ex-perm" data-example="perm.uso">perm.uso（権限の仕様）</button>
+      <button type="button" id="ex-order" data-example="order.uso">order.uso（注文の状態遷移）</button>
+    </div>
+    <div class="row">
+      <label for="src" class="sr-only">仕様のソース</label>
+    </div>
+    <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="仕様のソース"></textarea>
+    <div class="status-line" id="spec-status" role="status">wasm を読み込んでいます…</div>
+    <div id="spec-diags"></div>
+    <div class="row">
+      <label for="cmd" class="muted small">コマンド</label>
+      <select id="cmd" aria-label="コマンド"><option value="all">すべてのコマンド</option></select>
+      <button type="button" id="run" class="primary" disabled>実行</button>
+      <button type="button" id="stop" class="stop" hidden>止める</button>
+    </div>
+    <div class="run-status" id="run-status" role="status" aria-live="polite" hidden>
+      <span class="spin" aria-hidden="true"></span><span id="run-status-text"></span>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-result" aria-live="polite">
+    <h2 id="h-result" class="sr-only">結果</h2>
+    <details class="card theme-panel" id="theme-panel">
+      <summary>図の設定（テーマ）</summary>
+      <p class="note">sig ごとの色・形・表示名・ラベル・非表示と、フィールド（関係）を辺で見せるか原子の属性で見せるかを決めます。
+        設定はこのブラウザの中（localStorage）にだけ保存され、外には送られません。下の JSON は <code>uso800 dot --theme FILE</code> でもそのまま使えます。</p>
+      <div id="theme-form"></div>
+      <h3>JSON</h3>
+      <textarea id="theme-json" spellcheck="false" aria-label="テーマの JSON" placeholder='{ "sigs": { "Order": { "color": "c2", "shape": "hexagon" } } }'></textarea>
+      <div class="row">
+        <button type="button" id="theme-apply">JSON を適用</button>
+        <button type="button" id="theme-sample">書き方の例</button>
+        <button type="button" id="theme-save">ファイルに書き出す</button>
+        <button type="button" id="theme-reset">初期化</button>
+      </div>
+      <div class="theme-msg" id="theme-msg" role="status"></div>
+    </details>
+    <div id="result"><div class="card empty">仕様を選んで「実行」を押すと、ここに結果が出ます。</div></div>
+  </section>
+</main>
+
+<script type="application/json" id="examples">{"perm.uso":"// 権限の仕様（構造の検証）\n// ユーザーはロールを持ち、ロールは権限を与える。\n\nsig Perm {}\n\nsig Role {\n  grants: set Perm,\n  parent: lone Role,           // 親ロールの権限を受け継ぐ\n}\n\nabstract sig User {\n  roles: set Role,\n}\nsig Staff extends User {}\none sig Admin extends User {}\n\nenum Level { Public, Internal, Secret }\n\nsig Doc {\n  level: one Level,\n  readable: set Perm,          // この文書を読める権限\n}\n\ninvariant NoRoleCycle {\n  no r: Role | r in r >> ^parent  // ロールの継承は循環しない\n}\n\n// ロールが持つ権限（親から受け継いだぶんも含む）\nfun effective[r: set Role]: set Perm { r >> *parent >> grants }\n\nfun perms[u: User]: set Perm { effective[u.roles] }\n\npred canRead[u: User, d: Doc] { some perms[u] & d.readable }\n\ninvariant AdminHasAll {\n  all p: Perm | p in perms[Admin]\n}\n\ninvariant SecretNeedsPerm {\n  all d: Doc | d.level = Secret implies some d.readable\n}\n\n// 嘘かもしれない仕様: 「Staff は Secret の文書を読めない」\nassert StaffCannotReadSecret {\n  all s: Staff, d: Doc | d.level = Secret implies not canRead[s, d]\n}\n\ncheck StaffCannotReadSecret for 4, 3 bits\nrun { some s: Staff, d: Doc | canRead[s, d] } for 3\n\ntest expect {\n  adminReadsEverything: { all d: Doc | some d.readable implies canRead[Admin, d] } for 4 is theorem\n  cycleImpossible:      { some r: Role | r in r >> ^parent } for 4 is unsat\n}\n","order.uso":"// 注文の状態遷移（振る舞いの検証）\n\nenum Status { Unpaid, Paid, Shipped, Cancelled }\n\nsig Item {}\n\nsig Order {\n  items: some Item,\n  var status: one Status,\n  var refunded: lone Order,    // 返金済みなら自分自身を指す（簡略化）\n}\n\ninit {\n  all o: Order | o.status = Unpaid and no o.refunded\n}\n\naction pay[o: Order] {\n  o.status = Unpaid\n  o.status' = Paid\n}\n\naction ship[o: Order] {\n  o.status = Paid\n  o.status' = Shipped\n}\n\naction cancel[o: Order] {\n  o.status in Unpaid + Paid\n  o.status' = Cancelled\n}\n\naction refund[o: Order] {\n  o.status = Cancelled\n  no o.refunded\n  o.refunded' = o              // status は触れていないので変わらない\n}\n\n// 出荷した注文がキャンセルされることはない\nassert ShippedIsFinal {\n  always all o: Order | o.status = Shipped implies always o.status = Shipped\n}\n\n// 嘘かもしれない仕様: 「注文はいつか必ず出荷される」\n// キャンセルできるうえ、何も起きないステップ（stuttering）も許すので反例が出るはず\nassert EveryOrderShips {\n  all o: Order | eventually o.status = Shipped\n}\n\ncheck ShippedIsFinal for 3 Order, 2 Item, 10 steps\ncheck EveryOrderShips for 2 Order, 1 Item, 6 steps\ncheck deadlock for 2 Order, 1 Item, 8 steps     // すべて出荷・返金済みになると何もできない\nrun { some o: Order | eventually o.status = Shipped } for 2, 5 steps\n"}</script>
+<script type="text/plain" id="worker-src">
+// uso800 の検査を、画面とは別のスレッドで行う Web Worker（index.html の中に文字列として入っていて、Blob から作る）。
+// 仕様の文字列は postMessage でこの Worker に渡すだけで、ブラウザの外には出ない。
+let uso = null;
+let initP = null;
+self.onmessage = (ev) => {
+  const m = ev.data;
+  if (m.type === 'init') {
+    initP = (async () => {
+      const { load } = await import(m.moduleUrl);
+      uso = await load(m.wasmUrl);
+      self.postMessage({ type: 'ready' });
+    })().catch((e) => { self.postMessage({ type: 'init-error', error: String((e && e.message) || e) }); throw e; });
+  } else if (m.type === 'check' || m.type === 'explore') {
+    (async () => {
+      try {
+        await initP;
+        const result = m.type === 'check' ? await uso.check(m.src, m.cmd) : await uso.explore(m.src, m.req);
+        self.postMessage({ type: 'result', id: m.id, result });
+      } catch (e) {
+        self.postMessage({ type: 'error', id: m.id, error: String((e && e.message) || e) });
+      }
+    })();
+  }
+};
+</script>
+<script type="module">
+import { load } from './uso800.mjs';
+
+const EXAMPLES = JSON.parse(document.getElementById('examples').textContent);
+const $ = (id) => document.getElementById(id);
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+/** DOM を作る（文字列は textContent に入れるので、仕様の中身がマークアップとして解釈されることはない）。 */
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  add(e, kids);
+  return e;
+}
+function s(tag, props, ...kids) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    e.setAttribute(k, v);
+  }
+  add(e, kids);
+  return e;
+}
+/** 子をまるごと入れ替える（配列も受け付ける）。 */
+function fill(e, ...kids) {
+  e.replaceChildren();
+  add(e, kids);
+}
+function add(e, kids) {
+  for (const k of kids.flat(Infinity)) {
+    if (k === null || k === undefined || k === false) continue;
+    e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  }
+}
+
+// ---------- 状態 ----------
+let uso = null;
+let lastText = '';
+
+// ---------- 仕様の入力・コマンド一覧 ----------
+const srcEl = $('src');
+const cmdEl = $('cmd');
+const runEl = $('run');
+
+function setExample(name) {
+  srcEl.value = EXAMPLES[name] ?? '';
+  refreshCommands();
+}
+document.querySelectorAll('[data-example]').forEach((b) =>
+  b.addEventListener('click', () => setExample(b.dataset.example)));
+
+let timer = 0;
+srcEl.addEventListener('input', () => {
+  clearTimeout(timer);
+  timer = setTimeout(refreshCommands, 250);
+});
+
+function commandLabel(c) {
+  return `${c.index}: ${c.kind} ${c.name ?? '（無名）'}`;
+}
+
+async function refreshCommands() {
+  if (!uso) return;
+  const text = srcEl.value;
+  const r = await uso.commands(text);
+  const prev = cmdEl.value;
+  cmdEl.replaceChildren(h('option', { value: 'all' }, 'すべてのコマンド'));
+  for (const c of r.commands) cmdEl.append(h('option', { value: String(c.index) }, commandLabel(c)));
+  if ([...cmdEl.options].some((o) => o.value === prev)) cmdEl.value = prev;
+  const st = $('spec-status');
+  const errs = r.diagnostics.filter((d) => d.severity === 'error');
+  if (r.ok) {
+    st.textContent = `構文・型: OK（コマンド ${r.commands.length} 個）`;
+    st.className = 'status-line good';
+  } else {
+    st.textContent = `構文・型: エラー ${errs.length} 件`;
+    st.className = 'status-line bad';
+  }
+  fill($("spec-diags"), errs.length ? diagnosticsList(errs, text) : null);
+  lastText = text;
+  runEl.disabled = false;
+}
+
+// ---------- 診断 ----------
+const SEV = { error: 'エラー', warning: '警告', info: '情報' };
+
+/** 診断の位置（行・桁）の文字列。 */
+function posText(span) {
+  return span ? `${span.line}行 ${span.col}桁` : '';
+}
+
+/** 行・桁（1 始まり）から、textarea の文字位置を求めてそこを選択する。 */
+function jumpTo(span) {
+  if (!span) return;
+  const text = srcEl.value;
+  const lines = text.split('\n');
+  const offset = (line, col) => {
+    let o = 0;
+    for (let i = 0; i < line - 1 && i < lines.length; i++) o += lines[i].length + 1;
+    return o + Math.max(0, col - 1);
+  };
+  const a = offset(span.line, span.col);
+  const b = Math.max(a, offset(span.end_line ?? span.line, (span.end_col ?? span.col) + 1));
+  srcEl.focus();
+  srcEl.setSelectionRange(a, Math.min(b, text.length));
+  const lh = parseFloat(getComputedStyle(srcEl).lineHeight) || 20;
+  srcEl.scrollTop = Math.max(0, (span.line - 3) * lh);
+}
+
+function diagnosticsList(ds, text) {
+  const lines = text.split('\n');
+  return h('ul', { class: 'diag' }, ds.map((d) => {
+    const sp = d.span;
+    let excerpt = null;
+    if (sp && lines[sp.line - 1] !== undefined) {
+      const ln = lines[sp.line - 1];
+      const a = Math.max(0, sp.col - 1);
+      const b = sp.end_line === sp.line ? Math.max(a + 1, sp.end_col) : ln.length;
+      excerpt = h('div', { class: 'src mono' }, ln.slice(0, a), h('mark', null, ln.slice(a, b) || ' '), ln.slice(b));
+    }
+    return h('li', { class: d.severity },
+      h('span', { class: 'pos' }, sp ? h('button', { type: 'button', class: 'jump', onclick: () => jumpTo(sp), title: '入力欄のこの位置へ' }, posText(sp)) : ''),
+      h('span', { class: 'chip' }, `${SEV[d.severity] ?? d.severity} ${d.code}`), ' ',
+      d.message,
+      d.expected || d.found ? h('div', { class: 'note' }, [d.expected ? `期待: ${d.expected}` : '', d.found ? `  実際: ${d.found}` : ''].join('')) : null,
+      excerpt);
+  }));
+}
+
+// ---------- 結果の表示 ----------
+const STATUS_TEXT = {
+  ok: '反例なし（このスコープでは）',
+  violation: '反例あり',
+  sat: '例あり',
+  unsat: '例なし（このスコープでは）',
+  deadlock: '行き詰まりあり',
+  syntax_error: '構文エラー',
+  type_error: '型エラー',
+  timeout: '時間切れ',
+  resource_limit: '資源の上限',
+  unsupported: '未対応の機能',
+  internal_error: '内部エラー',
+};
+
+// ---------- 検査の実行（Web Worker） ----------
+// wasm の呼び出しは同期で止められないので、検査は Worker の中で行う。止めるときは Worker ごと捨てて作り直す。
+const WORKER_SRC = document.getElementById('worker-src').textContent;
+const runner = {
+  worker: null,
+  seq: 0,
+  pending: null, // { id, resolve, reject }
+  ok: false, // Worker が使えるか
+  start() {
+    try {
+      const url = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }));
+      const w = new Worker(url);
+      URL.revokeObjectURL(url);
+      w.onmessage = (ev) => {
+        const m = ev.data;
+        const p = this.pending;
+        if (m.type === 'result' && p && p.id === m.id) { this.pending = null; p.resolve(m.result); }
+        else if (m.type === 'error' && p && p.id === m.id) { this.pending = null; p.reject(new Error(m.error)); }
+        else if (m.type === 'init-error') {
+          // Worker の中で wasm を読めなかった。以後はメインスレッドで実行する
+          this.ok = false;
+          document.documentElement.dataset.worker = '0';
+          if (p) { this.pending = null; p.reject(new Error(m.error)); }
+        }
+      };
+      w.onerror = () => {
+        this.ok = false;
+        document.documentElement.dataset.worker = '0';
+        const p = this.pending;
+        if (p) { this.pending = null; p.reject(new Error('Worker が失敗しました')); }
+      };
+      w.postMessage({
+        type: 'init',
+        moduleUrl: new URL('./uso800.mjs', location.href).href,
+        wasmUrl: new URL('./uso800.wasm', location.href).href,
+      });
+      this.worker = w;
+      this.ok = true;
+      document.documentElement.dataset.worker = '1';
+    } catch {
+      this.worker = null;
+      this.ok = false;
+      document.documentElement.dataset.worker = '0';
+    }
+  },
+  check(text, idx) {
+    return this.request({ type: 'check', src: text, cmd: idx === undefined ? null : idx });
+  },
+  /** 探索の操作（fork・new init・new config・new trace）。`req` は `uso.explore` の要求。 */
+  explore(text, req) {
+    return this.request({ type: 'explore', src: text, req });
+  },
+  request(msg) {
+    const id = ++this.seq;
+    return new Promise((resolve, reject) => {
+      this.pending = { id, resolve, reject };
+      this.worker.postMessage({ ...msg, id });
+    });
+  },
+  /** 実行中の検査を止める（Worker を捨てて、次のために作り直す）。 */
+  cancel() {
+    const p = this.pending;
+    this.pending = null;
+    if (this.worker) this.worker.terminate();
+    this.worker = null;
+    this.start();
+    if (p) p.reject(new Error('cancelled'));
+  },
+};
+runner.start();
+
+const stopEl = $('stop');
+const runStatusEl = $('run-status');
+const runStatusText = $('run-status-text');
+let running = false;
+
+runEl.addEventListener('click', async () => {
+  if (!uso || running || exploring) return;
+  const text = srcEl.value;
+  const idx = cmdEl.value === 'all' ? undefined : Number(cmdEl.value);
+  running = true;
+  document.documentElement.dataset.running = '1';
+  runEl.disabled = true;
+  runEl.textContent = '実行中…';
+  const useWorker = runner.ok && runner.worker;
+  stopEl.hidden = !useWorker; // メインスレッドで実行するときは止められない
+  runStatusEl.hidden = false;
+  const t0 = performance.now();
+  const tick = () => {
+    const sec = (performance.now() - t0) / 1000;
+    runStatusText.textContent = useWorker
+      ? `調べています… ${sec.toFixed(1)} 秒（別スレッドで実行中。画面は動かせます。「止める」で中断できます）`
+      : `調べています… （この環境では Web Worker を使えないので、画面が固まることがあります）`;
+  };
+  tick();
+  const timerId = setInterval(tick, 100);
+  $('result').replaceChildren(h('div', { class: 'card empty' }, '調べています…'));
+  // 「実行中」を先に描画させる
+  await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+  let r;
+  let where = 'Web Worker';
+  try {
+    if (useWorker) {
+      r = await runner.check(text, idx);
+    } else {
+      where = 'メインスレッド';
+      r = await uso.check(text, idx);
+    }
+  } catch (e) {
+    clearInterval(timerId);
+    finishRun();
+    if (String(e && e.message) === 'cancelled') {
+      const sec = ((performance.now() - t0) / 1000).toFixed(1);
+      $('result').replaceChildren(h('div', { class: 'card empty', 'data-status': 'cancelled' },
+        `止めました（${sec} 秒で中断）。スコープ・stepsを小さくして、もう一度実行してみてください。`));
+    } else {
+      $('result').replaceChildren(h('div', { class: 'card' }, h('p', { class: 'status-line bad' }, `実行に失敗しました: ${e.message ?? e}`)));
+    }
+    return;
+  }
+  clearInterval(timerId);
+  const ms = Math.round(performance.now() - t0);
+  renderAll(r, text, ms, where);
+  finishRun();
+});
+
+function finishRun() {
+  running = false;
+  delete document.documentElement.dataset.running;
+  runEl.disabled = false;
+  runEl.textContent = '実行';
+  stopEl.hidden = true;
+  runStatusEl.hidden = true;
+}
+
+stopEl.addEventListener('click', () => {
+  if (running && runner.ok) runner.cancel();
+});
+
+function renderAll(r, text, ms, where) {
+  const root = $('result');
+  root.replaceChildren();
+  graphViews.clear();
+  themeModel.sigs.clear();
+  themeModel.fields.clear();
+  const list = Array.isArray(r) ? r : [r];
+  if (list.length === 0) {
+    root.append(h('div', { class: 'card empty' }, '実行できるコマンドがありません。'));
+    return;
+  }
+  for (const item of list) {
+    if (item.status === undefined) {
+      // 仕様の診断（構文・型）か、実行時のエラー
+      root.append(h('article', { class: 'card result', 'data-status': 'spec_error' },
+        h('header', null, h('span', { class: 'badge st-violation' }, '仕様にエラーがあります')),
+        item.error ? h('p', null, item.error) : null,
+        diagnosticsList(item.diagnostics ?? [], text)));
+    } else {
+      root.append(renderResultTracked(item, text, null));
+    }
+  }
+  root.append(h('p', { class: 'note' }, `ブラウザでの実行時間: ${ms} ms（wasm・${where}）`));
+  renderThemeForm();
+}
+
+function boundsView(b) {
+  const chips = Object.entries(b.scopes).map(([k, v]) =>
+    h('span', { class: 'chip' }, `${k} ${v}`, b.exact.includes(k) ? '（ちょうど）' : ''));
+  if (b.steps !== null && b.steps !== undefined) chips.push(h('span', { class: 'chip' }, `${b.steps} steps`));
+  chips.push(h('span', { class: 'chip' }, `整数 ${b.bits} bits`));
+  if (b.seq !== null && b.seq !== undefined) chips.push(h('span', { class: 'chip' }, `${b.seq} seq`));
+  return h('div', null,
+    h('div', { class: 'bounds' }, h('strong', null, 'スコープ'), chips),
+    h('div', { class: 'note' }, b.complete
+      ? 'スコープの外も含めて確かめました。'
+      : '有界の検査です。このスコープより大きいインスタンスは調べていません。'));
+}
+
+// `check inductive`（帰納性の検査）の結果は、ステータスの言い方が違う
+const INDUCTIVE_STATUS_TEXT = {
+  ok: 'スコープの中で帰納的',
+  violation: '帰納的でない（CTI あり）',
+};
+
+function renderResult(r, text, ex) {
+  const card = h('article', { class: 'card result', 'data-status': r.status });
+  const inductive = r.result?.inductive ?? null;
+  const cmdName = `${r.command.kind}${inductive ? ' inductive' : ''} ${r.command.name ?? ''}`.trim();
+  ex ??= explorable(r) ? newExplore(r, text) : null;
+  if (ex) ex.card = card;
+  card.append(h('header', null,
+    h('span', { class: `badge st-${r.status}` }, (inductive && INDUCTIVE_STATUS_TEXT[r.status]) || STATUS_TEXT[r.status] || r.status),
+    h('h2', null, cmdName),
+    r.solution ? h('span', { class: 'chip' }, `${r.solution.index} / ${r.solution.of_requested} 番目のインスタンス`) : null,
+    ex && ex.chain.length ? h('span', { class: 'chip explore-chip', 'data-testid': 'explore-chip' }, '探索で見つけた別のインスタンス') : null));
+  const body = r.result;
+  if (body?.violation) {
+    card.append(h('div', { class: 'hint' },
+      h('div', null, h('strong', null, '破れた性質: '), body.violation.property,
+        body.violation.span ? [' ', h('button', { type: 'button', class: 'jump', onclick: () => jumpTo(body.violation.span) }, `(${posText(body.violation.span)})`)] : null),
+      body.violation.hint ? h('div', null, body.violation.hint) : null));
+  }
+  if (inductive && r.status === 'violation') {
+    card.append(h('p', { class: 'note' }, inductive.phase === 'base'
+      ? 'base: init を満たす状態で性質が破れています。性質そのものが成り立たないのかもしれません。'
+      : 'step: 性質を満たす状態から 1 回の遷移で破れました。帰納的でないことは嘘（反例）とは限りません。性質を強めると帰納的になることがあります（その状態は到達できないかもしれません）。'));
+  }
+  card.append(boundsView(r.bounds));
+  const diags = r.diagnostics ?? [];
+  const vacuous = diags.some((d) => d.code === 'E0331');
+  if (vacuous) {
+    card.append(h('div', { class: 'hint', role: 'alert' }, h('strong', null, '空振りの警告: '),
+      '前提だけで矛盾しているので、このコマンドは何も確かめていません。'));
+  }
+  if (diags.length) card.append(diagnosticsList(diags, text));
+  if (ex) card.append(exploreSection(ex));
+  if (body?.trace) card.append(traceView(body.trace, body.violation, inductive, ex ? { initial: ex.k, onState: ex.setK, proj: ex.proj } : {}));
+  else if (body?.instance) card.append(instanceView(body.instance, body.violation, ex ? { proj: ex.proj } : {}));
+  if (body?.core) card.append(coreView(body.core, r.status));
+  else if (r.status === 'ok' || r.status === 'unsat') {
+    card.append(h('p', { class: 'note' }, 'unsat core（矛盾の原因）は返りませんでした。'));
+  }
+  if (r.status === 'ok') {
+    card.append(h('p', { class: 'note' }, inductive
+      ? `base（init なら P）と step（P を満たす状態から 1 回遷移しても P）の両方で CTI が見つかりませんでした。このスコープの外でも帰納的であることの証明ではありません。`
+      : '反例が見つからなかったことは、このスコープの外でも成り立つことの証明ではありません。'));
+  }
+  card.append(rawView(r));
+  return card;
+}
+
+// ---------- 探索の操作（Round 20。fork・new init・new config・new trace） ----------
+// 前の解（アンカー）のどこを変えるかを選んで、別の解を探す。wasm の `explore`（CLI の `--fork`・`--new` と同じ結果）を、検査と同じ Worker で動かす。
+// 探索で見つけた解からさらに探せる（`via`: 元の解から順に「op で探した pick 番目の解」をたどる）。同じボタンをもう一度押すと、次の別の解になる。
+const EXPLORE_LABEL = {
+  fork: (k) => `fork ${k}`,
+  new_init: () => 'new init',
+  new_config: () => 'new config',
+  new_trace: () => 'new trace',
+};
+const exploreStepText = (st) => `${EXPLORE_LABEL[st.op](st.k)}（${st.pick} 番目）`;
+let exploring = false;
+
+/** 探索のボタンを出せる結果か（解があり、通常の `check`・`run` で、無界の検査・帰納性の検査でないもの）。 */
+function explorable(r) {
+  return (r.status === 'violation' || r.status === 'sat')
+    && (r.command?.kind === 'check' || r.command?.kind === 'run')
+    && r.command.index !== null && r.command.index !== undefined
+    && !r.result?.inductive && !r.bounds?.steps_unbounded
+    && !!(r.result?.trace || r.result?.instance);
+}
+
+function newExplore(r, text) {
+  return {
+    base: r, // 元の解（コマンドの最初の解）
+    text, // 結果を出したときの仕様（入力欄が書き換わっても、これで探す）
+    cmd: r.command.index,
+    chain: [], // 元の解からいまの解までの探索の道筋 [{op, k, pick}]
+    cur: r,
+    temporal: !!r.result?.trace,
+    k: 0, // いま見ている状態（fork の K）
+    limit: new Map(), // 「元の解の道筋 + 操作」ごとの、見つかる解の数の上限（尽きたとき）
+    proj: { sig: '', atom: 0 },
+    msg: null, // { kind: 'good'|'bad'|'', text }
+    card: null,
+    ui: null,
+  };
+}
+
+/** ボタン `op` を押したときの探索の計画（同じ操作の続きなら「次の別の解」、違うなら、いまの解を元にした新しい探索）。 */
+function explorePlan(ex, op, k) {
+  const last = ex.chain[ex.chain.length - 1];
+  const same = !!last && last.op === op && (op !== 'fork' || last.k === k);
+  const via = same ? ex.chain.slice(0, -1) : ex.chain;
+  const pick = same ? last.pick + 1 : 1;
+  return { via, pick, same, key: JSON.stringify([via, op, op === 'fork' ? k : null]) };
+}
+
+function exploreSection(ex) {
+  const defs = ex.temporal
+    ? [['fork'], ['new_init'], ['new_config'], ['new_trace']]
+    : [['new_config']];
+  const text = {
+    fork: () => `状態 ${ex.k} までは同じで、先を変える`,
+    new_init: () => '初期状態を変える',
+    new_config: () => '構造を変える',
+    new_trace: () => '経路を変える',
+  };
+  const help = {
+    fork: () => `状態 0〜${ex.k} は同じまま、それより先（と戻り先）が違うインスタンスを探します（fork ${ex.k}）`,
+    new_init: () => '構造は同じまま、初期状態が違うインスタンスを探します',
+    new_config: () => ex.temporal ? '構造（原子と、var でない関係）が違うインスタンスを探します' : '前のインスタンスと違うインスタンス（構造が違うインスタンス）を探します',
+    new_trace: () => '構造と初期状態は同じまま、経路（状態 1 以降と戻り先）が違うインスタンスを探します',
+  };
+  const btns = defs.map(([op]) => h('button', {
+    type: 'button', class: 'explore-btn', 'data-op': op,
+    onclick: () => doExplore(ex, op),
+  }));
+  const stop = h('button', { type: 'button', class: 'stop explore-stop', hidden: true, onclick: () => { if (exploring && runner.ok) runner.cancel(); } }, '止める');
+  const spin = h('span', { class: 'spin', 'aria-hidden': 'true', hidden: true });
+  const status = h('p', { class: 'explore-status small', role: 'status', 'data-testid': 'explore-status' });
+  const trail = h('p', { class: 'note explore-trail', 'data-testid': 'explore-trail' });
+  const back = h('button', { type: 'button', class: 'explore-back', hidden: true, onclick: () => exploreBack(ex) }, '元のインスタンスに戻る');
+  const sec = h('section', { class: 'explore', 'data-testid': 'explore', 'aria-label': '別のインスタンスを探す' },
+    h('h3', null, '別のインスタンスを探す'),
+    h('div', { class: 'row explore-row' }, btns, back, stop),
+    h('div', { class: 'explore-line' }, spin, status),
+    trail);
+  function refresh() {
+    for (const b of btns) {
+      const op = b.dataset.op;
+      const plan = explorePlan(ex, op, ex.k);
+      const lim = ex.limit.get(plan.key);
+      const done = lim !== undefined && plan.pick > lim;
+      b.textContent = text[op]() + (plan.same && !done ? '（次の別のインスタンス）' : '');
+      b.disabled = exploring || done;
+      b.title = done ? 'この操作で見つかるインスタンスは、このスコープではもうありません' : help[op]();
+      b.dataset.done = done ? '1' : '0';
+    }
+    back.hidden = ex.chain.length === 0;
+    back.disabled = exploring;
+    trail.textContent = ex.chain.length
+      ? `いまのインスタンス: 元のインスタンス → ${ex.chain.map(exploreStepText).join(' → ')}`
+      : (ex.temporal ? '同じボタンをもう一度押すと、次の別のインスタンスを探します。別のボタンを押すと、いま見ているインスタンスを元に探します。' : '時相でない仕様（状態が 1 つ）なので、変えられるのは構造だけです。もう一度押すと、次の別のインスタンスを探します。');
+    if (!exploring) {
+      status.className = `explore-status small${ex.msg?.kind ? ` ${ex.msg.kind}` : ''}`;
+      status.textContent = ex.msg?.text ?? '';
+    }
+  }
+  ex.ui = { btns, stop, spin, status, refresh };
+  ex.setK = (k) => {
+    if (ex.k === k) return;
+    ex.k = k;
+    refresh();
+  };
+  refresh();
+  return sec;
+}
+
+/** 元の解に戻る。 */
+function exploreBack(ex) {
+  if (exploring) return;
+  ex.chain = [];
+  ex.cur = ex.base;
+  ex.k = 0;
+  ex.msg = { kind: '', text: '元のインスタンスに戻りました。' };
+  exploreShow(ex, null);
+}
+
+/** `ex.cur` を、いまのカードと置き換えて表示する。 */
+function exploreShow(ex, focusOp) {
+  const old = ex.card;
+  const next = renderResultTracked(ex.cur, ex.text, ex);
+  for (const v of old._views ?? []) graphViews.delete(v);
+  old.replaceWith(next);
+  renderThemeForm();
+  if (focusOp) next.querySelector(`.explore-btn[data-op="${focusOp}"]`)?.focus();
+  else next.querySelector('.explore-back, .explore-btn')?.focus?.();
+}
+
+/** `renderResult` を呼び、その結果に属する図の枠を覚える（カードを取り替えるとき、古い枠を捨てるため）。 */
+function renderResultTracked(r, text, ex) {
+  const before = new Set(graphViews);
+  const el = renderResult(r, text, ex);
+  el._views = [...graphViews].filter((v) => !before.has(v));
+  return el;
+}
+
+async function doExplore(ex, op) {
+  if (exploring || running || !uso) return;
+  const k = op === 'fork' ? ex.k : undefined;
+  const plan = explorePlan(ex, op, k);
+  // 1 つ多く頼んで、その先があるか（これで全部か）も知る
+  const req = { cmd: ex.cmd, op, count: plan.pick + 1, via: plan.via };
+  if (k !== undefined) req.k = k;
+  const ui = ex.ui;
+  exploring = true;
+  document.documentElement.dataset.exploring = '1';
+  runEl.disabled = true;
+  const useWorker = runner.ok && runner.worker;
+  ui.btns.forEach((b) => { b.disabled = true; });
+  ui.stop.hidden = !useWorker;
+  ui.spin.hidden = false;
+  const t0 = performance.now();
+  const tick = () => {
+    const sec = ((performance.now() - t0) / 1000).toFixed(1);
+    ui.status.className = 'explore-status small';
+    ui.status.textContent = useWorker
+      ? `探しています… ${sec} 秒（別スレッドで実行中。「止める」で中断できます）`
+      : '探しています…（この環境では Web Worker を使えないので、画面が固まることがあります）';
+  };
+  tick();
+  const timerId = setInterval(tick, 100);
+  await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+  let res = null;
+  let msg = null;
+  try {
+    res = useWorker ? await runner.explore(ex.text, req) : await uso.explore(ex.text, req);
+  } catch (e) {
+    msg = String(e && e.message) === 'cancelled'
+      ? { kind: '', text: `止めました（${((performance.now() - t0) / 1000).toFixed(1)} 秒で中断）。スコープ・stepsを小さくするか、個数の少ない操作を試してください。` }
+      : { kind: 'bad', text: `探索に失敗しました: ${e.message ?? e}` };
+  }
+  clearInterval(timerId);
+  exploring = false;
+  delete document.documentElement.dataset.exploring;
+  runEl.disabled = false;
+  ui.stop.hidden = true;
+  ui.spin.hidden = true;
+  let focusOp = op;
+  if (res) {
+    const list = Array.isArray(res) ? res : [res];
+    if (res.ok === false) {
+      // 探索を断った（時相でない仕様の fork など）・元の解がない・仕様のエラー
+      msg = { kind: 'bad', text: res.error ?? (res.diagnostics?.[0]?.message ?? '探索できませんでした') };
+    } else {
+      const sats = list.filter((x) => (x.status === 'violation' || x.status === 'sat') && (x.result?.trace || x.result?.instance));
+      const exhausted = list.some((x) => x.explore?.exhausted);
+      if (sats.length < plan.pick) {
+        if (exhausted) ex.limit.set(plan.key, sats.length);
+        msg = exhausted
+          ? { kind: '', text: `もう別のインスタンスはありません（このスコープでは、${EXPLORE_LABEL[op](k)} で見つかるインスタンスは尽きました）。${plan.same ? '' : 'いまのインスタンスのままです。'}` }
+          : { kind: 'bad', text: '別のインスタンスを確かめきれませんでした（時間・資源の上限かもしれません）。' };
+      } else {
+        const target = sats[plan.pick - 1];
+        if (exhausted && sats.length === plan.pick) ex.limit.set(plan.key, sats.length);
+        const step = { op, pick: plan.pick };
+        if (k !== undefined) step.k = k;
+        ex.chain = [...plan.via, step];
+        ex.cur = target;
+        ex.k = op === 'fork' ? k : 0;
+        const limited = ex.limit.get(plan.key);
+        msg = {
+          kind: 'good',
+          text: op === 'fork'
+            ? `状態 0〜${k} は同じで、先が違うインスタンスです（元のインスタンスから ${exploreStepText(step)}）。${limited === plan.pick ? 'これで全部です（このスコープでは、もうありません）。' : ''}`
+            : `${{ new_init: '初期状態', new_config: '構造', new_trace: '経路' }[op]}が違うインスタンスです（${exploreStepText(step)}）。${limited === plan.pick ? 'これで全部です（このスコープでは、もうありません）。' : ''}`,
+        };
+      }
+    }
+  }
+  ex.msg = msg;
+  if (res && ex.msg?.kind === 'good') exploreShow(ex, focusOp);
+  else {
+    ui.refresh();
+    ui.btns.find((b) => b.dataset.op === focusOp)?.focus();
+  }
+}
+
+function rawView(r) {
+  const json = JSON.stringify(r, null, 2);
+  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+  return h('details', { class: 'raw' },
+    h('summary', null, '結果 JSON（正本）'),
+    h('p', { class: 'note' }, h('a', { href: url, download: 'result.json' }, 'result.json を保存'), '（`uso800 dot result.json` で DOT にできます）'),
+    h('pre', null, json));
+}
+
+function coreView(core, status) {
+  const item = (c) => h('li', null, h('code', null, c.decl), ' ',
+    c.span ? h('button', { type: 'button', class: 'jump', onclick: () => jumpTo(c.span) }, `(${posText(c.span)})`) : null,
+    h('span', { class: 'muted small' }, ` ${c.kind}`));
+  return h('section', null,
+    h('h3', null, status === 'unsat' ? '例がない原因（unsat core）' : '反例が出ない原因に関わる制約（unsat core）'),
+    h('div', { class: 'small' }, h('strong', null, '必ず関わる制約'),
+      core.must.length ? h('ul', { class: 'core' }, core.must.map(item)) : h('p', { class: 'muted' }, 'なし')),
+    h('div', { class: 'small' }, h('strong', null, '関わっているかもしれない制約'),
+      core.may.length ? h('ul', { class: 'core' }, core.may.map(item)) : h('p', { class: 'muted' }, 'なし')),
+    core.minimal ? null : h('p', { class: 'note' }, '簡易版です。最小の原因とは限りません。'));
+}
+
+// ---------- 値の表示 ----------
+function labelMap(atoms) {
+  return new Map(atoms.map((a) => [a.id, a.label]));
+}
+function tupleText(t, labels) {
+  const L = (x) => labels.get(x) ?? x;
+  return t.length === 2 ? `${L(t[0])} → ${L(t[1])}` : t.length === 1 ? L(t[0]) : `(${t.map(L).join(', ')})`;
+}
+/** 値（1 項は id の配列、2 項以上はタプルの配列）をタプルの配列にそろえる。 */
+function asTuples(v) {
+  return v.map((x) => (Array.isArray(x) ? x : [x]));
+}
+function valueText(v, labels) {
+  const ts = asTuples(v);
+  return ts.length ? ts.map((t) => tupleText(t, labels)).join(' + ') : '（空）';
+}
+// ---------- 図 ----------
+const sigIndexOf = (atoms) => {
+  const m = new Map();
+  for (const a of atoms) if (!m.has(a.sig)) m.set(a.sig, m.size);
+  return m;
+};
+
+/* LAYOUT-BEGIN（純粋な計算だけ。DOM に触らない。scripts/web-layout-test.mjs がこの範囲を取り出してテストする） */
+/** 決まった乱数（図が毎回同じ形になる）。 */
+function rng(seed) {
+  let x = seed >>> 0 || 1;
+  return () => {
+    x ^= x << 13; x >>>= 0;
+    x ^= x >>> 17;
+    x ^= x << 5; x >>>= 0;
+    return x / 4294967296;
+  };
+}
+
+/** 原子の sig の行。部分集合 sig（`sig B in A`）に入っていれば `A ∈ B` の形で足す。 */
+function sigLine(a) {
+  const name = a.sigName ?? a.sig;
+  return a.in && a.in.length ? `${name} ∈ ${a.in.join(', ')}` : name;
+}
+
+/**
+ * 原子の長方形の大きさ。テーマで変わるもの: 形（楕円・六角形は広げる）、`short`（sig の行を出さない）、
+ * `extra`（属性の行。トレースでは全状態の最大を `extraBox` = `{n, len}` で渡す）。
+ */
+function nodeSize(a) {
+  const len = [...a.label].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 1.8 : 1), 0);
+  const ex = a.extraBox ?? { n: (a.extra ?? []).length, len: Math.max(0, ...(a.extra ?? []).map((e) => [...e.text].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 1.8 : 1), 0))) };
+  let w, h;
+  if (a.enum) { w = Math.max(30, len * 6.4 + 16); h = 22; }
+  else if (a.short) { w = Math.max(40, len * 8.2 + 18); h = 28; }
+  else { w = Math.max(46, len * 8.2 + 18, [...sigLine(a)].length * 5.8 + 14); h = 40; }
+  if (ex.n) { w = Math.max(w, ex.len * 6.2 + 16); h += ex.n * 13; }
+  const shape = a.shape ?? (a.enum ? 'ellipse' : 'box');
+  if (shape === 'ellipse' && !a.enum) { w *= 1.3; h *= 1.2; }
+  else if (shape === 'ellipse' && ex.n) { w *= 1.25; h *= 1.25; }
+  else if (shape === 'hexagon') { w = w * 1.12 + 12; }
+  return { w, h };
+}
+
+/** 2 つの線分（端点 a-b と c-d）が、端点以外で交わるか。 */
+function segCross(p, q, r, s) {
+  const o = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+  const d1 = o(p, q, r), d2 = o(p, q, s), d3 = o(r, s, p), d4 = o(r, s, q);
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+}
+
+/** 辺（原子の番号の組）を、まっすぐな線とみなしたときの交差の数。端点を共有する辺どうしは数えない。 */
+function countCrossings(pos, edges) {
+  let c = 0;
+  for (let i = 0; i < edges.length; i++) {
+    const [a, b] = edges[i];
+    for (let j = i + 1; j < edges.length; j++) {
+      const [x, y] = edges[j];
+      if (a === x || a === y || b === x || b === y) continue;
+      if (segCross(pos[a], pos[b], pos[x], pos[y])) c++;
+    }
+  }
+  return c;
+}
+
+/**
+ * 原子どうしの重なりをなくす。長方形（大きさ + gap）が重なる組を、重なりの小さい軸の向きに押し分ける。
+ * 決まった順番で動かすので、同じ入力なら同じ結果になる。重なりが残らなくなれば true。
+ */
+function removeOverlaps(pos, sizes, gap, rounds) {
+  const n = pos.length;
+  for (let r = 0; r < rounds; r++) {
+    let moved = false;
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const dx = pos[j].x - pos[i].x, dy = pos[j].y - pos[i].y;
+        const ox = (sizes[i].w + sizes[j].w) / 2 + gap - Math.abs(dx);
+        const oy = (sizes[i].h + sizes[j].h) / 2 + gap - Math.abs(dy);
+        if (ox <= 0 || oy <= 0) continue;
+        moved = true;
+        if (ox < oy) {
+          const s = (dx !== 0 ? Math.sign(dx) : (j % 2 ? 1 : -1)) * (ox / 2 + 0.01);
+          pos[i].x -= s; pos[j].x += s;
+        } else {
+          const s = (dy !== 0 ? Math.sign(dy) : (j % 2 ? 1 : -1)) * (oy / 2 + 0.01);
+          pos[i].y -= s; pos[j].y += s;
+        }
+      }
+    }
+    if (!moved) return true;
+  }
+  return false;
+}
+
+/** 力学モデル（Fruchterman–Reingold）を、sig ごとのまとまり（クラスタ）つきで 1 回走らせる。 */
+function layoutOnce(atoms, sizes, edges, seed, cell) {
+  const n = atoms.length;
+  const rand = rng(seed);
+  const sigs = [...new Set(atoms.map((a) => a.sig))];
+  const members = sigs.map((s) => atoms.map((a, i) => (a.sig === s ? i : -1)).filter((i) => i >= 0));
+  const cid = new Array(n);
+  members.forEach((m, c) => m.forEach((i) => { cid[i] = c; }));
+  // クラスタの半径（原子を円に並べたときの半径）と、クラスタどうしのつながり
+  const crad = members.map((m) => (m.length <= 1 ? 0 : Math.max(cell * 0.7, (m.length * cell) / (2 * Math.PI))));
+  const cpos = members.map((_, c) => {
+    const ang = (c / members.length) * Math.PI * 2 + rand() * 0.3;
+    const R = cell * Math.max(1.2, Math.sqrt(members.length)) * 1.4;
+    return { x: Math.cos(ang) * R, y: Math.sin(ang) * R };
+  });
+  const link = members.map(() => members.map(() => 0));
+  for (const [a, b] of edges) if (cid[a] !== cid[b]) { link[cid[a]][cid[b]]++; link[cid[b]][cid[a]]++; }
+  // クラスタの中心を決める（クラスタの大きさぶんの反発と、つながりに比例した引力）
+  const C = members.length;
+  if (C > 1) {
+    for (let it = 0; it < 200; it++) {
+      const disp = cpos.map(() => ({ x: 0, y: 0 }));
+      for (let i = 0; i < C; i++) {
+        for (let j = i + 1; j < C; j++) {
+          let dx = cpos[i].x - cpos[j].x, dy = cpos[i].y - cpos[j].y;
+          let d = Math.hypot(dx, dy);
+          if (d < 0.01) { dx = rand() - 0.5; dy = rand() - 0.5; d = Math.hypot(dx, dy); }
+          const want = crad[i] + crad[j] + cell * 1.6;
+          const f = d < want ? (want - d) * 1.2 : 0;
+          const rep = (want * want) / d * 0.4 + f;
+          disp[i].x += (dx / d) * rep; disp[i].y += (dy / d) * rep;
+          disp[j].x -= (dx / d) * rep; disp[j].y -= (dy / d) * rep;
+          if (link[i][j]) {
+            const att = Math.min(d * d / (want * 2), d) * Math.log2(1 + link[i][j]) * 0.6;
+            disp[i].x -= (dx / d) * att; disp[i].y -= (dy / d) * att;
+            disp[j].x += (dx / d) * att; disp[j].y += (dy / d) * att;
+          }
+        }
+      }
+      const t = cell * 2 * (1 - it / 200) + 1;
+      for (let i = 0; i < C; i++) {
+        const d = Math.max(Math.hypot(disp[i].x, disp[i].y), 0.01);
+        const m = Math.min(d, t);
+        cpos[i].x += (disp[i].x / d) * m; cpos[i].y += (disp[i].y / d) * m;
+      }
+    }
+  }
+  // 原子の初期位置: クラスタの中心のまわりの円（enum の値は小さくまとめて 2 列）
+  const pos = new Array(n);
+  members.forEach((m, c) => {
+    m.forEach((i, k) => {
+      if (m.length === 1) { pos[i] = { x: cpos[c].x, y: cpos[c].y }; return; }
+      const ang = (k / m.length) * Math.PI * 2 + c * 0.7 + (rand() - 0.5) * 0.1;
+      pos[i] = { x: cpos[c].x + Math.cos(ang) * crad[c], y: cpos[c].y + Math.sin(ang) * crad[c] };
+    });
+  });
+  if (n <= 1) return pos;
+  // 本体の反復
+  const k = cell * 1.2;
+  const iters = n > 250 ? 60 : n > 120 ? 120 : 300;
+  let temp = k * 2;
+  const cool = Math.pow(0.02, 1 / iters);
+  const isEnum = atoms.map((a) => !!a.enum);
+  for (let it = 0; it < iters; it++) {
+    const disp = pos.map(() => ({ x: 0, y: 0 }));
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        let dx = pos[i].x - pos[j].x, dy = pos[i].y - pos[j].y;
+        let d = Math.hypot(dx, dy);
+        if (d < 0.01) { dx = rand() - 0.5; dy = rand() - 0.5; d = Math.hypot(dx, dy); }
+        // 近い（大きさのわりに近い）ときだけ強く反発する
+        if (d > k * 3.5) continue; // 遠い原子どうしは反発させない（つながりのない原子が遠くへ飛ばないように）
+        const f = (k * k) / d;
+        disp[i].x += (dx / d) * f; disp[i].y += (dy / d) * f;
+        disp[j].x -= (dx / d) * f; disp[j].y -= (dy / d) * f;
+      }
+    }
+    for (const [a, b] of edges) {
+      const dx = pos[a].x - pos[b].x, dy = pos[a].y - pos[b].y;
+      const d = Math.max(Math.hypot(dx, dy), 0.01);
+      const f = (d * d) / k;
+      disp[a].x -= (dx / d) * f; disp[a].y -= (dy / d) * f;
+      disp[b].x += (dx / d) * f; disp[b].y += (dy / d) * f;
+    }
+    // クラスタの重心へのやさしい引力（enum の値は強めにまとめる）と、全体の重心への弱い引力
+    const cen = members.map((m) => {
+      let x = 0, y = 0;
+      for (const i of m) { x += pos[i].x; y += pos[i].y; }
+      return { x: x / m.length, y: y / m.length };
+    });
+    let gx = 0, gy = 0;
+    for (const p of pos) { gx += p.x; gy += p.y; }
+    gx /= n; gy /= n;
+    for (let i = 0; i < n; i++) {
+      const g = isEnum[i] ? 2.5 : 1.2;
+      disp[i].x += (cen[cid[i]].x - pos[i].x) * g - (pos[i].x - gx) * 0.15;
+      disp[i].y += (cen[cid[i]].y - pos[i].y) * g - (pos[i].y - gy) * 0.15;
+    }
+    for (let i = 0; i < n; i++) {
+      const d = Math.max(Math.hypot(disp[i].x, disp[i].y), 0.01);
+      const m = Math.min(d, temp);
+      pos[i].x += (disp[i].x / d) * m;
+      pos[i].y += (disp[i].y / d) * m;
+    }
+    temp *= cool;
+  }
+  return pos;
+}
+
+/**
+ * 図の配置。`atoms` は `{id, label, sig, enum}`、`pairs` は 2 項の関係のタプル（原子の id の組）。
+ * 戻り値は `{W, H, pos}`（`pos[i]` は原子 i の中心。全体は (0,0)-(W,H) の中に余白つきで収まる）。
+ * 同じ入力なら必ず同じ配置になる（乱数の種は固定）。いくつかの種で試し、辺の交差がいちばん少ないものを選ぶ。
+ */
+function layoutGraph(atoms, pairs) {
+  const n = atoms.length;
+  const sizes = atoms.map(nodeSize);
+  const MARGIN = 30, GAP = 12;
+  if (n === 0) return { W: 360, H: 200, pos: [] };
+  const idx = new Map(atoms.map((a, i) => [a.id, i]));
+  const seen = new Set();
+  const edges = [];
+  for (const [a, b] of pairs) {
+    const i = idx.get(a), j = idx.get(b);
+    if (i === undefined || j === undefined || i === j) continue;
+    const key = i < j ? `${i}|${j}` : `${j}|${i}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    edges.push(i < j ? [i, j] : [j, i]);
+  }
+  const cell = sizes.reduce((s, z) => s + Math.hypot(z.w, z.h), 0) / n + 34;
+  const seeds = n <= 150 && edges.length <= 600 ? [1234567, 7654321, 424242, 99991] : [1234567];
+  let best = null;
+  for (const seed of seeds) {
+    const pos = layoutOnce(atoms, sizes, edges, seed, cell);
+    removeOverlaps(pos, sizes, GAP, n > 400 ? 60 : 300);
+    const score = countCrossings(pos, edges) * 100 + edges.reduce((s, [a, b]) => s + Math.hypot(pos[a].x - pos[b].x, pos[a].y - pos[b].y), 0) / cell;
+    if (!best || score < best.score) best = { pos, score };
+  }
+  const pos = best.pos;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  pos.forEach((p, i) => {
+    minX = Math.min(minX, p.x - sizes[i].w / 2); maxX = Math.max(maxX, p.x + sizes[i].w / 2);
+    minY = Math.min(minY, p.y - sizes[i].h / 2); maxY = Math.max(maxY, p.y + sizes[i].h / 2);
+  });
+  // 自己ループや曲がった辺の分の余白を上に多めに取る
+  const out = pos.map((p) => ({ x: p.x - minX + MARGIN, y: p.y - minY + MARGIN + 30 }));
+  return { W: Math.max(360, maxX - minX + 2 * MARGIN), H: Math.max(200, maxY - minY + 2 * MARGIN + 30), pos: out };
+}
+/* LAYOUT-END */
+
+/* THEME-BEGIN（純粋な計算だけ。DOM に触らない。scripts/web-layout-test.mjs がこの範囲も取り出してテストする。CLI の dot_theme.rs・dot_cmd.rs と同じ決まり） */
+const tkey = (t) => t.join('\u0001');
+const THEME_SHAPES = ['box', 'rect', 'ellipse', 'hexagon'];
+const THEME_LABELS = ['full', 'short'];
+const THEME_AS = ['edge', 'attr'];
+const THEME_LINES = ['solid', 'dashed', 'dotted'];
+const isHex = (s) => typeof s === 'string' && /^#[0-9a-fA-F]{6}$/.test(s);
+const isPal = (s) => typeof s === 'string' && /^c[0-7]$/.test(s);
+/** パレットの色の名前（`c0`〜`c7`）を辺の色にするときの濃いほうの色（CLI の PALETTE_DARK と同じ）。 */
+const EDGE_PAL = ['#2c4478', '#28553a', '#6a4a1a', '#5a2f58', '#235556', '#6b2f2f', '#56561f', '#413a73'];
+/** 文字の見かけの長さ（全角は広め）。 */
+const textLen = (s) => [...s].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 1.8 : 1), 0);
+
+/**
+ * テーマ（JSON）を確かめて、整えた形にする。戻り値は `{theme, errors, warnings}`。
+ * 値の誤りは errors（その場合 theme は使わない）、知らないキーは warnings。
+ */
+function normalizeTheme(raw) {
+  const errors = [], warnings = [];
+  const theme = { defaults: { label: 'full', field: 'edge' }, sigs: {}, fields: {} };
+  if (raw === null || raw === undefined) return { theme, errors, warnings };
+  if (typeof raw !== 'object' || Array.isArray(raw)) return { theme, errors: ['テーマは JSON のオブジェクトで書きます'], warnings };
+  const show = (v) => JSON.stringify(v);
+  const color = (p, v) => {
+    if (isHex(v) || isPal(v)) return v;
+    errors.push(`${p}: 色は "#rrggbb" か "c0"〜"c7" で書きます（${show(v)}）`);
+    return undefined;
+  };
+  const oneOf = (p, v, list) => {
+    if (list.includes(v)) return v;
+    errors.push(`${p}: ${list.join(' / ')} のどれかで書きます（${show(v)}）`);
+    return undefined;
+  };
+  const name = (p, v) => {
+    if (typeof v === 'string' && v !== '') return v;
+    errors.push(`${p}: 空でない文字列で書きます（${show(v)}）`);
+    return undefined;
+  };
+  const bool = (p, v) => {
+    if (typeof v === 'boolean') return v;
+    errors.push(`${p}: true か false で書きます（${show(v)}）`);
+    return false;
+  };
+  const obj = (p, v) => {
+    if (v && typeof v === 'object' && !Array.isArray(v)) return v;
+    errors.push(`${p}: オブジェクトで書きます`);
+    return null;
+  };
+  for (const [k, v] of Object.entries(raw)) {
+    if (k === 'version') {
+      if (v !== 1) errors.push(`version: 1 だけ読めます（${show(v)}）`);
+    } else if (k === 'defaults') {
+      const d = obj('defaults', v);
+      if (!d) continue;
+      for (const [dk, dv] of Object.entries(d)) {
+        if (dk === 'label') theme.defaults.label = oneOf('defaults.label', dv, THEME_LABELS) ?? theme.defaults.label;
+        else if (dk === 'field') theme.defaults.field = oneOf('defaults.field', dv, THEME_AS) ?? theme.defaults.field;
+        else warnings.push(`defaults.${dk}: 知らないキーです`);
+      }
+    } else if (k === 'sigs') {
+      const m = obj('sigs', v);
+      if (!m) continue;
+      for (const [sn, sv] of Object.entries(m)) {
+        const path = `sigs.${sn}`;
+        const so = obj(path, sv);
+        if (!so) continue;
+        const out = {};
+        for (const [sk, x] of Object.entries(so)) {
+          const p = `${path}.${sk}`;
+          let val;
+          if (sk === 'color') val = color(p, x);
+          else if (sk === 'shape') val = oneOf(p, x, THEME_SHAPES);
+          else if (sk === 'name') val = name(p, x);
+          else if (sk === 'label') val = oneOf(p, x, THEME_LABELS);
+          else if (sk === 'hide') val = bool(p, x) || undefined;
+          else { warnings.push(`${p}: 知らないキーです`); continue; }
+          if (val !== undefined) out[sk] = val;
+        }
+        theme.sigs[sn] = out;
+      }
+    } else if (k === 'fields') {
+      const m = obj('fields', v);
+      if (!m) continue;
+      for (const [fname, fv] of Object.entries(m)) {
+        const path = `fields.${fname}`;
+        const fo = obj(path, fv);
+        if (!fo) continue;
+        const out = {};
+        for (const [fk, x] of Object.entries(fo)) {
+          const p = `${path}.${fk}`;
+          let val;
+          if (fk === 'hide') val = bool(p, x) || undefined;
+          else if (fk === 'as') val = oneOf(p, x, THEME_AS);
+          else if (fk === 'name') val = name(p, x);
+          else if (fk === 'color') val = color(p, x);
+          else if (fk === 'style') val = oneOf(p, x, THEME_LINES);
+          else { warnings.push(`${p}: 知らないキーです`); continue; }
+          if (val !== undefined) out[fk] = val;
+        }
+        theme.fields[fname] = out;
+      }
+    } else warnings.push(`${k}: 知らないキーです`);
+  }
+  return { theme, errors, warnings };
+}
+
+/** sig の見た目（既定値を当てたもの）。 */
+function sigStyle(theme, sig) {
+  const s = theme.sigs[sig] ?? {};
+  return { color: s.color, shape: s.shape, name: s.name ?? sig, label: s.label ?? theme.defaults.label, hide: !!s.hide };
+}
+/** フィールド（関係）の見た目。`Owner.name` の指定が先、なければ `name`。 */
+function fieldStyle(theme, owner, name) {
+  const f = theme.fields[`${owner}.${name}`] ?? theme.fields[name] ?? {};
+  return { hide: !!f.hide, as: f.as ?? theme.defaults.field, name: f.name ?? name, color: f.color, style: f.style ?? 'solid' };
+}
+
+/** 塗りの色（CSS）。パレット名は変数、`#rrggbb` は暗い表示のとき背景に寄せて暗くする（`--cmix`）。 */
+function fillCss(color, idx) {
+  if (isPal(color)) return `var(--c${color[1]})`;
+  if (isHex(color)) return `color-mix(in srgb, ${color}, var(--bg) var(--cmix))`;
+  return `var(--c${idx % 8})`;
+}
+/** 辺の色（CSS）。暗い表示のときは文字の色に寄せて明るくする（`--emix`）。 */
+function edgeCss(color) {
+  const base = isPal(color) ? EDGE_PAL[Number(color[1])] : color;
+  return `color-mix(in srgb, ${base}, var(--text) var(--emix))`;
+}
+/** 明るい表示で、塗りの上に置く文字の色（黒か白のうち読みやすいほう）。 */
+function textOn(hex) {
+  const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const n = (i) => parseInt(hex.slice(i, i + 2), 16);
+  const l = 0.2126 * lin(n(1)) + 0.7152 * lin(n(3)) + 0.0722 * lin(n(5));
+  return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? '#1a1a1a' : '#ffffff';
+}
+
+// ---- 射影 ----
+const inSig = (a, sig) => a.sig === sig || (a.in ?? []).includes(sig);
+/** 射影できる sig（その原子がどこかのタプルに出てくるもの）。出てきた順。 */
+function projectableSigs(atoms, relSets) {
+  const used = new Set();
+  for (const rels of relSets) for (const r of rels) for (const t of r.tuples) for (const x of t) used.add(x);
+  const out = [];
+  for (const a of atoms) {
+    if (!used.has(a.id)) continue;
+    for (const s of [a.sig, ...(a.in ?? [])]) if (!out.includes(s)) out.push(s);
+  }
+  return out;
+}
+/**
+ * 1 つのタプル `t`（関係 `rel`）を原子 `atomId` へ射影する。`atomId` を含まなければ `null`。
+ * 含むときは、`atomId` の列をすべて除いたもの。列（seq）で持ち主が `atomId` なら、添字ごとの 1 項の関係 `f[添字]`。
+ * 戻り値は `{name, tuple, mark}`（`mark` は 2 項以上が 1 項になったことを表す）。
+ */
+function projectTuple(rel, t, atomId, labels) {
+  if (!t.includes(atomId)) return null;
+  if (rel.seq && t.length === 3 && t[0] === atomId) return { name: `${rel.name}[${labels.get(t[1]) ?? t[1]}]`, tuple: [t[2]], mark: true };
+  const p = t.filter((x) => x !== atomId);
+  return p.length ? { name: rel.name, tuple: p, mark: p.length === 1 } : null;
+}
+/**
+ * 射影を当てる。`rels` は `{name, owner, seq, tuples}` の配列、`added`・`removed` は `{rel, tuple}` の配列（トレースの変化）、
+ * `sel` は `[{sig, atomId}]`（順に当てる）。その sig の原子を含むタプルが 1 つでもある関係だけが影響を受ける（残りはそのまま）。
+ * 戻り値は `{rels, added, removed, hidden}`（`hidden` は射影した sig の原子の id の集合。図には出さない）。
+ */
+function applyProjection(atoms, rels, added, removed, sel) {
+  const labels = new Map(atoms.map((a) => [a.id, a.label]));
+  const hidden = new Set();
+  let rs = rels, ad = added, rm = removed;
+  for (const { sig, atomId } of sel) {
+    const ids = new Set(atoms.filter((a) => inSig(a, sig)).map((a) => a.id));
+    for (const x of ids) hidden.add(x);
+    const affected = new Set(rs.filter((r) => r.tuples.some((t) => t.some((x) => ids.has(x)))).map((r) => r.name));
+    const byName = new Map(rs.map((r) => [r.name, r]));
+    const next = [];
+    for (const r of rs) {
+      if (!affected.has(r.name)) { next.push(r); continue; }
+      const m = new Map([[r.name, { ...r, seq: false, tuples: [], mark: false }]]);
+      for (const t of r.tuples) {
+        const p = projectTuple(r, t, atomId, labels);
+        if (!p) continue;
+        if (!m.has(p.name)) m.set(p.name, { ...r, name: p.name, seq: false, tuples: [], mark: false });
+        const q = m.get(p.name);
+        if (!q.tuples.some((u) => tkey(u) === tkey(p.tuple))) q.tuples.push(p.tuple);
+        if (p.mark) q.mark = true;
+      }
+      next.push(...m.values());
+    }
+    const proj = (list) => list.flatMap((x) => {
+      if (!affected.has(x.rel)) return [x];
+      const p = projectTuple(byName.get(x.rel) ?? { name: x.rel, seq: false }, x.tuple, atomId, labels);
+      return p ? [{ rel: p.name, tuple: p.tuple }] : [];
+    });
+    ad = proj(ad);
+    rm = proj(rm);
+    rs = next;
+  }
+  return { rels: rs, added: ad, removed: rm, hidden };
+}
+
+/**
+ * 図にするものを作る。`atoms` は全原子、`rels` は `{name, owner, seq, mark, tuples}`（射影のあと）。
+ * `o`: `hidden`（射影した原子の id）、`hideAtoms`（列の添字の整数など、図に出さない原子の id）、`added`（`{rel, tuple}` の配列）、`removed`、
+ * `skip(rel)`（図に出さない関係。var sig の所属など）。
+ * 戻り値は `{atoms, edges, pairs}`。`atoms` は見える原子だけ（テーマの色・形・表示名・属性の行つき）、
+ * `edges` は `{rel, from, to, kind: 'norm'|'added'|'removed', color, line}`、`pairs` は配置に使う 2 原子の組。
+ */
+function buildView(atoms, rels, theme, o = {}) {
+  const hidden = o.hidden ?? new Set(), hideAtoms = o.hideAtoms ?? new Set();
+  const added = new Set((o.added ?? []).map((x) => `${x.rel}|${tkey(x.tuple)}`));
+  const label = new Map(atoms.map((a) => [a.id, a.label]));
+  const L = (x) => label.get(x) ?? x;
+  const visible = new Map();
+  for (const a of atoms) {
+    const st = sigStyle(theme, a.sig);
+    if (st.hide || hidden.has(a.id) || hideAtoms.has(a.id)) continue;
+    visible.set(a.id, {
+      ...a, sigName: st.name, in: (a.in ?? []).map((s) => sigStyle(theme, s).name),
+      shape: st.shape ?? (a.enum ? 'ellipse' : 'box'), color: st.color, short: st.label === 'short', extra: [],
+    });
+  }
+  const extras = new Map(); // 原子 id → Map(行の名前 → {vals, changed})
+  const addExtra = (id, key, val, changed) => {
+    if (!extras.has(id)) extras.set(id, new Map());
+    const m = extras.get(id);
+    if (!m.has(key)) m.set(key, { vals: [], changed: false });
+    const e = m.get(key);
+    if (val !== null && !e.vals.includes(val)) e.vals.push(val);
+    if (changed) e.changed = true;
+  };
+  const edges = [], pairs = [];
+  const idxNum = (id) => { const n = Number(String(L(id))); return Number.isFinite(n) ? n : 0; };
+  for (const r of rels) {
+    if (o.skip?.(r)) continue;
+    const f = fieldStyle(theme, r.owner ?? '', r.name);
+    if (f.hide) continue;
+    if (r.seq) {
+      const rows = new Map();
+      for (const t of r.tuples) if (t.length === 3) {
+        if (f.as === 'attr') {
+          if (!rows.has(t[0])) rows.set(t[0], []);
+          rows.get(t[0]).push([idxNum(t[1]), L(t[2])]);
+        } else if (visible.has(t[0]) && visible.has(t[2])) {
+          const changed = added.has(`${r.name}|${tkey(t)}`);
+          edges.push({ rel: `${f.name}[${L(t[1])}]`, from: t[0], to: t[2], kind: changed ? 'added' : 'norm', color: f.color, line: f.style });
+          pairs.push([t[0], t[2]]);
+        }
+      }
+      for (const [own, v] of rows) if (visible.has(own)) addExtra(own, f.name, `[${v.sort((a, b) => a[0] - b[0]).map((x) => x[1]).join(', ')}]`, false);
+      continue;
+    }
+    for (const t of r.tuples) {
+      const changed = added.has(`${r.name}|${tkey(t)}`);
+      if (t.length === 1) {
+        if (r.mark && visible.has(t[0])) addExtra(t[0], '', f.name, changed);
+      } else if (f.as === 'attr') {
+        if (visible.has(t[0])) addExtra(t[0], f.name, t.slice(1).map(L).join('→'), changed);
+      } else if (t.length === 2 && visible.has(t[0]) && visible.has(t[1])) {
+        edges.push({ rel: f.name, from: t[0], to: t[1], kind: changed ? 'added' : 'norm', color: f.color, line: f.style });
+        pairs.push([t[0], t[1]]);
+      }
+    }
+  }
+  for (const x of o.removed ?? []) {
+    if (x.tuple.length !== 2 || !visible.has(x.tuple[0]) || !visible.has(x.tuple[1])) continue;
+    const owner = rels.find((r) => r.name === x.rel)?.owner ?? '';
+    const f = fieldStyle(theme, owner, x.rel);
+    if (f.hide || f.as === 'attr') continue;
+    edges.push({ rel: f.name, from: x.tuple[0], to: x.tuple[1], kind: 'removed', color: f.color, line: f.style });
+  }
+  for (const [id, m] of extras) {
+    const va = visible.get(id);
+    for (const [key, e] of m) {
+      va.extra.push({ text: key === '' ? `[${e.vals.join(', ')}]` : `${key}: ${e.vals.join(', ')}`, kind: e.changed ? 'added' : 'norm' });
+    }
+  }
+  return { atoms: [...visible.values()], edges, pairs };
+}
+/* THEME-END */
+
+/** 中心から (tx, ty) へ向かう半直線と、原子の縁の交点。 */
+function boundary(c, size, enumAtom, tx, ty) {
+  const dx = tx - c.x, dy = ty - c.y;
+  const d = Math.hypot(dx, dy) || 1;
+  const hw = size.w / 2, hh = size.h / 2;
+  let t;
+  if (enumAtom) t = 1 / Math.sqrt((dx / d / hw) ** 2 + (dy / d / hh) ** 2);
+  else t = Math.min(hw / Math.max(Math.abs(dx / d), 1e-6), hh / Math.max(Math.abs(dy / d), 1e-6));
+  return { x: c.x + (dx / d) * (t + 2), y: c.y + (dy / d) * (t + 2) };
+}
+
+/** 表示の範囲（viewBox）。ズームと移動はこれを書き換える。`lay.view` に持つので、トレースで状態を切り替えても保たれる。 */
+function viewOf(lay) {
+  if (!lay.view) lay.view = { x: 0, y: 0, w: lay.W, h: lay.H };
+  return lay.view;
+}
+/** いまの原子の位置が全部入る範囲（「全体」ボタン）。 */
+function fitView(lay, atoms) {
+  const sz = atoms.map(nodeSize);
+  let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+  lay.pos.forEach((p, i) => {
+    a = Math.min(a, p.x - sz[i].w / 2); c = Math.max(c, p.x + sz[i].w / 2);
+    b = Math.min(b, p.y - sz[i].h / 2 - 40); d = Math.max(d, p.y + sz[i].h / 2 + 10);
+  });
+  if (!Number.isFinite(a)) return { x: 0, y: 0, w: lay.W, h: lay.H };
+  const m = 24, ratio = Math.min(2.6, Math.max(0.55, lay.W / lay.H));
+  let w = c - a + 2 * m, hh = d - b + 2 * m;
+  if (w / hh < ratio) w = hh * ratio; else hh = w / ratio; // 表示の箱の縦横比に合わせる
+  return { x: (a + c) / 2 - w / 2, y: (b + d) / 2 - hh / 2, w, h: hh };
+}
+
+/**
+ * 図を描く。`atoms` は全原子、`lay` は配置（`pos` は原子をドラッグすると書き換わる）、`edges` は
+ * `{rel, from, to, kind: 'norm'|'added'|'removed'}` の配列、`faded` は薄くする原子の id の集合。
+ * 原子はドラッグで動かせる。背景のドラッグで移動、ボタンかピンチ・Ctrl+ホイールでズーム。
+ */
+function drawGraph(atoms, lay, edges, faded, sigIdx) {
+  const idx = new Map(atoms.map((a, i) => [a.id, i]));
+  const sizes = atoms.map(nodeSize);
+  const view = viewOf(lay);
+  const ratio = Math.min(2.6, Math.max(0.55, lay.W / lay.H));
+  const svg = s('svg', { class: 'graph', role: 'img', 'aria-label': '原子と関係の図', style: `aspect-ratio: ${ratio.toFixed(3)}` });
+  const applyView = () => svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
+  applyView();
+  const defs = s('defs', null,
+    s('marker', { id: 'ah-norm', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto' }, s('path', { d: 'M0,0 L10,5 L0,10 z', class: 'arrow-norm' })),
+    s('marker', { id: 'ah-hl', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto' }, s('path', { d: 'M0,0 L10,5 L0,10 z', class: 'arrow-hl' })));
+  // テーマで色をつけた辺の矢じり（色ごとに 1 つ）
+  const colorMarkers = new Set();
+  for (const e of edges) {
+    if (!e.color || e.kind !== 'norm' || colorMarkers.has(e.color)) continue;
+    colorMarkers.add(e.color);
+    defs.append(s('marker', { id: `ah-${e.color.replace('#', 'x')}`, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto' },
+      s('path', { d: 'M0,0 L10,5 L0,10 z', style: `fill: ${edgeCss(e.color)}` })));
+  }
+  svg.append(defs);
+  // 背景（移動の取っ手）。ズームしても全体を覆うよう、大きく取る
+  const bg = s('rect', { class: 'bg', x: -100000, y: -100000, width: 200000, height: 200000, fill: 'transparent' });
+  svg.append(bg);
+  // 同じ 2 原子の間の辺は、少しずつ曲げて重ならないようにする
+  const groups = new Map();
+  for (const e of edges) {
+    const a = idx.get(e.from), b = idx.get(e.to);
+    if (a === undefined || b === undefined) continue;
+    const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ ...e, a, b });
+  }
+  const gEdges = s('g');
+  function drawEdges() {
+    gEdges.replaceChildren();
+    for (const list of groups.values()) {
+      list.forEach((e, i) => {
+        const n = list.length;
+        const A = lay.pos[e.a], B = lay.pos[e.b];
+        const custom = e.kind === 'norm' && e.color;
+        const cls = `edge ${e.kind}${custom ? ' custom' : ''}`;
+        const marker = custom ? `url(#ah-${e.color.replace('#', 'x')})` : e.kind === 'norm' ? 'url(#ah-norm)' : 'url(#ah-hl)';
+        const dash = e.kind === 'norm' && e.line && e.line !== 'solid' ? (e.line === 'dashed' ? '7 4' : '2 4') : null;
+        let d, lx, ly;
+        if (e.a === e.b) {
+          const sz = sizes[e.a], loop = 38 + i * 18;
+          const x0 = A.x + sz.w * 0.2, x1 = A.x - sz.w * 0.2, y = A.y - sz.h / 2;
+          d = `M${x0},${y} C${x0 + 34},${y - loop} ${x1 - 34},${y - loop} ${x1},${y - 2}`;
+          lx = A.x; ly = y - loop * 0.75 - 4;
+        } else {
+          const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+          const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1;
+          // 向きに依らず、同じ組の辺が重ならないように、常に「小さい番号→大きい番号」の向きで法線を決める
+          const nx = -dy / len, ny = dx / len;
+          const o = (i - (n - 1) / 2) * 34;
+          const cx = mx + nx * o * 2, cy = my + ny * o * 2;
+          const src = e.from === atoms[e.a].id ? e.a : e.b, dst = src === e.a ? e.b : e.a;
+          const S = lay.pos[src], D = lay.pos[dst];
+          const p0 = boundary(S, sizes[src], atoms[src].shape === 'ellipse', cx, cy);
+          const p1 = boundary(D, sizes[dst], atoms[dst].shape === 'ellipse', cx, cy);
+          d = `M${p0.x},${p0.y} Q${cx},${cy} ${p1.x},${p1.y}`;
+          lx = 0.25 * p0.x + 0.5 * cx + 0.25 * p1.x;
+          ly = 0.25 * p0.y + 0.5 * cy + 0.25 * p1.y - 3;
+        }
+        gEdges.append(s('g', { class: cls, style: custom ? `--ec: ${isPal(e.color) ? EDGE_PAL[Number(e.color[1])] : e.color}` : null },
+          s('path', { d, 'marker-end': marker, 'stroke-dasharray': dash }),
+          s('text', { x: lx, y: ly }, e.rel + (e.kind === 'removed' ? '（消えた）' : ''))));
+      });
+    }
+  }
+  drawEdges();
+  svg.append(gEdges);
+  const gNodes = s('g');
+  const nodeEls = [];
+  atoms.forEach((a, i) => {
+    const p = lay.pos[i], z = sizes[i];
+    const hex = isHex(a.color);
+    const cls = isPal(a.color) ? `s${a.color[1]}` : hex ? '' : `s${(sigIdx.get(a.sig) ?? 0) % 8}`;
+    const g = s('g', {
+      class: `node${a.enum ? ' enum' : ''}${hex ? ' custom' : ''}${faded.has(a.id) ? ' faded' : ''}`, 'data-atom': a.id, 'data-shape': a.shape,
+      transform: `translate(${p.x},${p.y})`, style: hex ? `--nt-l: ${textOn(a.color)}` : null,
+    });
+    g.append(s('title', null, `${a.label}（${sigLine(a)}）${faded.has(a.id) ? ' — この状態には存在しません' : ''}（ドラッグで動かせます）`));
+    const fillStyle = hex ? `fill: ${fillCss(a.color, 0)}` : null;
+    const hw = z.w / 2, hh = z.h / 2;
+    if (a.shape === 'ellipse') g.append(s('ellipse', { cx: 0, cy: 0, rx: hw, ry: hh, class: cls, style: fillStyle }));
+    else if (a.shape === 'hexagon') {
+      const k = Math.min(16, hh);
+      g.append(s('polygon', { points: `${-hw},0 ${-hw + k},${-hh} ${hw - k},${-hh} ${hw},0 ${hw - k},${hh} ${-hw + k},${hh}`, class: cls, style: fillStyle }));
+    } else g.append(s('rect', { x: -hw, y: -hh, width: z.w, height: z.h, rx: a.shape === 'rect' ? 0 : 8, class: cls, style: fillStyle }));
+    // 文字（ラベル・sig の行・属性の行）を縦に並べる
+    const lines = [{ cls: a.enum ? 't1 e' : 't1', text: a.label, gap: 16 }];
+    if (!a.enum && !a.short) lines.push({ cls: 't2', text: sigLine(a), gap: 14 });
+    for (const e of a.extra ?? []) lines.push({ cls: `t3${e.kind === 'added' ? ' added' : ''}`, text: e.text, gap: 13 });
+    const total = 16 + lines.slice(1).reduce((n, l) => n + l.gap, 0);
+    let y = -total / 2 + 12.5;
+    lines.forEach((l, k) => {
+      if (k > 0) y += l.gap;
+      g.append(s('text', { x: 0, y, class: l.cls }, l.text));
+    });
+    gNodes.append(g);
+    nodeEls.push(g);
+  });
+  svg.append(gNodes);
+
+  // 画面の座標 → 図の座標（preserveAspectRatio の meet に合わせる）
+  const scaleOf = (r) => Math.min(r.width / view.w, r.height / view.h) || 1;
+  const toSvg = (cx, cy) => {
+    const r = svg.getBoundingClientRect();
+    const k = scaleOf(r);
+    const ox = r.left + (r.width - view.w * k) / 2, oy = r.top + (r.height - view.h * k) / 2;
+    return { x: view.x + (cx - ox) / k, y: view.y + (cy - oy) / k };
+  };
+  // 原子のドラッグ
+  let raf = 0;
+  nodeEls.forEach((g, i) => {
+    g.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      g.setPointerCapture(ev.pointerId);
+      const start = toSvg(ev.clientX, ev.clientY);
+      const p0 = { ...lay.pos[i] };
+      g.classList.add('dragging');
+      const move = (e) => {
+        const q = toSvg(e.clientX, e.clientY);
+        lay.pos[i].x = p0.x + (q.x - start.x);
+        lay.pos[i].y = p0.y + (q.y - start.y);
+        g.setAttribute('transform', `translate(${lay.pos[i].x},${lay.pos[i].y})`);
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawEdges(); });
+      };
+      const up = () => {
+        g.classList.remove('dragging');
+        g.removeEventListener('pointermove', move);
+        g.removeEventListener('pointerup', up);
+        g.removeEventListener('pointercancel', up);
+        drawEdges();
+      };
+      g.addEventListener('pointermove', move);
+      g.addEventListener('pointerup', up);
+      g.addEventListener('pointercancel', up);
+    });
+  });
+  // 背景のドラッグで移動（指での操作は、ページのスクロールを妨げないよう、ここでは扱わない）
+  bg.addEventListener('pointerdown', (ev) => {
+    if (ev.button !== 0 || ev.pointerType === 'touch') return;
+    ev.preventDefault();
+    bg.setPointerCapture(ev.pointerId);
+    const v0 = { x: view.x, y: view.y };
+    const k = scaleOf(svg.getBoundingClientRect());
+    svg.classList.add('panning');
+    const move = (e) => {
+      view.x = v0.x - (e.clientX - ev.clientX) / k;
+      view.y = v0.y - (e.clientY - ev.clientY) / k;
+      applyView();
+    };
+    const up = () => {
+      svg.classList.remove('panning');
+      bg.removeEventListener('pointermove', move);
+      bg.removeEventListener('pointerup', up);
+      bg.removeEventListener('pointercancel', up);
+    };
+    bg.addEventListener('pointermove', move);
+    bg.addEventListener('pointerup', up);
+    bg.addEventListener('pointercancel', up);
+  });
+  // ズーム（点 (cx, cy) を動かさずに倍率を変える。省くと中心）
+  function zoom(factor, cx, cy) {
+    const f = Math.min(8, Math.max(0.1, factor));
+    const anchor = cx === undefined ? { x: view.x + view.w / 2, y: view.y + view.h / 2 } : toSvg(cx, cy);
+    view.x = anchor.x - (anchor.x - view.x) / f;
+    view.y = anchor.y - (anchor.y - view.y) / f;
+    view.w /= f; view.h /= f;
+    applyView();
+  }
+  svg.addEventListener('wheel', (ev) => {
+    if (!ev.ctrlKey && !ev.metaKey) return; // ふつうのホイールはページのスクロールに使う（ピンチは ctrlKey つきで来る）
+    ev.preventDefault();
+    zoom(Math.exp(-ev.deltaY * 0.01), ev.clientX, ev.clientY);
+  }, { passive: false });
+  const bar = h('div', { class: 'graph-tools', role: 'group', 'aria-label': '図の操作' },
+    h('button', { type: 'button', class: 'zoom-in', onclick: () => zoom(1.3), 'aria-label': '拡大' }, '＋'),
+    h('button', { type: 'button', class: 'zoom-out', onclick: () => zoom(1 / 1.3), 'aria-label': '縮小' }, '－'),
+    h('button', { type: 'button', class: 'zoom-fit', onclick: () => { Object.assign(view, fitView(lay, atoms)); applyView(); } }, '全体'),
+    h('button', { type: 'button', class: 'zoom-reset', onclick: () => { Object.assign(view, { x: 0, y: 0, w: lay.W, h: lay.H }); applyView(); }, title: '最初の配置に戻す' }, '元の配置'),
+    h('span', { class: 'muted small' }, '原子はドラッグで動かせます。背景のドラッグで移動、Ctrl+ホイール（ピンチ）でズームします。'));
+  return h('div', { class: 'graph-box' }, bar, h('div', { class: 'graph-wrap' }, svg));
+}
+
+/** sig の凡例。テーマで隠した sig は薄く「非表示」と書き、表示名・色はテーマに合わせる。 */
+function legend(atoms, sigIdx, theme) {
+  return h('div', { class: 'legend' }, [...sigIdx.entries()].map(([sig, i]) => {
+    const n = atoms.filter((a) => a.sig === sig).length;
+    const st = sigStyle(theme, sig);
+    return h('span', { class: st.hide ? 'muted' : null, 'data-sig': sig },
+      h('span', { class: 'dot', style: `background: ${fillCss(st.color, i)}` }), `${st.name}（${n}）${st.hide ? ' 非表示' : ''}`);
+  }));
+}
+
+// ---------- 表 ----------
+function atomsTable(atoms, sigIdx) {
+  const bySig = new Map();
+  const subsets = new Map();
+  for (const a of atoms) {
+    if (!bySig.has(a.sig)) bySig.set(a.sig, []);
+    bySig.get(a.sig).push(a);
+    for (const b of a.in ?? []) {
+      if (!subsets.has(b)) subsets.set(b, []);
+      subsets.get(b).push(a);
+    }
+  }
+  return h('div', { class: 'table-wrap' }, h('table', null,
+    h('thead', null, h('tr', null, h('th', null, 'sig'), h('th', null, '原子'))),
+    h('tbody', null, [...bySig.entries()].map(([sig, xs]) => h('tr', null,
+      h('td', null, h('span', { class: 'dot', style: `background: var(--c${sigIdx.get(sig) % 8})` }), sig),
+      h('td', null, xs.map((a) => h('span', { class: 'chip', title: a.id }, a.label))))),
+      // 部分集合 sig（`sig B in A`）の所属
+      [...subsets.entries()].map(([sig, xs]) => h('tr', { 'data-subset': sig },
+        h('td', null, `∈ ${sig}（部分集合）`),
+        h('td', null, xs.map((a) => h('span', { class: 'chip', title: a.id }, a.label))))))));
+}
+
+/** 列（seq）のタプル（持ち主, 添字, 要素）を、持ち主ごとの要素の並び `[[持ち主, [要素, …]], …]` にする（添字の小さい順）。 */
+function seqRows(ts) {
+  const m = new Map();
+  for (const t of ts) {
+    if (t.length !== 3) continue;
+    if (!m.has(t[0])) m.set(t[0], []);
+    m.get(t[0]).push([Number(String(t[1]).replace(/^.*\$/, '')), t[2]]);
+  }
+  return [...m.entries()].map(([o, v]) => [o, v.sort((a, b) => a[0] - b[0]).map((x) => x[1])]);
+}
+
+/** 関係の表。`marks` は `{added: Set(rel|tuple), removed: [{rel, tuple}]}`（トレースの変化）。 */
+function relationsTable(rels, labels, marks) {
+  const rows = [];
+  for (const r of rels) {
+    const ts = r.tuples;
+    const removed = marks ? marks.removed.filter((x) => x.rel === r.name) : [];
+    let cell;
+    if (r.seq) {
+      // 列（`f: seq T`）は、持ち主ごとに [a, b, c]
+      const rows = seqRows(ts);
+      cell = rows.length === 0 ? h('span', { class: 'muted' }, '（空）')
+        : rows.map(([o, es]) => h('span', { class: 'chip seq', 'data-seq': '1' }, `${labels.get(o) ?? o}: [${es.map((e) => labels.get(e) ?? e).join(', ')}]`));
+    } else if (r.arity >= 3 || (ts[0] && ts[0].length >= 3)) {
+      const width = Math.max(r.arity, ...ts.map((t) => t.length));
+      cell = ts.length === 0 ? h('span', { class: 'muted' }, '（空）') : h('div', { class: 'table-wrap' }, h('table', null,
+        h('thead', null, h('tr', null, Array.from({ length: width }, (_, i) => h('th', null, `${i + 1}`)))),
+        h('tbody', null, ts.map((t) => h('tr', null, t.map((x) => h('td', null, labels.get(x) ?? x)))))));
+    } else {
+      const chips = ts.map((t) => h('span', { class: `chip${marks?.added.has(`${r.name}|${tkey(t)}`) ? ' added' : ''}` },
+        marks?.added.has(`${r.name}|${tkey(t)}`) ? '+ ' : '', tupleText(t, labels)));
+      cell = chips.length ? chips : h('span', { class: 'muted' }, '（空）');
+    }
+    rows.push(h('tr', null,
+      h('td', null, h('code', null, r.owner ? `${r.owner}.${r.name}` : r.name), h('div', { class: 'muted small' }, `${r.arity ?? ''}項`)),
+      h('td', null, cell,
+        removed.map((x) => h('span', { class: 'chip removed' }, '− ', tupleText(x.tuple, labels))))));
+  }
+  if (!rows.length) return h('p', { class: 'muted' }, '関係はありません。');
+  return h('div', { class: 'table-wrap' }, h('table', null,
+    h('thead', null, h('tr', null, h('th', null, '関係'), h('th', null, '組'))),
+    h('tbody', null, rows)));
+}
+
+function skolemTable(sk, labels) {
+  if (!sk || !sk.length) return null;
+  return h('div', null, h('h3', null, '例・反例の値（量化子・引数）'),
+    h('div', { class: 'table-wrap' }, h('table', null,
+      h('thead', null, h('tr', null, h('th', null, '名前'), h('th', null, '値'), h('th', null, '由来'))),
+      h('tbody', null, sk.map((x) => h('tr', null, h('td', null, h('code', null, x.name)), h('td', null, valueText(x.value, labels)), h('td', { class: 'muted' }, x.from ?? '')))))));
+}
+
+function witnessTable(violation, labels) {
+  const w = violation?.witness ? Object.entries(violation.witness) : [];
+  if (!w.length) return null;
+  return h('div', null, h('h3', null, '破れた値の組（witness）'),
+    h('div', { class: 'table-wrap' }, h('table', null,
+      h('tbody', null, w.map(([k, v]) => h('tr', null, h('td', null, h('code', null, k)), h('td', null, valueText(v, labels))))))));
+}
+
+// ---------- 図の枠（射影・テーマ・配置） ----------
+const graphViews = new Set(); // 表示中の図の枠。テーマが変わったら描き直す
+const themeModel = { sigs: new Map(), fields: new Map() }; // いま出ている結果の sig・フィールド（テーマの設定の行になる）
+let themeRaw = {}; // 保存する（まばらな）テーマ
+let themeN = normalizeTheme({}).theme;
+
+/** テーマの設定の行のために、この結果の sig とフィールドを覚える。 */
+function noteThemeModel(atoms, relInfos, sigNames) {
+  for (const a of atoms) if (!themeModel.sigs.has(a.sig)) themeModel.sigs.set(a.sig, a.enum ? 'enum' : 'sig');
+  for (const r of relInfos) {
+    if (sigNames.has(r.name) && r.arity === 1) continue; // var sig の所属は図の辺にならない
+    const key = r.owner ? `${r.owner}.${r.name}` : r.name;
+    if (!themeModel.fields.has(key)) themeModel.fields.set(key, { owner: r.owner ?? '', name: r.name });
+  }
+}
+
+/**
+ * 図の枠。射影の選択（sig と原子・前後に送る）、凡例、図、配置の使い回しをまとめる。
+ * `model`: `atoms`、`sigIdx`、`relSets()`（射影の候補を調べる関係の一覧の配列）、
+ * `viewFor(sel, theme)`（いまの図 `{view, faded}`）、`allViews(sig, theme)`（配置のための、全状態・全射影の `buildView` の結果）、`foot`（図の下の注）。
+ * 配置は「テーマ + 射影する sig」が同じ間は使い回す（射影の原子や状態を切り替えても、動かした原子の位置は保たれる）。
+ */
+function graphPanel(model) {
+  const el = h('div', { class: 'graph-panel' });
+  const proj = model.proj ?? { sig: '', atom: 0 }; // 結果を取り替えても（探索で別の解に移っても）射影を保つ
+  let sigSel = '', atomIdx = 0;
+  let lay = null, layKey = '', boxes = new Map();
+  const candidates = projectableSigs(model.atoms, model.relSets());
+  const atomsOf = () => (sigSel ? model.atoms.filter((a) => inSig(a, sigSel)) : []);
+  const sigSelect = h('select', { class: 'proj-sig', 'aria-label': '射影する sig' },
+    h('option', { value: '' }, 'なし'), candidates.map((c) => h('option', { value: c }, c)));
+  if (candidates.includes(proj.sig)) { sigSel = proj.sig; atomIdx = proj.atom; sigSelect.value = sigSel; }
+  const atomSelect = h('select', { class: 'proj-atom', 'aria-label': '射影する原子' });
+  const prev = h('button', { type: 'button', class: 'proj-prev', 'aria-label': '前の原子', onclick: () => stepAtom(-1) }, '◀');
+  const next = h('button', { type: 'button', class: 'proj-next', 'aria-label': '次の原子', onclick: () => stepAtom(1) }, '▶');
+  const count = h('span', { class: 'muted small proj-count' });
+  const bar = h('div', { class: 'proj-bar row', role: 'group', 'aria-label': '射影' },
+    h('strong', null, '射影'), sigSelect, prev, atomSelect, next, count,
+    h('span', { class: 'muted small' }, 'ある sig の原子を 1 つ選び、その原子を含む組だけを、その列を除いて見せます'));
+  const legendBox = h('div');
+  const graphBox = h('div');
+  const noteBox = h('div');
+  add(el, [candidates.length ? bar : null, legendBox, graphBox, noteBox]);
+
+  function syncSelects() {
+    const xs = atomsOf();
+    atomIdx = Math.max(0, Math.min(xs.length - 1, atomIdx));
+    atomSelect.replaceChildren(...xs.map((a, i) => h('option', { value: String(i) }, a.label)));
+    atomSelect.value = String(atomIdx);
+    atomSelect.hidden = prev.hidden = next.hidden = count.hidden = !sigSel;
+    prev.disabled = atomIdx <= 0;
+    next.disabled = atomIdx >= xs.length - 1;
+    count.textContent = sigSel ? `${atomIdx + 1} / ${xs.length}` : '';
+    proj.sig = sigSel;
+    proj.atom = atomIdx;
+  }
+  function stepAtom(d) {
+    atomIdx += d;
+    syncSelects();
+    update();
+  }
+  sigSelect.addEventListener('change', () => { sigSel = sigSelect.value; atomIdx = 0; syncSelects(); update(); });
+  atomSelect.addEventListener('change', () => { atomIdx = Number(atomSelect.value); syncSelects(); update(); });
+
+  function layoutFor(theme) {
+    const views = model.allViews(sigSel, theme);
+    boxes = new Map();
+    const pairs = [];
+    for (const v of views) {
+      pairs.push(...v.pairs);
+      for (const a of v.atoms) {
+        const n = (a.extra ?? []).length, len = Math.max(0, ...(a.extra ?? []).map((e) => textLen(e.text)));
+        const b = boxes.get(a.id) ?? { n: 0, len: 0 };
+        boxes.set(a.id, { n: Math.max(b.n, n), len: Math.max(b.len, len) });
+      }
+    }
+    const first = (views[0]?.atoms ?? []).map((a) => ({ ...a, extraBox: boxes.get(a.id) }));
+    return layoutGraph(first, pairs);
+  }
+
+  function update() {
+    const theme = themeN;
+    const xs = atomsOf();
+    const sel = sigSel && xs[atomIdx] ? [{ sig: sigSel, atomId: xs[atomIdx].id }] : [];
+    const { view, faded } = model.viewFor(sel, theme);
+    const key = JSON.stringify([themeRaw, sigSel]);
+    if (key !== layKey) { lay = layoutFor(theme); layKey = key; }
+    for (const a of view.atoms) a.extraBox = boxes.get(a.id);
+    fill(legendBox, legend(model.atoms, model.sigIdx, theme));
+    fill(graphBox, view.atoms.length
+      ? drawGraph(view.atoms, lay, view.edges, faded, model.sigIdx)
+      : h('div', { class: 'empty small', 'data-testid': 'graph-empty' }, '図に出す原子がありません（テーマで隠したか、射影で除かれました）。'));
+    fill(noteBox,
+      sel.length ? h('p', { class: 'note proj-note', 'data-testid': 'proj-note' }, `射影: ${sigSel} = ${xs[atomIdx].label}。この原子を含む組だけを、この原子の列を除いて描いています（下の表は射影していません）。`) : null,
+      model.foot);
+  }
+  syncSelects();
+  graphViews.add({ update });
+  return { el, update };
+}
+
+// ---------- 構造の解 ----------
+function instanceView(inst, violation, opts = {}) {
+  const labels = labelMap(inst.atoms);
+  const sigIdx = sigIndexOf(inst.atoms);
+  const atoms = inst.atoms;
+  const rels = inst.relations.map((r) => ({ name: r.name, owner: r.owner ?? '', seq: !!r.seq, tuples: r.tuples }));
+  noteThemeModel(atoms, inst.relations.map((r) => ({ name: r.name, owner: r.owner ?? '', arity: r.arity })), new Set());
+  // 列の添字の整数は、ほかの関係で使われていなければ図のノードにしない
+  const usedElsewhere = new Set(rels.filter((r) => !r.seq).flatMap((r) => r.tuples.flat()));
+  const hideAtoms = new Set(rels.some((r) => r.seq) ? atoms.filter((a) => a.sig === 'Int' && !usedElsewhere.has(a.id)).map((a) => a.id) : []);
+  const build = (sel, theme) => {
+    const pj = applyProjection(atoms, rels, [], [], sel);
+    return buildView(atoms, pj.rels, theme, { hidden: pj.hidden, hideAtoms });
+  };
+  const panel = graphPanel({
+    proj: opts.proj,
+    atoms, sigIdx, relSets: () => [rels],
+    viewFor: (sel, theme) => ({ view: build(sel, theme), faded: new Set() }),
+    allViews: (sig, theme) => (sig ? atoms.filter((a) => inSig(a, sig)).map((a) => build([{ sig, atomId: a.id }], theme)) : [build([], theme)]),
+    foot: h('p', { class: 'note' }, '矢印は 2 項の関係です（列は「持ち主 → 要素」で、添字を矢印のラベルに書きます）。3 項以上の関係と sig の所属は下の表にあります。'),
+  });
+  panel.update();
+  return h('section', null,
+    h('h3', null, 'インスタンスの図'),
+    panel.el,
+    h('h3', null, 'sig の所属'), atomsTable(inst.atoms, sigIdx),
+    h('h3', null, '関係'), relationsTable(inst.relations, labels, null),
+    skolemTable(inst.skolems, labels),
+    witnessTable(violation, labels),
+    staticSubtermsTable(violation));
+}
+
+/** 静的な反例の部分式の値（項が 2 つ以上のとき。トレースの表と同じ見せ方）。 */
+function staticSubtermsTable(violation) {
+  const subs = violation?.subterms ?? [];
+  if (subs.length < 2) return null;
+  return h('div', null, h('h3', null, '部分式の値'),
+    h('div', { class: 'table-wrap' }, h('table', null, h('tbody', null, subs.map((x) => {
+      const v = x.values_by_state[0];
+      return h('tr', null, h('td', null, h('code', null, x.expr)), h('td', { class: v ? 'subterm-true' : 'subterm-false' }, v ? '真' : '偽'));
+    })))));
+}
+
+// ---------- トレース ----------
+/** 差分を当てながら、状態ごとの関係（名前 → タプルの配列）を作る。 */
+function buildStates(trace) {
+  const out = [];
+  let cur = new Map();
+  const meta = new Map(); // 関係名 → {owner, arity}
+  trace.states.forEach((st, i) => {
+    const added = new Set();
+    const addedList = [];
+    const removed = [];
+    if (i === 0) {
+      cur = new Map();
+      for (const r of st.relations ?? []) {
+        cur.set(r.name, r.tuples.map((t) => t.slice()));
+        meta.set(r.name, { owner: r.owner, arity: r.arity, seq: !!r.seq });
+      }
+    } else {
+      cur = new Map([...cur.entries()].map(([k, v]) => [k, v.slice()]));
+      for (const c of st.changes ?? []) {
+        if (!cur.has(c.relation)) cur.set(c.relation, []);
+        if (!meta.has(c.relation)) meta.set(c.relation, { owner: c.owner, arity: (c.added[0] ?? c.removed[0] ?? []).length });
+        let ts = cur.get(c.relation);
+        for (const t of c.removed) {
+          ts = ts.filter((x) => tkey(x) !== tkey(t));
+          removed.push({ rel: c.relation, tuple: t });
+        }
+        for (const t of c.added) {
+          if (!ts.some((x) => tkey(x) === tkey(t))) ts.push(t);
+          added.add(`${c.relation}|${tkey(t)}`);
+          addedList.push({ rel: c.relation, tuple: t });
+        }
+        cur.set(c.relation, ts);
+      }
+    }
+    out.push({ rels: cur, added, addedList, removed, action: st.action, changes: st.changes ?? [] });
+  });
+  return { states: out, meta };
+}
+
+function actionText(a, labels) {
+  if (!a) return '初期状態';
+  const args = a.args ? Object.entries(a.args).map(([k, v]) => `${k}: ${valueText(v, labels)}`).join(', ') : '';
+  return `${a.name}${args ? `(${args})` : ''}`;
+}
+
+function traceView(trace, violation, inductive, opts = {}) {
+  const atoms = trace.static.atoms;
+  const labels = labelMap(atoms);
+  const sigIdx = sigIndexOf(atoms);
+  const { states, meta } = buildStates(trace);
+  const n = states.length;
+  const sigNames = new Set(atoms.map((a) => a.sig));
+
+  const statRels = trace.static.relations.map((r) => ({ name: r.name, owner: r.owner ?? '', seq: !!r.seq, tuples: r.tuples }));
+  noteThemeModel(atoms, [...trace.static.relations.map((r) => ({ name: r.name, owner: r.owner ?? '', arity: r.arity })),
+    ...[...meta.entries()].map(([name, m]) => ({ name, owner: m.owner ?? '', arity: m.arity }))], sigNames);
+  /** 状態 `idx` の図（射影 `sel`・テーマ `theme` を当てたもの）。var sig の所属は辺にしない。 */
+  const viewAt = (idx, sel, theme) => {
+    const st = states[idx];
+    const rels = [...statRels, ...[...st.rels].map(([name, tuples]) => ({
+      name, owner: meta.get(name)?.owner ?? '', seq: !!meta.get(name)?.seq, tuples,
+      skipMe: sigNames.has(name) && (meta.get(name)?.arity ?? 1) === 1,
+    }))];
+    const pj = applyProjection(atoms, rels, st.addedList, st.removed, sel);
+    return buildView(atoms, pj.rels, theme, { hidden: pj.hidden, added: pj.added, removed: pj.removed, skip: (r) => r.skipMe });
+  };
+  const fadedAt = (idx) => {
+    // var sig の所属が出ている sig は、その状態にいない原子を薄くする
+    const faded = new Set();
+    for (const [name, ts] of states[idx].rels) {
+      if (sigNames.has(name) && (meta.get(name)?.arity ?? 1) === 1) {
+        const members = new Set(ts.map((t) => t[0]));
+        for (const a of atoms) if (a.sig === name && !members.has(a.id)) faded.add(a.id);
+      }
+    }
+    return faded;
+  };
+  const panel = graphPanel({
+    proj: opts.proj,
+    atoms, sigIdx,
+    relSets: () => [statRels, ...states.map((st) => [...st.rels].map(([name, tuples]) => ({ name, tuples })))],
+    viewFor: (sel, theme) => ({ view: viewAt(cur, sel, theme), faded: fadedAt(cur) }),
+    // 配置は全状態・全射影の辺を合わせて 1 回だけ決める（状態や射影の原子を切り替えても原子が動かない）
+    allViews: (sig, theme) => states.flatMap((_, i) => (sig ? atoms.filter((a) => inSig(a, sig)).map((a) => viewAt(i, [{ sig, atomId: a.id }], theme)) : [viewAt(i, [], theme)])),
+    foot: h('p', { class: 'note' }, '赤の太い矢印は、この状態で新しく現れた関係です。赤の点線は、前の状態にあって消えた関係です。'),
+  });
+
+  const box = h('section', { tabindex: '0', 'aria-label': 'トレース。左右の矢印キーで状態を切り替えます' });
+  const stepper = h('div', { class: 'stepper', role: 'group', 'aria-label': '状態' });
+  const info = h('div', { class: 'stepinfo' });
+  const tables = h('div');
+  const sub = h('div');
+  let cur = Math.max(0, Math.min(n - 1, opts.initial ?? 0));
+
+  const prevBtn = h('button', { type: 'button', id: 'trace-prev', onclick: () => go(cur - 1) }, '◀ 前');
+  const nextBtn = h('button', { type: 'button', id: 'trace-next', onclick: () => go(cur + 1) }, '次 ▶');
+  const pills = states.map((_, i) => h('button', { type: 'button', class: `pill${trace.loop_to === i ? ' loop' : ''}`, onclick: () => go(i), 'aria-label': `状態 ${i}${trace.loop_to === i ? '（戻り先）' : ''}` }, String(i)));
+  add(stepper, [prevBtn, pills, nextBtn]);
+
+  function go(i) {
+    cur = Math.max(0, Math.min(n - 1, i));
+    render();
+  }
+
+  function render() {
+    const st = states[cur];
+    if (opts.onState) opts.onState(cur);
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === n - 1;
+    pills.forEach((p, i) => {
+      if (i === cur) p.setAttribute('aria-current', 'step'); else p.removeAttribute('aria-current');
+    });
+    // 状態の説明
+    const notes = [];
+    if (cur === n - 1) {
+      notes.push(trace.loop_to === null || trace.loop_to === undefined
+        ? h('div', { class: 'loopnote' }, inductive
+          ? 'CTI の最後の状態です。ここで性質が破れます。'
+          : 'ここで行き止まりです（これ以上進める操作がありません）。')
+        : h('div', { class: 'loopnote' }, `↻ 最後の状態です。このあと${trace.loop_action ? `（操作: ${actionText(trace.loop_action, labels)}）` : ''}状態 ${trace.loop_to} に戻り、以降は繰り返します。`));
+    } else if (trace.loop_to === cur) {
+      notes.push(h('div', { class: 'loopnote' }, '↻ この状態が戻り先です（最後の状態から戻ってきます）。'));
+    }
+    fill(info,
+      h('div', { 'data-testid': 'state-label' }, h('strong', null, `状態 ${cur} / ${n - 1}`), '　',
+        cur === 0 ? '初期状態' : ['操作: ', h('span', { class: 'action' }, actionText(st.action, labels))]),
+      st.changes.length || st.removed.length || st.added.size
+        ? h('div', { class: 'small' }, h('strong', null, '前の状態からの変化: '),
+          st.changes.map((c) => [
+            c.removed.map((t) => h('span', { class: 'chip removed' }, `${c.owner ? c.owner + '.' : ''}${c.relation}: − `, tupleText(t, labels))),
+            c.added.map((t) => h('span', { class: 'chip added' }, `${c.owner ? c.owner + '.' : ''}${c.relation}: + `, tupleText(t, labels))),
+          ]))
+        : (cur > 0 ? h('div', { class: 'small muted' }, '前の状態から変化はありません。') : null),
+      notes);
+    // 図
+    panel.update();
+    // 表
+    const rels = [...st.rels.entries()].map(([name, tuples]) => ({ name, owner: meta.get(name)?.owner ?? '', arity: meta.get(name)?.arity ?? (tuples[0]?.length ?? 2), seq: !!meta.get(name)?.seq, tuples }));
+    const statics = trace.static.relations;
+    fill(tables,
+      h('h3', null, `状態 ${cur} の関係`),
+      relationsTable(rels, labels, { added: st.added, removed: st.removed }),
+      statics.length ? [h('h3', null, '変わらない関係'), relationsTable(statics, labels, null)] : null,
+      h('h3', null, 'sig の所属（全状態に現れる原子）'), atomsTable(atoms, sigIdx));
+    // 違反した式の部分式
+    const subs = violation?.subterms ?? [];
+    fill(sub, subs.length ? h('div', null, h('h3', null, `この状態での部分式の値（状態 ${cur}）`),
+      h('div', { class: 'table-wrap' }, h('table', null, h('tbody', null, subs.map((x) => {
+        const v = x.values_by_state[Math.min(cur, x.values_by_state.length - 1)];
+        return h('tr', null, h('td', null, h('code', null, x.expr)), h('td', { class: v ? 'subterm-true' : 'subterm-false' }, v ? '真' : '偽'));
+      }))))) : []);
+  }
+
+  box.addEventListener('keydown', (e) => {
+    if (e.target.closest('button') && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.key === 'ArrowLeft') { go(cur - 1); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { go(cur + 1); e.preventDefault(); }
+  });
+
+  add(box, [h('h3', null, `${inductive ? 'CTI（帰納性の反例）' : 'トレース'}（${n} 状態${trace.loop_to === null || trace.loop_to === undefined ? (inductive ? '' : '・行き止まり') : `・状態 ${trace.loop_to} へ戻る輪`}）`),
+    stepper, info, panel.el, sub, tables,
+    skolemTable(trace.skolems, labels), witnessTable(violation, labels)]);
+  render();
+  return box;
+}
+
+// ---------- テーマ（図の設定） ----------
+const THEME_KEY = 'uso800.theme.v1';
+const THEME_SAMPLE = {
+  version: 1,
+  defaults: { label: 'full', field: 'edge' },
+  sigs: {
+    Order: { color: '#2a7ab0', shape: 'hexagon', name: '注文' },
+    Status: { hide: true },
+  },
+  fields: {
+    status: { as: 'attr', name: '状態' },
+    items: { color: 'c5', style: 'dashed' },
+  },
+};
+const themeJson = () => JSON.stringify({ version: 1, ...themeRaw }, null, 2);
+function loadStoredTheme() {
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    if (!t) return;
+    const raw = JSON.parse(t);
+    const n = normalizeTheme(raw);
+    if (n.errors.length) return;
+    themeRaw = raw;
+    themeN = n.theme;
+  } catch { /* 保存できない・壊れている場合は既定のまま */ }
+}
+function saveTheme() {
+  try {
+    const empty = Object.keys(themeRaw).filter((k) => k !== 'version').length === 0;
+    if (empty) localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, JSON.stringify(themeRaw));
+  } catch { /* 保存できなくても動く */ }
+}
+function themeMsg(kind, items) {
+  const box = $('theme-msg');
+  box.className = `theme-msg${kind ? ` ${kind}` : ''}`;
+  fill(box, items.length ? h('ul', null, items.map((x) => h('li', null, x))) : null);
+}
+/** テーマを変える。`from` は変えた場所（'form' なら入力欄は作り直さない・'json' なら JSON 欄は書き換えない）。 */
+function applyTheme(raw, from) {
+  const n = normalizeTheme(raw);
+  if (n.errors.length) {
+    themeMsg('bad', ['テーマに誤りがあります。直すまで、前の設定のままです。', ...n.errors]);
+    return false;
+  }
+  themeRaw = raw;
+  themeN = n.theme;
+  saveTheme();
+  themeMsg(n.warnings.length ? '' : 'good', n.warnings.length ? ['適用しました。ただし、次のキーは使われません（綴りを確かめてください）。', ...n.warnings] : ['適用しました（このブラウザに保存）。']);
+  if (from !== 'json') $('theme-json').value = themeJson();
+  if (from !== 'form') renderThemeForm();
+  graphViews.forEach((v) => v.update());
+  return true;
+}
+/** フォームの変更: 写しを作って直し、空になった項目を取り除いて適用する。 */
+function editTheme(fn) {
+  const t = structuredClone(themeRaw);
+  t.defaults ??= {};
+  t.sigs ??= {};
+  t.fields ??= {};
+  fn(t);
+  for (const g of ['sigs', 'fields']) {
+    for (const [k, v] of Object.entries(t[g])) {
+      for (const [kk, vv] of Object.entries(v)) if (vv === '' || vv === false || vv === undefined) delete v[kk];
+      if (!Object.keys(v).length) delete t[g][k];
+    }
+    if (!Object.keys(t[g]).length) delete t[g];
+  }
+  for (const [k, v] of Object.entries(t.defaults)) if (v === '') delete t.defaults[k];
+  if (!Object.keys(t.defaults).length) delete t.defaults;
+  applyTheme(t, 'form');
+}
+function colorControl(cur, onChange, label) {
+  const sel = h('select', { 'data-k': 'color', 'aria-label': `${label}の色` },
+    h('option', { value: '' }, '既定'),
+    Array.from({ length: 8 }, (_, i) => h('option', { value: `c${i}` }, `パレット ${i + 1}`)),
+    h('option', { value: 'custom' }, '自分で選ぶ'));
+  const pick = h('input', { type: 'color', 'data-k': 'color-hex', 'aria-label': `${label}の色（自分で選ぶ）`, value: isHex(cur) ? cur : '#cccccc' });
+  sel.value = isHex(cur) ? 'custom' : (cur ?? '');
+  pick.hidden = sel.value !== 'custom';
+  sel.addEventListener('change', () => { pick.hidden = sel.value !== 'custom'; onChange(sel.value === 'custom' ? pick.value : sel.value); });
+  pick.addEventListener('change', () => onChange(pick.value));
+  return h('span', { class: 'colorctl' }, sel, pick);
+}
+function renderThemeForm() {
+  const box = $('theme-form');
+  if (!box) return;
+  const T = themeRaw;
+  const select = (k, label, opts, cur, onChange) => {
+    const sel = h('select', { 'data-k': k, 'aria-label': label }, opts.map(([v, t]) => h('option', { value: v }, t)));
+    sel.value = cur ?? '';
+    sel.addEventListener('change', () => onChange(sel.value));
+    return sel;
+  };
+  const defaults = h('div', { class: 'row small' }, h('strong', null, '全体の既定'),
+    '原子のラベル', select('default-label', '原子のラベルの既定', [['', 'full（ラベルと sig 名）'], ['short', 'short（ラベルだけ）']], T.defaults?.label === 'short' ? 'short' : '', (v) => editTheme((t) => { t.defaults.label = v; })),
+    'フィールド', select('default-field', 'フィールドの見せ方の既定', [['', '辺'], ['attr', '原子の属性']], T.defaults?.field === 'attr' ? 'attr' : '', (v) => editTheme((t) => { t.defaults.field = v; })));
+  const sigRows = [...themeModel.sigs.keys()].map((sig) => {
+    const cur = T.sigs?.[sig] ?? {};
+    const text = h('input', { type: 'text', 'data-k': 'name', 'aria-label': `${sig}の表示名`, placeholder: sig, value: cur.name ?? '' });
+    text.addEventListener('change', () => editTheme((t) => { (t.sigs[sig] ??= {}).name = text.value.trim(); }));
+    const hide = h('input', { type: 'checkbox', 'data-k': 'hide', 'aria-label': `${sig}を隠す` });
+    hide.checked = !!cur.hide;
+    hide.addEventListener('change', () => editTheme((t) => { (t.sigs[sig] ??= {}).hide = hide.checked; }));
+    return h('tr', { 'data-sig': sig },
+      h('td', null, h('code', null, sig)),
+      h('td', null, text),
+      h('td', null, colorControl(cur.color, (v) => editTheme((t) => { (t.sigs[sig] ??= {}).color = v; }), sig)),
+      h('td', null, select('shape', `${sig}の形`, [['', '既定'], ['box', '角丸の四角'], ['rect', '四角'], ['ellipse', '楕円'], ['hexagon', '六角形']], cur.shape, (v) => editTheme((t) => { (t.sigs[sig] ??= {}).shape = v; }))),
+      h('td', null, select('label', `${sig}のラベル`, [['', '既定'], ['full', 'ラベルと sig 名'], ['short', 'ラベルだけ']], cur.label, (v) => editTheme((t) => { (t.sigs[sig] ??= {}).label = v; }))),
+      h('td', null, hide));
+  });
+  const fieldRows = [...themeModel.fields.entries()].map(([key, f]) => {
+    const cur = T.fields?.[key] ?? {};
+    const text = h('input', { type: 'text', 'data-k': 'name', 'aria-label': `${key}の表示名`, placeholder: f.name, value: cur.name ?? '' });
+    text.addEventListener('change', () => editTheme((t) => { (t.fields[key] ??= {}).name = text.value.trim(); }));
+    const hide = h('input', { type: 'checkbox', 'data-k': 'hide', 'aria-label': `${key}を隠す` });
+    hide.checked = !!cur.hide;
+    hide.addEventListener('change', () => editTheme((t) => { (t.fields[key] ??= {}).hide = hide.checked; }));
+    return h('tr', { 'data-field': key },
+      h('td', null, h('code', null, key)),
+      h('td', null, text),
+      h('td', null, select('as', `${key}の見せ方`, [['', '既定'], ['edge', '辺'], ['attr', '原子の属性']], cur.as, (v) => editTheme((t) => { (t.fields[key] ??= {}).as = v; }))),
+      h('td', null, colorControl(cur.color, (v) => editTheme((t) => { (t.fields[key] ??= {}).color = v; }), key)),
+      h('td', null, select('style', `${key}の線`, [['', '実線'], ['dashed', '破線'], ['dotted', '点線']], cur.style === 'solid' ? '' : cur.style, (v) => editTheme((t) => { (t.fields[key] ??= {}).style = v; }))),
+      h('td', null, hide));
+  });
+  fill(box, defaults,
+    sigRows.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'theme-sigs' },
+      h('thead', null, h('tr', null, ['sig', '表示名', '色', '形', 'ラベル', '隠す'].map((x) => h('th', null, x)))),
+      h('tbody', null, sigRows))) : h('p', { class: 'muted small' }, '結果を出すと、その sig とフィールドの設定の行が出ます。'),
+    fieldRows.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'theme-fields' },
+      h('thead', null, h('tr', null, ['フィールド', '表示名', '見せ方', '色', '線', '隠す'].map((x) => h('th', null, x)))),
+      h('tbody', null, fieldRows))) : null);
+  $('theme-json').value = themeJson();
+}
+$('theme-apply').addEventListener('click', () => {
+  let raw;
+  try { raw = JSON.parse($('theme-json').value || '{}'); } catch (e) { themeMsg('bad', [`JSON として読めません: ${e.message}`]); return; }
+  applyTheme(raw, 'json');
+});
+$('theme-sample').addEventListener('click', () => { $('theme-json').value = JSON.stringify(THEME_SAMPLE, null, 2); themeMsg('', ['例を入れました。「JSON を適用」で反映します。']); });
+$('theme-reset').addEventListener('click', () => applyTheme({}, 'reset'));
+$('theme-save').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([themeJson()], { type: 'application/json' }));
+  const a = h('a', { href: url, download: 'uso800-theme.json' });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+loadStoredTheme();
+renderThemeForm();
+
+// ---------- 起動 ----------
+(async () => {
+  try {
+    uso = await load();
+  } catch (e) {
+    const st = $('spec-status');
+    st.textContent = `wasm を読み込めませんでした（${e.message ?? e}）。web/ を HTTP サーバーで配信して開いてください（file:// では読み込めません）。`;
+    st.className = 'status-line bad';
+    return;
+  }
+  if (!srcEl.value) setExample('perm.uso');
+  else await refreshCommands();
+  document.documentElement.dataset.ready = '1';
+})();
+</script>
+</body>
+</html>

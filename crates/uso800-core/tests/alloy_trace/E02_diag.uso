@@ -1,0 +1,5 @@
+// alloy: E02 x.f の左辺が1項でない
+// expect: -
+// expect-diag: E0302
+sig A { r: set A, s: set A }
+check { r.s = s } for 3

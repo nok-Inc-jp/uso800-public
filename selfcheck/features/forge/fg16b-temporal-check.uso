@@ -1,0 +1,10 @@
+// 目的: Temporal モードの check が、反例（ラッソ）を出す側と、反例なしで終わる側の両方で正しく動くことを確かめます。
+sig Switch { var on: lone Switch }
+init { all s: Switch | no s.on }
+action flip[s: Switch] { no s.on implies s.on' = s else no s.on' }
+// 嘘: 「いつか必ず点灯する」（何も起きない実行が許されるので反例がある）
+assert EventuallyOn { all s: Switch | eventually some s.on }
+// 本当: 初期状態は消灯
+assert StartsOff { all s: Switch | no s.on }
+check EventuallyOn for 1 Switch, 4 steps
+check StartsOff for 1 Switch, 4 steps

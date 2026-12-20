@@ -1,0 +1,14 @@
+// expect: E0316, E0316, E0316
+enum Color { Red, Green }
+sig Car { color: one Color }
+example assign_enum is { some Car } for {
+  Color = `X
+}
+example twice is { some Car } for {
+  Car = `C0
+  Car = `C1
+}
+example enum_atom is { some Car } for {
+  Car = `C0
+  color = `C0 -> `Z
+}

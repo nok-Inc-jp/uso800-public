@@ -1,0 +1,9 @@
+{
+  "sigs": { "Plan": ["free", "team", "enterprise"] },
+  "fields": {
+    "rank":    [["free", 0], ["team", 1], ["enterprise", 2]],
+    "diff":    [["free", -5], ["team", 2], ["enterprise", 20]],
+    "cap":     [["free", 3], ["team", 31], ["enterprise", 31]],
+    "flagged": [["free", 0], ["team", 1], ["enterprise", 0]]
+  }
+}

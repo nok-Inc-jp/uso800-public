@@ -1,0 +1,5 @@
+// alloy: A12 API（Rust のライブラリ。MCP・WASM はまだ）
+// expect: sat
+// このテスト自体が Rust の API（typeck::load → prepare_command → solve → build_result）の利用例
+sig A {}
+run { some A } for 2

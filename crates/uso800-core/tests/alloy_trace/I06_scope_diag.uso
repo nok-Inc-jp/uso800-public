@@ -1,0 +1,9 @@
+// alloy: I06 N seq の上限（整数の添字で表せる長さまで）と、exactly は付けられない
+// expect: -
+// expect-diag: E0310, E0341
+sig Item {}
+sig Box { items: seq Item }
+run { some Box } for 3 but 9 seq
+run { some Box } for 3 but exactly 2 seq
+run { some Box } for 3 but 8 seq
+run { some Box } for 3 but 4 seq, 4 bits

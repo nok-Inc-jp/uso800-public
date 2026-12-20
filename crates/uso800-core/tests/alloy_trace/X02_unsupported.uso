@@ -1,0 +1,4 @@
+// alloy: X02 言語レベル（入れない）
+// expect-diag: E0201
+level 1
+sig A {}

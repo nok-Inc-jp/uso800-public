@@ -1,0 +1,33 @@
+// expect: violation, sat
+// states: 0=7
+// known: Peterson のアルゴリズムの待つ条件を取り違えた版（譲った直後は turn が「相手」なのに、turn が相手なら進んでよいとしてしまう）では、
+//   譲った直後に自分が入れる。相手も同じなので、どちらも臨界区間に入れる（相互排除が破れる）。正しい版は mutex_peterson.uso
+// known: 最短の反例は 7 状態（P1: 旗・譲る・入る、P0: 旗・譲る・入る の 6 回の操作。順序の入れ替えを除く）。2 つめのコマンドは、この版でも片方は入れること
+enum PC { Idle, Give, Wait, Crit }
+enum Flag { Down, Up }
+sig Proc { other: one Proc, var pc: one PC, var flag: one Flag }
+one sig Turn { var who: one Proc }
+invariant Pair { all p: Proc | p.other != p and p.other.other = p }
+init { all p: Proc | p.pc = Idle and p.flag = Down }
+action raise[p: Proc] {
+  p.pc = Idle
+  p.flag' = Up
+  p.pc' = Give
+}
+action yield[p: Proc, t: Turn] {
+  p.pc = Give
+  t.who' = p.other
+  p.pc' = Wait
+}
+action enter[p: Proc] {
+  p.pc = Wait
+  p.other.flag = Down or Turn.who = p.other
+  p.pc' = Crit
+}
+action leave[p: Proc] {
+  p.pc = Crit
+  p.flag' = Down
+  p.pc' = Idle
+}
+check { always all disj p, q: Proc | not (p.pc = Crit and q.pc = Crit) } for exactly 2 Proc, 8 steps
+run { eventually some p: Proc | p.pc = Crit } for exactly 2 Proc, 4 steps

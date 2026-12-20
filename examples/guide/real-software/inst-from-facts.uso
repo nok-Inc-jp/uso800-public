@@ -1,0 +1,23 @@
+// 手引き（docs/guide/real-software-howto.md）の 2.1: 実物の事実を --inst-from で当てる
+// 事実（inst-from-facts.json）は実物のファイルを読む補助が作ります。ここでは手で書いた小さな例です。
+// 使い方: uso800 check examples/guide/real-software/inst-from-facts.uso --all --plain --inst-from examples/guide/real-software/inst-from-facts.json
+
+enum Layer { Ui, App, Domain }
+
+sig Module {
+  layer: one Layer,
+  imports: set Module,
+}
+
+// 約束: Ui 層は Domain 層を直接 import しない
+assert UiSkipsApp {
+  all m: Module | m.layer = Ui implies no (m.imports & { x: Module | x.layer = Domain })
+}
+
+// 約束: Domain 層は Ui 層を import しない
+assert DomainNeverImportsUi {
+  all m: Module | m.layer = Domain implies no (m.imports & { x: Module | x.layer = Ui })
+}
+
+check UiSkipsApp for 4 Module
+check DomainNeverImportsUi for 4 Module

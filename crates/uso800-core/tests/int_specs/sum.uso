@@ -1,0 +1,10 @@
+// sum
+// expect: sat, unsat, unsat, ok, sat, unsat, ok
+sig Item { price: one Int }
+run { #Item = 2 and (all i: Item | i.price = 3) and (sum i: Item | i.price) = 6 } for 2 Item, 5 bits
+run { #Item = 2 and (all i: Item | i.price = 3) and (sum i: Item | i.price) = 7 } for 2 Item, 5 bits
+run { some Item and (sum i: Item | i.price) > 100 } for 3 Item, 4 bits
+check { (sum x: Int | x) = -8 } for 4 bits
+run { some Item and (sum i: Item | plus[i.price, 1]) = 0 } for 2 Item, 3 bits
+run { (sum i: Item | 1) != #Item } for 3 Item, 4 bits
+check { no Item implies (sum i: Item | i.price) = 0 } for 3 Item, 4 bits

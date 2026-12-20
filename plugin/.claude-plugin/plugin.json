@@ -1,0 +1,22 @@
+{
+  "name": "uso800",
+  "displayName": "uso800（嘘八百）",
+  "version": "0.3.0",
+  "description": "ソフトウェア仕様の嘘（矛盾や反例）を有界モデル探索で見つけ、Lean 4 への書き出しと実装のログ照合まで回す。uso800 MCP サーバー、スキル・点検役のエージェント・hook を同梱",
+  "author": {
+    "name": "nok Inc.",
+    "url": "https://github.com/nok-Inc-jp"
+  },
+  "homepage": "https://github.com/nok-Inc-jp/uso800",
+  "repository": "https://github.com/nok-Inc-jp/uso800",
+  "license": "MIT",
+  "keywords": [
+    "specification",
+    "model-checking",
+    "sat",
+    "alloy",
+    "lean4",
+    "verification",
+    "formalization"
+  ]
+}

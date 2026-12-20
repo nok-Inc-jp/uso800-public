@@ -1,0 +1,26 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "図書館 API（uso800 formalize import の見本）", "version": "1" },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "BookState": { "type": "string", "enum": ["shelf", "lent", "lost"] },
+      "Member": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": { "id": { "type": "integer" }, "name": { "type": "string" } }
+      },
+      "Book": {
+        "type": "object",
+        "required": ["id", "state"],
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "holder": { "$ref": "#/components/schemas/Member" },
+          "state": { "$ref": "#/components/schemas/BookState" },
+          "reservedBy": { "type": "array", "items": { "$ref": "#/components/schemas/Member" } }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,3 @@
+// expect: -
+// expect-diag: E0303
+open lib/typo

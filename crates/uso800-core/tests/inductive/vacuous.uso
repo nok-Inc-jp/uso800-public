@@ -1,0 +1,8 @@
+// expect: ok
+// known: 不変条件が構造だけで矛盾している（Proc は 1 つ以上かつ 0 個）仕様では、どんな性質も（base も step も）通ってしまう。
+//   結果は ok のまま、空振りの警告 E0331 を添える
+sig Proc { var on: lone Proc }
+invariant Broken { some Proc and no Proc }
+action go[p: Proc] { p.on' = p }
+assert Anything { always (all p: Proc | some p.on) }
+check inductive Anything for 3

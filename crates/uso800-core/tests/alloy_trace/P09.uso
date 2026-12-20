@@ -1,0 +1,11 @@
+// alloy: P09 パラメータつきモジュール（open util/ordering[S] as 別名）
+// expect: ok, ok, sat, unsat, sat
+open util/ordering[Step] as o
+sig Step {}
+sig Job { start: one Step }
+check { all s: Step | s != o/last implies o/lt[s, s >> o/next] }
+check { some Step implies Step = o/first + (o/first >> ^(o/next)) }
+run { #Step = 3 } for 3
+// 順序の sig はちょうどの数（Alloy の ordering と同じ）なので、3 より少ない解はない
+run { #Step = 2 } for 3
+run { some j: Job | j.start = o/last } for 3

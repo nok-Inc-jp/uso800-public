@@ -1,0 +1,24 @@
+// 文字列の関係（`String -> String`）・結合・閉包・述語と関数の引数に文字列を渡す
+sig Node { label: one String, next: lone Node }
+one sig Cfg { alias: String -> String }
+
+invariant AliasKnown { "a" -> "b" in Cfg.alias }
+
+fun aliases[s: String]: set String { s >> Cfg.alias }
+fun chain[s: String]: set String { s >> ^(Cfg.alias) }
+pred labeled[n: Node, s: String] { n.label = s }
+pred hasAlias[s: String] { some aliases[s] }
+
+check { all n: Node | labeled[n, "a"] implies hasAlias["a"] } for 3
+check { "b" in chain["a"] } for 3
+check { all s: String | s in chain[s] implies s in aliases[s] } for 3
+check { no s: String | s in chain[s] } for 3
+check { hasAlias["a"] and hasAlias["b"] } for 3
+run { some n: Node | labeled[n, "b"] and hasAlias["a"] } for 3
+run { some n, m: Node | n.next = m and n.label != m.label } for 3
+check { all n: Node | some aliases[n.label] or no aliases[n.label] } for 3
+check { all n: Node | n.label in String } for 3
+check { Cfg.alias in String -> String } for 3
+check { all s, t: String | (s -> t) in Cfg.alias implies t in chain[s] } for 3
+check { #String = 2 implies #(Cfg.alias) <= 4 } for 3
+check { all n: Node, s: String | labeled[n, s] implies s = n.label } for 3

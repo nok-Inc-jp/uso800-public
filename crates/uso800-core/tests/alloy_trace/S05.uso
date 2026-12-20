@@ -1,0 +1,10 @@
+// alloy: S05 シグネチャの多重度
+// expect: ok, ok, ok, sat, violation
+one sig A {}
+lone sig B {}
+some sig C {}
+check { one A } for 3
+check { lone B } for 3
+check { some C } for 3
+run { no B } for 3
+check { no C } for 3

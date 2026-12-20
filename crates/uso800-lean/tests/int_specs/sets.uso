@@ -1,0 +1,15 @@
+// 集合 ↔ 整数（要素の値の和・値の原子 1 つ）と、整数の列を持つフィールド
+sig Box { vals: set Int, size: one Int }
+run { some b: Box | plus[b.vals, 0] = 3 and #b.vals = 2 } for 2 Box, 5 bits
+run { some b: Box | b.size = 3 and b.vals = b.size } for 2 Box, 5 bits
+run { some b: Box | 3 in b.vals and 5 in b.vals and plus[b.vals, 0] = 8 } for 2 Box, 5 bits
+run { some b: Box | b.vals = Int } for 1 Box, 3 bits
+run { some b: Box | no b.vals and plus[b.vals, 1] = 1 } for 2 Box, 4 bits
+check { all b: Box | b.size in Int } for 3 Box, 4 bits
+check { all b: Box | b.size > 6 implies some b.vals } for 3 Box, 4 bits
+check { all b: Box | lone b.size } for 3 Box, 4 bits
+check { all b: Box, x: Int | x in b.vals implies x <= 7 } for 2 Box, 4 bits
+check { all b: Box | plus[b.size, 1] > b.size } for 2 Box, 4 bits
+run { some b: Box | b.size != 0 and b.vals != b.size } for 2 Box, 3 bits
+check { all disj a, b: Box | a.size != b.size } for 2 Box, 3 bits
+check { no b: Box | b.size = b.size and some x: Int | x > 100 } for 2 Box, 4 bits

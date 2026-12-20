@@ -1,0 +1,8 @@
+module lib/shapes
+sig Shape { sides: set Side }
+sig Side {}
+sig Square extends Shape {}
+pred isShape[s: Shape] { s in Shape }
+// `check` などはモジュールの中では使わない（根の仕様のものだけが効く）
+check { no Shape }
+run { some Shape and no Shape }

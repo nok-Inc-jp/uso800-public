@@ -1,0 +1,7 @@
+// 目的: Sterling のグラフ表示・テーマ・射影に当たる `uso800 dot` の意味を確かめます（FG-27）。
+// fg27-result.json は、この仕様の `run` の結果 JSON です（`uso800 run fg27-graph.uso --json` で作り直せます）。
+// 確かめること: 既定は原子をノード・関係を矢印にする。`--project Person` は Person の原子ごとに図を分け、
+// その原子を含む組だけを、Person の列を除いて見せる。`--theme` は sig の表示名を変える。
+sig Person { owns: set Thing }
+sig Thing {}
+run { one Person and #Thing = 2 and #owns = 2 } for 2

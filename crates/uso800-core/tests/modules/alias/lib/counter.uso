@@ -1,0 +1,3 @@
+module lib/counter
+one sig Counter { value: Int }
+fun inc: Int { plus[Counter.value, 1] }

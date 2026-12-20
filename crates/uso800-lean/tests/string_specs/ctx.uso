@@ -1,0 +1,34 @@
+// 文字列の原子は、コマンドごとに届くリテラルだけ（Round 11）。表明・テスト・ブロック・述語ごとに
+// 届くリテラルが違うので、Lean では `strCtx_k`（コマンドの文脈）を仮定として足す
+sig User { name: lone String, nick: set String }
+
+invariant Admin { all u: User | u.name = "admin" implies no u.nick }
+
+pred isRoot[u: User] { u.name = "root" }
+pred hasAnyName[u: User] { some s: String | s in u.name }
+
+assert RootIsNamed { all u: User | isRoot[u] implies some u.name }
+assert OnlyKnownNames { all u: User | u.name in String }
+assert TwoStrings { #String = 2 }
+assert ThreeStrings { #String = 3 or no User }
+assert NamesDiffer { "root" != "admin" and "admin" != "guest" }
+assert GuestIsString { "guest" in String }
+
+check RootIsNamed for 3
+check OnlyKnownNames for 3
+check TwoStrings for 2
+check ThreeStrings for 2
+check NamesDiffer for 1
+check GuestIsString for 2
+
+run isRoot for 2
+run hasAnyName for 2
+run { some u: User | u.name = "guest" and "root" in u.nick } for 2
+run { #String = 2 } for 1
+run { some u: User | hasAnyName[u] and not isRoot[u] } for 2
+
+test expect {
+  rootIsString: { "root" in String } for 2 is theorem
+  guestNotRoot: { "guest" = "root" } for 1 is unsat
+  twoUsers: { #User = 2 and some disj a, b: User | a.name = b.name } for 2 is sat
+}

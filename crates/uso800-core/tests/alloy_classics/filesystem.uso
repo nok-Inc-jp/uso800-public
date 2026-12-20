@@ -1,0 +1,23 @@
+// expect: ok, violation, violation, ok, sat, ok, violation
+// known: 木の定義: 根に親がなく、どの部品の親も高々 1 つで、すべての部品が根から辿れるとき、循環はない（0 番、反例なし）。
+//   証明: 循環があれば、根から循環に入る最初の部品には、辿ってきた親と循環の中の親の 2 つがある（根は循環に入れない。親がないから）
+// known: 「親は高々 1 つ」を外すと、根から辿れて循環のある構造ができる（1 番、反例あり）。「根に親がない」を外すと、根を含む循環ができる（2 番、反例あり）
+// known: 木では、根以外のすべての部品に、ちょうど 1 つの親がある（3 番、反例なし）。ディレクトリを 1 つだけ含む、ファイルの入った木は作れる（4 番、sat）
+// known: 木の部品の数 = 辺の数 + 1（3 部品の木には辺が 2 つ。5 番、反例なし）。「根から辿れる」を外すと、辿れない部品ができる（6 番、反例あり）
+abstract sig Obj {}
+sig File extends Obj {}
+sig Dir extends Obj { entries: set Obj }
+one sig Root extends Dir {}
+
+pred rootHasNoParent { no entries >> Root }
+pred oneParent { all o: Obj | lone entries >> o }
+pred reachable { Obj in Root >> *entries }
+pred acyclic { no o: Obj | o in o >> ^entries }
+
+check { (rootHasNoParent and oneParent and reachable) implies acyclic } for 6
+check { (rootHasNoParent and reachable) implies acyclic } for 5
+check { (oneParent and reachable) implies acyclic } for 5
+check { (rootHasNoParent and oneParent and reachable) implies (all o: Obj - Root | one entries >> o) } for 6
+run { rootHasNoParent and oneParent and reachable and some File and #Dir = 2 } for 5
+check { (rootHasNoParent and oneParent and reachable and #Obj = 3) implies #(entries) = 2 } for 5 but 4 bits
+check { (rootHasNoParent and oneParent) implies reachable } for 5

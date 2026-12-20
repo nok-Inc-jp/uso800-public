@@ -1,0 +1,12 @@
+// QN-12: nondet x = oneOf(S)。操作の引数は有界の原子の上で存在量化され、どの要素も選ばれうる（Quint の oneOf）。
+sig Val {}
+one sig Reg { var cur: lone Val }
+
+init { no Reg.cur }
+action pick[r: Reg, v: Val] { r.cur' = v }
+
+// 成り立つ: 別々の値をそれぞれ選べる
+run PickSome { eventually some Reg.cur } for 3 Val, 2 steps
+run PickTwoDifferent { some disj x, y: Val | eventually (Reg.cur = x and eventually Reg.cur = y) } for 3 Val, 4 steps
+// oneOf は空集合では選べない: Val が 0 個なら、どの操作も起こせず「何もしない」ステップだけになる
+run PickNothing { eventually some Reg.cur } for exactly 0 Val, 3 steps

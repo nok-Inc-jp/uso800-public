@@ -1,0 +1,4 @@
+module inner
+// `sibling` は、このファイルのあるフォルダ（lib/deep）からの相対
+open sibling
+pred innerOk { siblingOk }

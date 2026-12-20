@@ -1,0 +1,20 @@
+// util/boolean: 真偽値の sig（uso800 の標準ライブラリ。Round 16）。
+//
+//   open util/boolean
+//   sig Flag { on: Bool }   // `True` か `False`
+//   check { all f: Flag | isTrue[f.on] or isFalse[f.on] }
+
+module util/boolean
+
+abstract sig Bool {}
+one sig True, False extends Bool {}
+
+pred isTrue[b: Bool] { b in True }
+pred isFalse[b: Bool] { b in False }
+
+fun Not[b: Bool]: one Bool { b in True implies False else True }
+fun And[a, b: Bool]: one Bool { (a in True and b in True) implies True else False }
+fun Or[a, b: Bool]: one Bool { (a in True or b in True) implies True else False }
+fun Xor[a, b: Bool]: one Bool { (a in True iff b in False) implies True else False }
+fun Nand[a, b: Bool]: one Bool { (a in True and b in True) implies False else True }
+fun Nor[a, b: Bool]: one Bool { (a in True or b in True) implies False else True }

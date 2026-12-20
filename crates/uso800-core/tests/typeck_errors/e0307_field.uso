@@ -1,0 +1,4 @@
+// expect: E0307, E0307
+sig A { f: set A }
+sig B {}
+pred p[a: A, b: B] { some a.g and some b.f }

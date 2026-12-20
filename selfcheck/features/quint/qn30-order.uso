@@ -1,0 +1,53 @@
+// QN-30〜35: ITF の入出力・trace・testgen の題材（examples/order.uso の写し）。注文の状態遷移。
+// 注文の状態遷移（振る舞いの検証）
+
+enum Status { Unpaid, Paid, Shipped, Cancelled }
+
+sig Item {}
+
+sig Order {
+  items: some Item,
+  var status: one Status,
+  var refunded: lone Order,    // 返金済みなら自分自身を指す（簡略化）
+}
+
+init {
+  all o: Order | o.status = Unpaid and no o.refunded
+}
+
+action pay[o: Order] {
+  o.status = Unpaid
+  o.status' = Paid
+}
+
+action ship[o: Order] {
+  o.status = Paid
+  o.status' = Shipped
+}
+
+action cancel[o: Order] {
+  o.status in Unpaid + Paid
+  o.status' = Cancelled
+}
+
+action refund[o: Order] {
+  o.status = Cancelled
+  no o.refunded
+  o.refunded' = o              // status は触れていないので変わらない
+}
+
+// 出荷した注文がキャンセルされることはない
+assert ShippedIsFinal {
+  always all o: Order | o.status = Shipped implies always o.status = Shipped
+}
+
+// 嘘かもしれない仕様: 「注文はいつか必ず出荷される」
+// キャンセルできるうえ、何も起きないステップ（stuttering）も許すので反例が出るはず
+assert EveryOrderShips {
+  all o: Order | eventually o.status = Shipped
+}
+
+check ShippedIsFinal for 3 Order, 2 Item, 10 steps
+check EveryOrderShips for 2 Order, 1 Item, 6 steps
+check deadlock for 2 Order, 1 Item, 8 steps     // すべて出荷・返金済みになると何もできない
+run { some o: Order | eventually o.status = Shipped } for 2, 5 steps

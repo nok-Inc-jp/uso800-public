@@ -1,0 +1,3 @@
+// expect: E0303
+sig Staff {}
+pred p { some Staf }

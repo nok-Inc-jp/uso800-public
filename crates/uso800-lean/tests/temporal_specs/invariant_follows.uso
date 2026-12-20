@@ -1,0 +1,22 @@
+// 表明が invariant から出る題材（帰納法の骨組みの補題を手で証明するテストに使う）
+sig Cell { var val: lone Cell, var seen: lone Cell }
+
+init { no Cell.val and no Cell.seen }
+
+action setVal[c: Cell] {
+  no c.val
+  c.val' = c
+}
+
+action markSeen[c: Cell] {
+  some c.val
+  c.seen' = c
+}
+
+// 見た印がある Cell には値がある
+invariant SeenHasVal { all c: Cell | some c.seen implies some c.val }
+
+assert SeenHasValAlways { always (all c: Cell | some c.seen implies some c.val) }
+
+check SeenHasValAlways for 3 Cell, 6 steps
+check inductive SeenHasValAlways for 3 Cell

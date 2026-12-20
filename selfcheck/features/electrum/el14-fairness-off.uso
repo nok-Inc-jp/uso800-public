@@ -1,0 +1,14 @@
+// EL-14（Electrum E06 公平性）の証拠 3/3: `option fairness = off`。
+// 確かめる意味: 公平性の仮定をすべて外すと、実行できるのに動かないトレース（stutter し続ける）も調べる。
+// el14-fairness-weak.uso の Done は公平性のもとで成り立つが、外すと「done が立たないまま」の反例が出る。
+// 成り立つべき: fairness = off でも `always (no done or some done)` のような自明な性質は成り立つ。成り立たないべき: eventually done。
+
+option fairness = off
+one sig G { var done: lone G }
+init { no G.done }
+fair action go[g: G] { no g.done and g.done' = g }
+
+assert Done { eventually (some G.done) }
+assert Trivial { always (no G.done or some G.done) }
+check Done for 1 G, 8 steps
+check Trivial for 1 G, 8 steps

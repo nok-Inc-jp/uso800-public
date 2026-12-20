@@ -1,0 +1,7 @@
+// QN-23: --invariant(s) に当たる指定。simulate の --assert NAME で、毎ステップ見る性質を選べます（always P の形の assert が対象）。
+sig Ctr { var n: one Int }
+init { all c: Ctr | c.n = 0 }
+action inc[c: Ctr] { c.n < 5  c.n' = plus[c.n, 1] }
+
+assert AtMostFive { always (all c: Ctr | c.n <= 5) }
+assert AtMostTwo  { always (all c: Ctr | c.n <= 2) }

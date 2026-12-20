@@ -1,0 +1,21 @@
+// 目的: Forge の pred / fun（引数つき）の意味を確かめます。
+// 述語は真偽、関数は集合を返し、呼び出し p[x] で使えます。
+sig Person { parent: lone Person }
+pred isRoot[p: Person] { no p.parent }
+pred sibling[a, b: Person] { a != b and a.parent = b.parent and some a.parent }
+fun ancestors[p: Person]: set Person { p >> ^parent }
+
+test expect {
+  rootExists:    { some p: Person | isRoot[p] } for 3 is sat
+  allRoots:      { all p: Person | isRoot[p] } for 3 is sat
+  // 親のいる人は根ではない
+  hasParentNotRoot: { some p: Person | some p.parent and isRoot[p] } for 3 is unsat
+  siblingsExist: { some a, b: Person | sibling[a, b] } for 3 is sat
+  // 兄弟は対称
+  siblingSym:    { all a, b: Person | sibling[a, b] implies sibling[b, a] } for 3 is theorem
+  // 関数: 祖先は自分を含まない（親が自分自身でなければ）。親が自分なら含む
+  selfAncestor:  { some p: Person | p in ancestors[p] } for 3 is sat
+  parentIsAncestor: { all p: Person | p.parent in ancestors[p] } for 3 is theorem
+  // 根は祖先を持たないので、自分の祖先にもなれない
+  rootNotOwnAncestor: { some p: Person | isRoot[p] and p in ancestors[p] } for 3 is unsat
+}

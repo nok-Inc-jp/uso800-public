@@ -1,0 +1,11 @@
+// 目的: Forge の assert P is sufficient for Q / is necessary for Q の意味を確かめます。
+// sufficient は P ならば Q、necessary は Q ならば P。範囲内の反例がなければ合格、あれば不合格です。
+sig Node { next: lone Node }
+pred hasNext { some n: Node | some n.next }
+pred nonEmpty { some Node }
+pred twoNodes { #Node >= 2 }
+
+// hasNext ならば nonEmpty（十分条件）
+assert hasNext is sufficient for nonEmpty for 3
+// nonEmpty は hasNext の必要条件（hasNext ならば nonEmpty）
+assert nonEmpty is necessary for hasNext for 3

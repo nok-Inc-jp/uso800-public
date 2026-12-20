@@ -1,0 +1,8 @@
+// 最小の反例・例: 整数の式と辞書式（3 bits は -4〜3。2 + 2 は桁あふれなので、最大は 3）
+// expect: sat, sat, violation
+// value: -4; 3; 1,2
+sig A { w: one Int }
+invariant { all a: A | a.w >= -2 and a.w < 3 and some A }
+run { #A = 2 } for 2 A, 3 bits minimize sum a: A | a.w
+run { #A = 2 } for 2 A, 3 bits maximize sum a: A | a.w
+check { all a: A | a.w < 2 } for 2 A, 3 bits minimize #A, sum a: A | a.w

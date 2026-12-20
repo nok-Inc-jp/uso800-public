@@ -1,0 +1,67 @@
+// example: 満たす例・満たさない例（構造の制約・invariant・本体）と、代入しないものは自由
+// expect-examples: pass, fail, fail, fail, fail, pass, pass, pass, pass
+// core body_fails: example body_fails
+// core invariant_fails: invariant AtMostTwo
+// core field_multiplicity: field Order.items
+// core field_type: field Order.items
+sig Item {}
+abstract sig Status {}
+one sig Unpaid, Paid extends Status {}
+sig Order { items: some Item, status: one Status }
+invariant AtMostTwo { all o: Order | #o.items <= 2 }
+
+example full_ok is { some Order and #Item = 2 } for {
+  Order = `O0 + `O1
+  Item = `I0 + `I1
+  items = `O0 -> `I0 + `O1 -> `I0 + `O1 -> `I1
+  status = `O0 -> Unpaid + `O1 -> Paid
+}
+
+// 本体に反する
+example body_fails is { no Order } for {
+  Order = `O0
+  Item = `I0
+  items = `O0 -> `I0
+  status = `O0 -> Paid
+}
+
+// invariant に反する（注文が 3 つの品物を持つ）
+example invariant_fails is { some Order } for {
+  Order = `O0
+  Item = `I0 + `I1 + `I2
+  items = `O0 -> `I0 + `O0 -> `I1 + `O0 -> `I2
+}
+
+// 構造の制約に反する（`items: some Item` なのに空）
+example field_multiplicity is { some Order } for {
+  Order = `O0
+  items = none
+}
+
+// 構造の制約に反する（`items` の組が、代入した Item の外の atom を指す）
+example field_type is { some Order } for {
+  Order = `O0
+  Item = `I0
+  items = `O0 -> `I1
+}
+
+// 代入しない sig・フィールドは自由。代入が部分的でもよい
+example partial is { some Order } for {
+  Order = `O0
+}
+
+// 何も代入しない例は、仕様と本体を満たす解があるか（run と同じ）
+example nothing_assigned is { some Order } for {
+}
+
+// 本体に原子の名前を書ける。enum の値の名前は、その原子を指す
+example atom_in_body is { `O0.status = Paid and `O0 in Order } for {
+  Order = `O0
+  status = `O0 -> Paid
+}
+
+// 名前だけで所属が決まる（フィールドの列の型から）。本体は代入と一致する
+example inferred_from_field is { some o: Order | o.items = Item and #Item = 1 } for {
+  Order = `O0
+  items = `O0 -> `I0
+}

@@ -1,0 +1,12 @@
+// 弱いテスト: 「何か読める」ことだけを確かめる。不変条件を落とす変異のほとんどを見逃す
+sig Doc {}
+sig User { reads: set Doc, owns: set Doc, boss: lone User }
+
+invariant OwnersCanRead { all u: User | u.owns in u.reads }
+invariant NoSelfBoss { no u: User | u = u.boss }
+
+pred canRead[u: User, d: Doc] { d in u.reads }
+
+test expect {
+  someoneReads: { some u: User, d: Doc | canRead[u, d] } for 3 is sat
+}

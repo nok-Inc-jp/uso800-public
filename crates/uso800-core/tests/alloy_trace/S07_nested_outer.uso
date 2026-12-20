@@ -1,0 +1,18 @@
+// alloy: S07 入れ子の矢印の外側と内側の両方に多重度（Round 23。Alloy 6.2.0 と意味が違う形）
+// expect: unsat, unsat, sat, unsat, unsat, sat
+// uso800 は外側の左の `one`（どの (b, e) にもちょうど 1 つの a）と、内側の `one -> one`（各 a で B と E の全単射）の両方を課す。
+// 全単射は a ごとに組が 2 つで、(b, e) の組は 4 つなので、a はちょうど 2 つ。Alloy 6.2.0 は、外側の右が無しで内側に `one` が
+// あるこの形では外側の左を課さないので、a が 1 つ・3 つでも解がある（scripts/alloy-diff-known.json）。grammar.md の 11 章
+sig A {}
+sig B {}
+enum E { E0, E1 }
+one sig S { r: A one -> (B one -> one E) }
+run { some S.r } for exactly 1 A, exactly 2 B, 4 bits
+run { some S.r } for exactly 3 A, exactly 2 B, 4 bits
+run { some S.r } for exactly 2 A, exactly 2 B, 4 bits
+run { some b: B | all a: A | some e: E | b -> e in a >> S.r and #(S.r >> e >> b) > 1 } for exactly 2 A, exactly 2 B, 4 bits
+// 内側が lone だけなら、Alloy も外側を課す（同じ意味）
+sig C {}
+one sig T { q: C one -> (B lone -> lone E) }
+run { some T.q } for exactly 1 C, exactly 2 A, exactly 2 B, 4 bits
+run { some T.q } for exactly 3 C, exactly 2 A, exactly 2 B, 4 bits

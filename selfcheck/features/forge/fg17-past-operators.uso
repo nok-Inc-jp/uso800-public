@@ -1,0 +1,19 @@
+// 目的: Forge の過去の演算子（once・historically・prev_state 相当・since）の意味を確かめます。
+// 3 状態で 1 → 2 → 3 と進む番号 c を使い、過去を見る式が成り立つ側と成り立たない側を調べます。
+enum Phase { P0, P1, P2 }
+one sig Clock { var phase: one Phase }
+init { Clock.phase = P0 }
+action tick { Clock.phase = P0 implies Clock.phase' = P1
+              Clock.phase = P1 implies Clock.phase' = P2
+              Clock.phase = P2 implies Clock.phase' = P2 }
+
+test expect {
+  // once: 今 P2 なら過去のどこかで P0 だった
+  onceP0:     { always (Clock.phase = P2 implies once Clock.phase = P0) } for 4 steps is sat
+  // 今 P0 だったことがあるのに、まだ P0 が一度も無い、は偽
+  onceFalse:  { once Clock.phase = P1 and historically Clock.phase != P1 } for 4 steps is unsat
+  // historically: 今までずっと P0 のまま、は P0 で止まる実行で成り立つ
+  historicallyP0: { Clock.phase = P0 and historically Clock.phase = P0 } for 4 steps is sat
+  // 初期状態より前はない: 初期状態で once P1 は偽
+  noBeforeInitial: { Clock.phase = P0 and once Clock.phase = P1 } for 4 steps is unsat
+}

@@ -1,0 +1,31 @@
+[package]
+name = "uso800-cli"
+description = "uso800 コマンド"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "uso800"
+path = "src/main.rs"
+
+[features]
+default = ["mcp"]
+mcp = ["dep:uso800-mcp"]
+# CaDiCaL（C++）で解く `--solver cadical` と、証明書 `--certify`。ビルドに C++ コンパイラが要る。
+cadical = ["uso800-core/cadical"]
+
+[dependencies]
+uso800-core.workspace = true
+uso800-lean.workspace = true
+uso800-export.workspace = true
+uso800-mcp = { workspace = true, optional = true }
+uso800-syntax.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+uso800-fuzz = { path = "../uso800-fuzz" }

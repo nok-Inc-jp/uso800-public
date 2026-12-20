@@ -1,0 +1,70 @@
+// util/graph: 有向グラフ（`node` の原子を点、`node -> node` の関係を辺とみなす）の性質
+// （uso800 の標準ライブラリ。Round 17。意味は数学の定義から自分で書いた）。
+//
+//   open util/graph[Node]
+//   sig Node {}
+//   one sig G { edges: Node -> Node }
+//   check { dag[G.edges] implies noSelfLoops[G.edges] }
+//
+// 点の集合は `node` の全部の原子。`r` は辺の関係（`a -> b` は a から b への辺）。
+// 数え上げで確かめた数（点が n 個のときの、述語を満たす辺の関係の数。ラベルつき）:
+//   noSelfLoops      2^(n(n-1))
+//   dag・acyclic     1, 1, 3, 25, 543, ...（ラベルつきの DAG）
+//   forest           (n+1)^(n-1)（ラベルつきの根つき森）
+//   tree             n^(n-1)（ラベルつきの根つき木。n ≥ 1）
+//   treeRooted[r, x] n^(n-2)（根 x を決めた木。Cayley の公式）
+//   ring             (n-1)!（点をすべて通る 1 つの輪。n ≥ 1）
+
+module util/graph[node]
+
+// 辺の端
+fun roots[r: set node -> node]: set node { node - (univ >> r) }
+fun leaves[r: set node -> node]: set node { node - (r >> univ) }
+fun innerNodes[r: set node -> node]: set node { (univ >> r) & (r >> univ) }
+
+pred isLeaf[r: set node -> node, n: node] { n in leaves[r] }
+
+// 自己ループ（a -> a の辺）がない
+pred noSelfLoops[r: set node -> node] { no (r & iden) }
+
+// 向きを持たない（辺は逆向きにもある）。自己ループは許す
+pred undirected[r: set node -> node] { ~r in r }
+
+// 閉路がない（a から a に戻る道がない）。自己ループも閉路
+pred acyclic[r: set node -> node] { no (^r & iden) }
+
+// 閉路のない有向グラフ
+pred dag[r: set node -> node] { acyclic[r] }
+
+// 向きを無視してつながっている（どの 2 点にも道がある）
+pred weaklyConnected[r: set node -> node] { all a, b: node | a -> b in *(r + ~r) }
+
+// どの 2 点にも、両方向に道がある
+pred stronglyConnected[r: set node -> node] { all a, b: node | a -> b in *r }
+
+// root から、すべての点に辺をたどって行ける
+pred rootedAt[r: set node -> node, root: node] { all n: node | root -> n in *r }
+
+// 輪: どの点にも出る辺と入る辺がちょうど 1 本ずつあり、全体が 1 つにつながっている
+pred ring[r: set node -> node] {
+  all n: node | one (n >> r) and one (r >> n)
+  weaklyConnected[r]
+}
+
+// 森: 閉路がなく、どの点の親（その点への辺の元）も高々 1 つ
+pred forest[r: set node -> node] {
+  acyclic[r]
+  all n: node | lone (r >> n)
+}
+
+// 木: 森で、根が高々 1 つ（点がなければ空の木）
+pred tree[r: set node -> node] {
+  forest[r]
+  lone roots[r]
+}
+
+// root を根とする木: 森で、root からすべての点に行ける
+pred treeRooted[r: set node -> node, root: node] {
+  forest[r]
+  rootedAt[r, root]
+}

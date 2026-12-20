@@ -1,0 +1,12 @@
+// 負の数の割り算・剰余（0 方向への切り捨て）、0 での除算、桁あふれする割り算
+sig A {}
+run { div[-7, 2] = -3 and rem[-7, 2] = -1 and div[7, -2] = -3 and rem[7, -2] = 1 } for 4 bits
+run { all x: Int | div[x, 1] = x } for 4 bits
+run { some x: Int | div[x, 0] = 0 } for 4 bits
+check { all x: Int | plus[x, 1] > 3 } for 4 bits
+check { all x, y: Int | y != 0 implies not (div[x, y] = 0 and mul[x, y] != 0) } for 3 bits
+check { all x: Int | div[x, -1] = minus[0, x] } for 4 bits
+check { all x, y: Int | rem[x, y] = rem[x, y] } for 4 bits
+check { all x: Int | mul[x, x] >= 0 } for 4 bits
+check { all x: Int | minus[0, x] = x implies x = 0 } for 4 bits
+run { some x: Int | minus[0, x] = x and x != 0 } for 4 bits

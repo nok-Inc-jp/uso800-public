@@ -1,0 +1,13 @@
+// plus / minus / mul / div / rem（定数と、全体への量化）
+// expect: ok, ok, ok, ok, ok, ok, ok, ok, ok, sat
+sig A {}
+check { plus[2, 3] = 5 } for 1
+check { minus[2, 5] = -3 } for 1
+check { mul[3, -2] = -6 } for 1
+check { div[7, 2] = 3 and div[-7, 2] = -3 and div[7, -2] = -3 } for 1
+check { rem[7, 2] = 1 and rem[-7, 2] = -1 and rem[7, -2] = 1 } for 1
+check { all x: Int | minus[x, x] = 0 } for 4 bits
+check { all x, y: Int | plus[x, y] = plus[y, x] } for 3 bits
+check { all x, y: Int | y != 0 implies plus[mul[div[x, y], y], rem[x, y]] = x } for 4 bits
+check { all x, y, z: Int | mul[x, plus[y, z]] = plus[mul[x, y], mul[x, z]] } for 3 bits
+run { some x, y: Int | mul[x, y] = 12 and plus[x, y] = 7 } for 5 bits

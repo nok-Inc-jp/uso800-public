@@ -1,0 +1,34 @@
+// 名前の解決: 参照（names_reference.uso）にある名前・ない名前・型の合わない使い方・仕様にだけある補助
+sig Doc {}
+sig Group {}
+sig User { reads: set Doc, owns: set Doc, friends: set User }
+
+invariant OwnersCanRead { all u: User | u.owns in u.reads }
+
+pred canRead[u: User, d: Doc] { d in u.reads }
+pred isOwner[u: User, d: Doc] { d in u.owns }
+// 参照とは引数が違う述語
+pred readsAny[u: User] { some u.reads }
+pred about[x: User] { some x.reads }
+// 仕様にだけある補助（参照にある名前だけで書けているので、持ち込める）
+pred helper[u: User, d: Doc] { canRead[u, d] and some u.owns }
+// 仕様にだけある補助だが、参照にないフィールドを使う（これを呼ぶテストは参照で実行できない）
+pred friendly[u: User] { some u.friends }
+
+test expect {
+  fine: { some u: User | some u.owns } for 3 is sat
+  usesHelper: { some u: User, d: Doc | helper[u, d] } for 3 is sat
+  usesMissingField: { some u: User | some u.friends } for 3 is sat
+  usesMissingHelper: { some u: User | friendly[u] } for 3 is sat
+  wrongArity: { some u: User | readsAny[u] } for 3 is sat
+  wrongTypes: { some u: User | about[u] } for 3 is sat
+  missingScopeSig: { some User } for 3 but 2 Group is sat
+}
+
+test suite for canRead {
+  assert { some u: User, d: Doc | canRead[u, d] } is consistent with { some Doc } for 3
+}
+
+test suite for readsAny {
+  assert { some u: User | readsAny[u] } is consistent with { some Doc } for 3
+}

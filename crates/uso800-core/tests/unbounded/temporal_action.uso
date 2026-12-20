@@ -1,0 +1,7 @@
+// expect: unsupported
+// action の本体に時相演算子（eventually）があるので、断る。
+enum Bit { O, I }
+one sig C { var b0: one Bit }
+action inc[c: C] { c.b0 = O  c.b0' = I  eventually c.b0 = I }
+assert Any { always (C.b0 = O or C.b0 = I) }
+check Any for 1 C, unbounded steps

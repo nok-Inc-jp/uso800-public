@@ -1,0 +1,5 @@
+module lib/stack[Thing]
+open pair[Thing]
+sig Stack { items: set Thing, top: lone Thing }
+invariant { all s: Stack | s.top in s.items }
+invariant { all p: Pair | p.left != p.right }

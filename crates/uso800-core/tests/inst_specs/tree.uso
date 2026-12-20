@@ -1,0 +1,22 @@
+// inst: 継承・one sig・enum の値を境界に使う
+// expect: sat, sat, unsat, violation, unsat
+abstract sig Person {}
+sig Staff extends Person {}
+sig Guest extends Person {}
+one sig Boss extends Staff {}
+enum Level { Low, High }
+sig Badge { owner: one Person, level: one Level }
+
+inst Fix {
+  Staff ni `s1
+  Guest = `g1
+  Badge = `b1 + `b2
+  owner = `b1 -> Boss + `b2 -> `g1
+  level ni `b1 -> High
+}
+
+run { all b: Badge | b.level = High } for 4, inst Fix
+run { some b: Badge | b.owner in Guest and b.level = Low } for 4, inst Fix
+run { #Guest = 2 } for 4, inst Fix
+check { all b: Badge | b.owner in Staff } for 4, inst Fix
+run { some b: Badge | b.owner = Boss and b.level = Low and b.owner in Guest } for 4, inst Fix
