@@ -20,3 +20,13 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  # CI で使う npm の道具（Playwright・Quint）。ロックファイルで固定している（Scorecard の Pinned-Dependencies。Round 123）
+  - package-ecosystem: npm
+    directories: ["/.github/ci-deps/playwright", "/.github/ci-deps/quint"]
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    groups:
+      ci-npm:
+        patterns: ["*"]

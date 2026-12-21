@@ -1,0 +1,8 @@
+{
+  "name": "uso800-ci-quint",
+  "private": true,
+  "description": "CI の quint ジョブで使う Quint（版をロックファイルとハッシュで固定する。OpenSSF Scorecard の Pinned-Dependencies）",
+  "dependencies": {
+    "@informalsystems/quint": "0.31.0"
+  }
+}

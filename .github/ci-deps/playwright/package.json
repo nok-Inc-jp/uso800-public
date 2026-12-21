@@ -1,0 +1,8 @@
+{
+  "name": "uso800-ci-playwright",
+  "private": true,
+  "description": "CI の web-e2e ジョブで使う Playwright（版をロックファイルとハッシュで固定する。OpenSSF Scorecard の Pinned-Dependencies）",
+  "dependencies": {
+    "playwright": "1.63.0"
+  }
+}
