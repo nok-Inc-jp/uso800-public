@@ -4,11 +4,9 @@
 
 ## [未公開]
 
-### 足したもの
+まだありません。
 
-- 部品表（SBOM）: `sbom/uso800.cdx.json`（CycloneDX 1.6）と `sbom/uso800.spdx.json`（SPDX 2.3）。`uso800` コマンドとブラウザ版が使う crate 110 個（うち 15 個は feature `cadical` のときだけ）の版・ライセンス・SHA-256・依存の関係を書いています。`Cargo.lock` から `node scripts/sbom.mjs` で作り、リリースにも付けます
-
-## [0.1.0] - 2026-12-20
+## [0.1.0] - 2026-12-21
 
 最初の公開版です。
 
@@ -26,6 +24,7 @@
 ### 品質と安全
 
 - 自己検査: メタモルフィックテスト・ファザー（cargo-fuzz と、種を固定したファザー）・変異テスト・Alloy 6.2.0 との突き合わせ
+- **部品表（SBOM）**: `sbom/uso800.cdx.json`（CycloneDX 1.6）と `sbom/uso800.spdx.json`（SPDX 2.3）。`uso800` コマンドとブラウザ版が使う crate 110 個（うち 15 個は feature `cadical` のときだけ）の版・ライセンス・SHA-256・依存の関係を書いています。`Cargo.lock` から `node scripts/sbom.mjs` で作り、このリリースにも付けています
 - OpenSSF Scorecard への対応: Actions のハッシュ固定・最小の権限・CodeQL・Dependabot・[SECURITY.md](SECURITY.md)
 - ライセンス: [MIT License](LICENSE)
 
