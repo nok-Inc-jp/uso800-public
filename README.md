@@ -1,6 +1,7 @@
 # uso800（嘘八百）
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nok-Inc-jp/uso800-public/badge)](https://scorecard.dev/viewer/?uri=github.com/nok-Inc-jp/uso800-public)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18429/badge)](https://www.bestpractices.dev/projects/18429)
 
 ソフトウェア仕様の「嘘」を暴く、Rust 製の仕様検証言語です。
 
