@@ -64,6 +64,7 @@ cargo install --git https://github.com/nok-Inc-jp/uso800-public uso800-cli --loc
 - 貢献のしかた: [CONTRIBUTING.md](CONTRIBUTING.md)
 - 版ごとの変更: [CHANGELOG.md](CHANGELOG.md)
 - 部品表（SBOM）: [sbom/](sbom/) に、使っている crate の一覧（版・ライセンス・SHA-256・依存の関係）を CycloneDX 1.6（`uso800.cdx.json`）と SPDX 2.3（`uso800.spdx.json`）の 2 つの形式で置いています。リリースにも同じものを付けます
+- リリース: [GitHub のリリース](https://github.com/nok-Inc-jp/uso800-public/releases)に、Linux x86_64 の `uso800` コマンド・部品表・`SHA256SUMS`・来歴の署名（Sigstore。`*.sigstore.json`）を付けます。取ってきたファイルは `gh attestation verify <ファイル> --repo nok-Inc-jp/uso800-public` で、公開版のリリースのワークフローが作ったものかを確かめられます
 
 ## 謝辞
 

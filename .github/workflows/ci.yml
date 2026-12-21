@@ -91,12 +91,13 @@ jobs:
           node-version: 22
       - name: build (web/uso800.wasm)
         run: scripts/build-web.sh
+      # 版はロックファイル（.github/ci-deps/playwright/package-lock.json）とハッシュで固定する（Scorecard の Pinned-Dependencies）
       - name: install Playwright (Chromium only)
         run: |
-          npm install --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
-          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          npm ci --prefix .github/ci-deps/playwright --no-audit --no-fund
+          .github/ci-deps/playwright/node_modules/.bin/playwright install --with-deps chromium
       - name: run (browser test)
-        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node scripts/web-e2e.cjs target/web-shots
+        run: NODE_PATH="$GITHUB_WORKSPACE/.github/ci-deps/playwright/node_modules" node scripts/web-e2e.cjs target/web-shots
       - name: スクリーンショットを残す
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -191,8 +192,11 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '20'
+      # 版はロックファイル（.github/ci-deps/quint/package-lock.json）とハッシュで固定する（Scorecard の Pinned-Dependencies）
       - name: install Quint (pinned)
-        run: npm install -g @informalsystems/quint@0.31.0
+        run: |
+          npm ci --prefix .github/ci-deps/quint --no-audit --no-fund
+          echo "$GITHUB_WORKSPACE/.github/ci-deps/quint/node_modules/.bin" >> "$GITHUB_PATH"
       # Quint 0.31.0 は `quint run` のたびに Rust の評価器（evaluator/v0.5.0）を GitHub の API から認証なしで取りに行き、
       # 共有の IP の回数制限に当たると落ちる。~/.quint に置いてあれば取りに行かないので、キャッシュし、なければ認証つきで先に置く
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
