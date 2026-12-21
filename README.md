@@ -3,72 +3,128 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/nok-Inc-jp/uso800-public/badge)](https://scorecard.dev/viewer/?uri=github.com/nok-Inc-jp/uso800-public)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18429/badge)](https://www.bestpractices.dev/projects/18429)
 
-ソフトウェア仕様の「嘘」を暴く、Rust 製の仕様検証言語です。
+uso800 は、ソフトウェアの仕様に潜む「嘘」を見つける、Rust 製の仕様検証言語です。ここでいう嘘とは、仕様の中の矛盾や、「こうなるはず」が破れてしまう具体的な状況のことです。
 
-仕様のルールを守りつつ、わざとそれを破るデータ（反例）を、決まった大きさ（スコープ）の中で機械的に探します。
+仕様を `.uso` ファイルに書いて `uso800 check` を実行すると、「はず」を破る状況を機械が探します。見つかれば、誰が何を持っているときに破れるのかを、1 つの具体的な例（反例）で見せます。
 
-やり方は Alloy の考え方（関係で仕様を書き、小さなスコープの中を探す）を受け継いでいます。Java は要らず、単体のバイナリで動くことを目指します。
+## 30 秒で分かる例
 
-はじめて使うときは、[入門](docs/manual/02-tutorial.md)から読んでください。話題ごとの仕様書は [仕様書の目次](docs/manual/README.md)にあります。
+社内の文書を誰が読めるかを、ロール（役割）と権限で決めるとします。「スタッフは機密の文書を読めない」はずです。[examples/perm.uso](examples/perm.uso) では、この「はず」を次のように書いています。
 
+```uso
+assert StaffCannotReadSecret {
+  all s: Staff, d: Doc | d.level = Secret implies not canRead[s, d]
+}
+
+check StaffCannotReadSecret for 4, 3 bits
 ```
-uso800 check order.uso             # 反例（仕様の嘘）を探す
-uso800 run   perm.uso              # 仕様を満たす例を探す
-uso800 mcp                         # Claude Code から使う MCP サーバー
-uso800 lean  perm.uso              # 仕様と反例を Lean 4 に書き出す
-uso800 trace order.uso log.json    # 実装のログが仕様どおりかを調べる
-uso800 export kani order.uso       # 仕様から Kani のハーネス（Rust）を書き出す（TypeScript は export ts）
+
+調べると、破れる状況が見つかります（出力から、関係のある行だけを抜き出しました）。
+
+```text
+$ uso800 check examples/perm.uso
+嘘はっけん！ StaffCannotReadSecret は守られていません
+  関係:
+    grants    R0 -> P0, R0 -> P1
+    roles     Admin -> R0, S0 -> R0
+    level     D0 -> Secret, D1 -> Internal, D2 -> Internal, D3 -> Internal
+    readable  D0 -> P1
+
+  s = S0、d = D0 のとき StaffCannotReadSecret が成り立ちません
 ```
 
+スタッフ `S0` は、管理者と同じロール `R0` を持っています。`R0` には権限 `P1` があり、`P1` があれば機密の文書 `D0` を読めます。この仕様には、「機密の文書を読める権限を、スタッフのロールに持たせない」という決まりがどこにもありませんでした。
 
-## 目指すもの
+この仕様を直して、嘘が見つからなくなるまでの流れは、[入門](docs/manual/02-tutorial.md)で 1 つずつたどれます。
 
-- **構造と振る舞いの両方を検証する**：構造（データの整合性）に加えて、振る舞い（状態が変わる流れで、時相ともいいます）も扱う（Alloy 6 と同じ）
-- **読みやすい文法とエラー**：Alloy 風の独自文法
-- **ソルバーを差し替えられる**：標準は純 Rust の SAT ソルバー（BatSat）です。SAT ソルバーは、論理式が満たせるかを調べる部品です。CaDiCaL や Z3 も足せる設計です
-- **3つの使い方**：CLI、Claude Code（プラグイン／MCP）、ブラウザ（WASM）
+## こんなときに使う
 
-## 状況
+- **権限やデータの決まりを確かめたい**: 読めてはいけない人が読める組み合わせや、親子関係の循環を探します
+- **状態の移り変わりを確かめたい**: 出荷したあとの注文がキャンセルされないか、途中で行き止まりにならないかを調べます（[examples/order.uso](examples/order.uso)）
+- **要件の抜けやあいまいさに気づきたい**: 要件の表と仕様を突き合わせ、読み方が分かれる文では、答えが分かれる例を出します
+- **実装が仕様どおりに動いているかを見たい**: 実装のログを仕様に照らしたり、仕様からテストケースを作ったりします
 
-設計と試作の途中です。決定事項を番号付きの回（Round）に分けて記録しながら、少しずつ仕様を決めています。いまは `uso800 check` / `run` / `test` / `eval` が、構造・状態遷移（時相）・整数・文字列を使う仕様で動きます。`uso800 mcp` で Claude Code から使えます。ブラウザ版は [web/](web/README.md) にあります。
+## 入れ方と最初の検査
 
-Round 12 から、証明支援系の Lean 4 と組み合わせて使えます。`uso800 lean` で仕様を Lean の定義と定理の文に書き出します（反例は Lean でも検査します）。`check inductive` は、証明の前に、不変条件が帰納的か（最初の状態で成り立ち、1 つ遷移しても保たれるか）を調べます。詳しくは [Lean 4 との組み合わせ](docs/spec/lean4.md) を読んでください。
+Rust の stable が要ります（1.100 で確かめています）。Java は要りません。
 
-Rust・TypeScript などの実装とのずれは、`uso800 testgen`（テストケースを作る）と `uso800 trace`（実装のログを仕様に照らす）で見つけます。ログに記録していない値があっても、埋め方を探して調べます。詳しくは [実装とのずれを探す](docs/spec/conformance.md)を読んでください。
+リポジトリを取ってきて入れると、見本もすぐに試せます。
 
-動く例と手順は、[実装のずれを探す手引き](docs/guide/implementation-testing.md)にあります。
+```sh
+git clone https://github.com/nok-Inc-jp/uso800-public
+cd uso800
+cargo install --path crates/uso800-cli --locked
+uso800 check examples/perm.uso
+```
 
-要件を書くところから始めるときは、[要件から始める使い方](docs/guide/requirements-howto.md)を読んでください。`uso800 req check` で、要件と仕様を突き合わせます。要件の文を式にするところでは、`uso800 formalize` が手伝います。式の候補どうしで答えが分かれる例を探したり、要件の表や DB のスキーマから骨組みを作ったりします（[形式化の手助け](docs/manual/12-requirements-to-proof.md#128-形式化の手助け)）。
+上の例と同じ「嘘はっけん！」が出れば、準備はできています。嘘が見つかったときの終了コードは 1 です。
 
-Rust の実装の例は `examples/order-impl/`、TypeScript 版は `examples/order-impl-ts/` です。仕様から Kani のハーネスと TypeScript の実行できる仕様を書き出す `uso800 export` は、[手引きの 15 章](docs/guide/implementation-testing.md)にあります。実装を、有界の全部の入力やテストで調べるものです。
-
-Claude Code のプラグインは `plugin/` にあります（入れ方は [plugin/README.md](plugin/README.md)）。
-
-- [Round 2 の調査](docs/research/00-round2-summary.md)
-- [Alloy 機能トレーサビリティ](docs/traceability.html)（ブラウザで開いてください）
-- [文法の草案](docs/spec/grammar.md)
-- 開発は Claude Code で進めます（ルールは [CLAUDE.md](CLAUDE.md)）
-
-## 入手と連絡
-
-Rust（stable。1.100 で確かめています）が要ります。次のコマンドで `uso800` が入ります。
+コマンドだけが要るときは、次の 1 行で入ります。
 
 ```sh
 cargo install --git https://github.com/nok-Inc-jp/uso800-public uso800-cli --locked
 ```
 
-手元に取ってきたときは、`cargo install --path crates/uso800-cli --locked` でも入ります。MCP サーバーを外すなら `--no-default-features` を付けます。Claude Code のプラグインの入れ方は [plugin/README.md](plugin/README.md) にあります。
+表示の言い回しは少し遊んでいます。`--plain` を付けると真面目な言い方になり、`--json` を付けるとほかのプログラムから読めます。
+
+## できること
+
+### 仕様を調べる
+
+```sh
+uso800 check examples/order.uso   # 「はず」を破る反例を探す
+uso800 run   examples/perm.uso    # 仕様を満たす例を探す
+uso800 test  examples/perm.uso    # 仕様に書いたテストを実行する
+```
+
+データの構造に加えて、状態が変わっていく流れ（時相）、整数、文字列も扱えます。書き方は[言語リファレンス](docs/manual/03-language.md)にあります。要件の文から始めるときは、`uso800 req` と `uso800 formalize` を使います（[要件から始める使い方](docs/guide/requirements-howto.md)）。
+
+### 証明へつなぐ
+
+`uso800 lean` は、仕様と反例を定理証明支援系 Lean 4 のコードに書き出します。証明そのものは、人か AI が書きます。先に反例を探しておけば、成り立たない定理を証明しようとして時間を使わずに済みます（[Lean 4 と証明書](docs/manual/08-lean-certificate.md)）。
+
+### 実装と比べる
+
+- `uso800 trace`: 実装のログが、仕様で許される動きかを調べます
+- `uso800 testgen`: 仕様から、実装のテストケースを作ります
+- `uso800 export`: 仕様から、Kani（Rust の検証の道具）のハーネスと、TypeScript で実行できる仕様を書き出します
+
+手順は[実装のずれを探す手引き](docs/guide/implementation-testing.md)に、動く例は [Rust 版](examples/order-impl/)と [TypeScript 版](examples/order-impl-ts/)にあります。
+
+### Claude Code やブラウザから使う
+
+Claude Code では、プラグインを入れると、会話の中で仕様を書いて調べられます（[プラグインの入れ方](plugin/README.md)）。ブラウザ版は、手元でビルドして開きます。反例が図で見え、仕様は外に送られません（[ブラウザ版の使い方](web/README.md)）。
+
+## 分かること・分からないこと
+
+**「反例なし」は、「仕様が正しい」という意味ではありません。** uso800 は、ユーザーは 4 人まで、文書は 4 つまで、のように大きさの上限（スコープ）を決めて、その中を調べます。上限の外に反例が残っている可能性はあります。そのため、結果には、どこまで調べたかを必ず出します。
+
+小さなスコープでも役に立つのは、仕様の間違いの多くが小さな例で現れる、という経験則があるからです。トレースの長さを限らない検査（`--unbounded`）もありますが、「もの」の数には、こちらでも上限があります。
+
+考え方は、仕様検証の道具 Alloy から受け継ぎました。ただし、文法は独自なので、Alloy のファイルはそのままでは読めません。整数の桁あふれの扱いなど、意味が違う所もあります。違いとできないことは、[はじめに](docs/manual/00-introduction.md)に詳しく書いています。
+
+## いまの状態
+
+設計と試作の途中の、最初の版（0.1.0）です。ここまでに挙げた機能は動きますが、文法やコマンドは、これから変わることがあります。版ごとの変更は [CHANGELOG.md](CHANGELOG.md) に書いています。文書は日本語だけです。
+
+## もっと知る
+
+- はじめて使う: [入門](docs/manual/02-tutorial.md)と、図つきの[用語集](docs/manual/glossary/README.md)
+- 仕様書を話題から探す: [仕様書の目次](docs/manual/README.md)
+- 実物の設定や規則を調べる: [実物のソフトウェアを検査する手引き](docs/guide/real-software-howto.md)
+- 設計や画面を調べる: [設計を調べる手引き](docs/guide/design-verification.md)と [UI を調べる手引き](docs/guide/ui-verification.md)
+- 内部のしくみを知る: [内部の設計](docs/manual/10-internals.md)と[自己検査](docs/manual/11-selfcheck.md)
+
+## 連絡・貢献・安全性
 
 - バグの報告と要望: [GitHub の Issue](https://github.com/nok-Inc-jp/uso800-public/issues)
 - 脆弱性: Issue には書かず、[SECURITY.md](SECURITY.md) の手順で非公開で知らせてください
 - 貢献のしかた: [CONTRIBUTING.md](CONTRIBUTING.md)
-- 版ごとの変更: [CHANGELOG.md](CHANGELOG.md)
-- 部品表（SBOM）: [sbom/](sbom/) に、使っている crate の一覧（版・ライセンス・SHA-256・依存の関係）を CycloneDX 1.6（`uso800.cdx.json`）と SPDX 2.3（`uso800.spdx.json`）の 2 つの形式で置いています。リリースにも同じものを付けます
-- リリース: [GitHub のリリース](https://github.com/nok-Inc-jp/uso800-public/releases)に、Linux x86_64 の `uso800` コマンド・部品表・`SHA256SUMS`・来歴の署名（Sigstore。`*.sigstore.json`）を付けます。取ってきたファイルは `gh attestation verify <ファイル> --repo nok-Inc-jp/uso800-public` で、公開版のリリースのワークフローが作ったものかを確かめられます
+- 部品表（SBOM）: 使っている crate の一覧を [sbom/](sbom/) に置いています（CycloneDX と SPDX）
 
 ## 謝辞
 
-Alloy・Forge・Electrum・Quint の考え方に着想を得た独自の実装です。これらのコードは使っていません。
+Alloy・Forge・Electrum・Quint の考え方に着想を得た、独自の実装です。これらのコードは使っていません。
 
 ## 公開版について
 
@@ -76,4 +132,4 @@ Alloy・Forge・Electrum・Quint の考え方に着想を得た独自の実装�
 
 ## ライセンス
 
-[MIT License](LICENSE) です。脆弱性の知らせ方は [SECURITY.md](SECURITY.md) にあります。
+[MIT License](LICENSE) です。
