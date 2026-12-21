@@ -34,6 +34,11 @@ uso800 へのバグの報告・要望・Pull Request を歓迎します。ここ
 - テストはすべて通してから出します。通らないものはマージしません
 - テストの場所: 各 crate の `tests/`（CLI は `crates/uso800-cli/tests/`）、ファザーで見つけた入力は `crates/uso800-fuzz/tests/fuzz_regressions/`
 
+### 依存
+
+- 依存（`Cargo.lock`）を変えたら、`node scripts/sbom.mjs` で部品表（`sbom/`）を作り直して、同じ Pull Request に入れます。合っていないと `scripts/check-all.sh` が止まります
+- crates.io 以外（git・別のレジストリ）から来る crate は、部品表の作り方を決めていないので、足す前に Issue で相談してください
+
 ### 文書
 
 - 実装と仕様書（`docs/manual/`・`docs/spec/`）のずれは作りません。振る舞いを変えたら、同じ Pull Request で仕様書も直します
@@ -70,5 +75,6 @@ Lean の書き出し・CaDiCaL・ブラウザ版を触ったときに回すも�
 - Requirements: code formatted with `cargo fmt`; no warnings from `cargo clippy --workspace --all-targets -- -D warnings`; all tests pass (`cargo test --workspace`, or `QUICK=1 sh scripts/check-all.sh`).
 - New functionality and every bug fix must come with automated tests (a regression test for bug fixes).
 - If you change behaviour, update the reference documentation (`docs/manual/`, `docs/spec/`) in the same pull request.
+- If you change dependencies (`Cargo.lock`), regenerate the SBOM in `sbom/` with `node scripts/sbom.mjs` in the same pull request.
 - Do not copy code from other implementations such as Alloy or Forge.
 - Contributions are licensed under the MIT License.

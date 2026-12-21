@@ -80,7 +80,9 @@ python3 -c "import yaml; yaml.safe_load(open('.github/workflows/ci.yml'))"   # �
 node scripts/traceability-check.mjs                 # トレーサビリティのページのデータ
 node scripts/manual-terms-check.mjs                # 仕様書・手引き・README・画面の言葉の表記のゆれ（決まりは docs/manual/terms.md）
 node scripts/docs-sync-check.mjs                   # 実装と仕様書のずれ（診断の番号・MCP のツール・予約語・status・CLI のオプションと --help）
-node scripts/openssf-check.mjs                     # OpenSSF Scorecard の手元で見られる項目（Actions のハッシュ固定・permissions・SECURITY.md・dependabot。Round 119）
+node scripts/openssf-check.mjs                     # OpenSSF Scorecard の手元で見られる項目（Actions のハッシュ固定・permissions・SECURITY.md・dependabot・SBOM。Round 119）
+node scripts/sbom.mjs --check                      # 部品表（sbom/ の CycloneDX と SPDX）が Cargo.lock と合っている（依存を変えたら `node scripts/sbom.mjs` で作り直す。Round 122）
+sh scripts/sbom-validate.sh                        # 部品表を公式の道具で検査する（cyclonedx-python-lib・spdx-tools を target/sbom-venv に入れる。Round 122）
 node scripts/plugin-test.mjs target/debug/uso800    # プラグインのマニフェスト・コマンド名・MCP の起動
 node scripts/alloy-gen-test.mjs target/debug/uso800 --count 40   # ランダムな仕様の生成器（型検査が通る・決定的）
 node scripts/subterms-test.mjs target/debug/uso800 --count 40   # 静的な反例の部分式の値（subterms）が、評価器の値と一致する

@@ -4,6 +4,7 @@
 // - Pinned-Dependencies: ワークフローの `uses:` が、すべてコミットのハッシュ（40 桁）で固定されていること
 // - Token-Permissions: どのワークフローにも、最上位の `permissions:`（読み取りだけ）があること
 // - Security-Policy・Dependency-Update-Tool: SECURITY.md と .github/dependabot.yml があること
+// - SBOM: sbom/ に CycloneDX と SPDX の部品表があること（中身が Cargo.lock と合うかは scripts/sbom.mjs --check。Round 122）
 // - Dangerous-Workflow: pull_request_target を使わないこと
 // - 取ってきてそのまま実行する（curl … | sh）を使わないこと
 // Scorecard 本体（scorecard --local .）は Go で入れて別に回す（SECURITY.md・decisions.md を参照）。
@@ -38,7 +39,7 @@ for (const name of workflows) {
   });
 }
 
-for (const f of ['SECURITY.md', '.github/dependabot.yml']) {
+for (const f of ['SECURITY.md', '.github/dependabot.yml', 'sbom/uso800.cdx.json', 'sbom/uso800.spdx.json']) {
   if (!fs.existsSync(path.join(root, f))) errors.push(`${f} がない`);
 }
 
