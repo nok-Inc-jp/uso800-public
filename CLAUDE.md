@@ -99,6 +99,8 @@ node scripts/web-layout-test.mjs                    # ブラウザの図の配�
 
 文書を書いたら、fude（`nok-Inc-jp/ある事例`。`../ある事例` か `FUDE_DIR`）の機械の点検 `node scripts/fude-audit.mjs --voice` も回す（読みやすさの監査。2026-11-30。誤り 0 件・注意 0 件を目指す。`check-all.sh` には入れていない。外のリポジトリが要るため）。
 
+公開版（`nok-Inc-jp/uso800-public`）を作り直す前と後に、`node scripts/public-drift-check.mjs` を回す（公開版の `main` が、元の版から `scripts/public-export.mjs` で作ったものと同じか。直接の変更が残っていれば止まる。GitHub を読むので `check-all.sh` には入れていない。公開版のコミットには `Source-Commit: <sha>` を書く。Round 121）。
+
 重い総点検（`check-all.sh` には入れていない。翻訳・評価器・書き出しなど、答えに効く所を変えたら回す）: `node scripts/campaign.mjs`（Lean・証明書・CaDiCaL。約 3 時間。重い題材（`-slow.uso`・`slow-seeds.txt`・`against/timeout.uso`）は既定で外す。入れるなら `--include-slow`。`--list` で範囲だけ見られる。selfcheck.md の 5 章）と `node scripts/alloy-diff.mjs existing random temporal fair --count 1000 --seed 23 --profile release`（Alloy 6.2.0。約 4 分。6 章）。構文解析・ログの読み込みを変えたら `sh scripts/fuzz-local.sh`（cargo-fuzz。nightly。標的ごとに既定 300 秒。2 章）も。
 
 ブラウザ（`web/`）を触ったら、Playwright で実際のブラウザも動かす（CI の `web-e2e` ジョブと同じ。この環境には Playwright と Chromium がある）。
