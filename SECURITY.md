@@ -37,10 +37,15 @@ uso800 は、手元で仕様を調べる道具です。次のようなものを�
 - MCP サーバー（`uso800 mcp`）やブラウザ版で、渡したファイルの外を読んだり書いたりできる
 - 証明書（`--certify`）の検査をすり抜けて、正しくない「反例なし」が受理される
 
+## 使っている部品（SBOM）
+
+uso800 が使っている crate（ほかの人が作った部品）は、[sbom/](sbom/) の部品表（CycloneDX 1.6 と SPDX 2.3）にあります。部品の脆弱性が公表されたときは、この部品表で影響を受けるかを確かめられます（例: `osv-scanner scan source -L sbom/uso800.cdx.json`）。部品表は `Cargo.lock` から作り、ずれていたらマージの前のチェックで止めます。
+
 有界の検査で反例が見つからないのは、調べた範囲の外に反例がないことを意味しません。これは仕様どおりの振る舞いで、脆弱性ではありません。
 
 ## English summary
 
 Please do not report security issues in public issues or pull requests.
 Use GitHub's private vulnerability reporting: https://github.com/nok-Inc-jp/uso800-public/security/advisories/new
+A software bill of materials (SBOM) is published in [sbom/](sbom/) in CycloneDX 1.6 and SPDX 2.3 formats, and attached to each release.
 We acknowledge reports within 7 days and aim to respond with a fix or an assessment within 30 days.

@@ -70,6 +70,8 @@ run 1 node scripts/traceability-check.mjs
 run 1 node scripts/manual-terms-check.mjs
 run 1 node scripts/docs-sync-check.mjs
 run 1 node scripts/openssf-check.mjs
+run 1 node scripts/sbom.mjs --check
+run 1 sh scripts/sbom-validate.sh
 run 1 node scripts/plugin-test.mjs target/debug/uso800
 run 1 node scripts/alloy-gen-test.mjs target/debug/uso800 --count 40
 run 1 node scripts/subterms-test.mjs target/debug/uso800 --count 40

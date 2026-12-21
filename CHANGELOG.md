@@ -4,7 +4,9 @@
 
 ## [未公開]
 
-まだありません。
+### 足したもの
+
+- 部品表（SBOM）: `sbom/uso800.cdx.json`（CycloneDX 1.6）と `sbom/uso800.spdx.json`（SPDX 2.3）。`uso800` コマンドとブラウザ版が使う crate 110 個（うち 15 個は feature `cadical` のときだけ）の版・ライセンス・SHA-256・依存の関係を書いています。`Cargo.lock` から `node scripts/sbom.mjs` で作り、リリースにも付けます
 
 ## [0.1.0] - 2026-12-20
 
