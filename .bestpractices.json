@@ -122,5 +122,9 @@
   "dynamic_analysis_enable_assertions_status": "Met",
   "dynamic_analysis_enable_assertions_justification": "Tests and fuzzing run on debug builds with debug assertions enabled.",
   "dynamic_analysis_fixed_status": "Met",
-  "dynamic_analysis_fixed_justification": "Issues found by fuzzing are fixed and kept as regression tests: https://github.com/nok-Inc-jp/uso800-public/tree/main/crates/uso800-fuzz/tests/fuzz_regressions"
+  "dynamic_analysis_fixed_justification": "Issues found by fuzzing are fixed and kept as regression tests: https://github.com/nok-Inc-jp/uso800-public/tree/main/crates/uso800-fuzz/tests/fuzz_regressions",
+  "version_unique_status": "Met",
+  "version_unique_justification": "Each release has a unique SemVer version (first release v0.1.0, set in Cargo.toml and tagged in git): https://github.com/nok-Inc-jp/uso800-public/releases",
+  "version_tags_status": "Met",
+  "version_tags_justification": "Releases are tagged in git (v0.1.0): https://github.com/nok-Inc-jp/uso800-public/tags"
 }
