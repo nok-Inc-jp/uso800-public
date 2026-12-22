@@ -968,7 +968,7 @@ ITF を読んで作ったログを見たいときは `uso800 itf import`（`trac
 
 手書きの ITF ではなく、**Quint が実際に出す ITF** を通す。Round 20 では CI の `quint` ジョブ（`.github/workflows/ci.yml`・`scripts/quint-itf-test.sh`）で確かめた。いまの方針（decisions.md の 2026-11-26）では、Quint は手元で動かしてよい（CI は手動でだけ起動する）。ただし、この草案を直した時点の環境（2026-11-30）には Quint がなく、実物の Quint では再確認していない。手書きの ITF（`order-quint-run.itf.json`・`order-quint-run-bad.itf.json`）の流れは、`trace --itf --map` で動かして確かめた（前者は終了コード 0、後者は遷移 2→3 のずれで 1）。
 
-- Quint の版は **`@informalsystems/quint@0.31.0`**（`.github/ci-deps/quint` のロックファイルで固定し、`npm ci` で入れる。node 20）
+- Quint の版は **`@informalsystems/quint@0.31.0`**（`.github/ci-deps/quint` のロックファイルで固定し、`npm ci` で入れる。node 22）。Quint が使う `tar` と `adm-zip` は、既知の脆弱性のない版に差し替えている（`package.json` の `overrides`）。そのため、Quint が Apalache を自分で取ってくる `quint verify` は、この入れ方では動かない（使うのは `quint run` だけ）
 - `examples/conformance/order.qnt`: `examples/order.uso` と同じ意味の注文の Quint の仕様（自分で書いた）。`status: str -> str`・`refunded: str -> Set[str]`・Quint だけの `stepCount`。
   action は `payAction`・`shipAction`・`cancelAction`・`refundAction`（`nondet order = …oneOf()` を 1 つ）。写像は `order-quint-run.map.json`
 - `examples/conformance/order-cancel-shipped.qnt`: `CANCELLABLE` に `SHIPPED` を足した、わざと違う仕様（出荷済みもキャンセルできる）
