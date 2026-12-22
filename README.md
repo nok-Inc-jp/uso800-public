@@ -52,7 +52,7 @@ Rust の stable が要ります（1.100 で確かめています）。Java は�
 
 ```sh
 git clone https://github.com/nok-Inc-jp/uso800-public
-cd uso800
+cd uso800-public
 cargo install --path crates/uso800-cli --locked
 uso800 check examples/perm.uso
 ```
