@@ -65,6 +65,12 @@ uso800 check examples/perm.uso
 cargo install --git https://github.com/nok-Inc-jp/uso800-public uso800-cli --locked
 ```
 
+Linux（x86_64、glibc 2.34 以上）なら、Rust を入れなくても使えます。[GitHub のリリース](https://github.com/nok-Inc-jp/uso800-public/releases)から `uso800-v0.1.0-x86_64-unknown-linux-gnu.tar.gz` を取ってきて展開すると、`uso800` コマンドが入っています。このリポジトリのワークフローが作ったファイルかどうかは、GitHub の CLI で確かめられます。
+
+```sh
+gh attestation verify uso800-v0.1.0-x86_64-unknown-linux-gnu.tar.gz --repo nok-Inc-jp/uso800-public
+```
+
 表示の言い回しは少し遊んでいます。`--plain` を付けると真面目な言い方になり、`--json` を付けるとほかのプログラムから読めます。
 
 ## できること
@@ -120,7 +126,7 @@ Claude Code では、プラグインを入れると、会話の中で仕様を�
 - バグの報告と要望: [GitHub の Issue](https://github.com/nok-Inc-jp/uso800-public/issues)
 - 脆弱性: Issue には書かず、[SECURITY.md](SECURITY.md) の手順で非公開で知らせてください
 - 貢献のしかた: [CONTRIBUTING.md](CONTRIBUTING.md)
-- 部品表（SBOM）: 使っている crate の一覧を [sbom/](sbom/) に置いています（CycloneDX と SPDX）
+- 部品表（SBOM）: 使っている crate の一覧を [sbom/](sbom/) に置いています（CycloneDX と SPDX）。リリースにも付けています
 
 ## 謝辞
 
