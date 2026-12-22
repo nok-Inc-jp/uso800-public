@@ -6,7 +6,7 @@
 
 まだありません。
 
-## [0.1.0] - 2026-12-21
+## [0.1.0] - 2026-12-22
 
 最初の公開版です。
 
@@ -26,8 +26,8 @@
 - 自己検査: メタモルフィックテスト・ファザー（cargo-fuzz と、種を固定したファザー）・変異テスト・Alloy 6.2.0 との突き合わせ
 - **部品表（SBOM）**: `sbom/uso800.cdx.json`（CycloneDX 1.6）と `sbom/uso800.spdx.json`（SPDX 2.3）。`uso800` コマンドとブラウザ版が使う crate 110 個（うち 15 個は feature `cadical` のときだけ）の版・ライセンス・SHA-256・依存の関係を書いています。`Cargo.lock` から `node scripts/sbom.mjs` で作り、このリリースにも付けています
 - **リリースの添付**: Linux x86_64 の `uso800` コマンド・部品表・`SHA256SUMS`・来歴（SLSA の build provenance）の署名つきの束（Sigstore。`uso800-v0.1.0.sigstore.json`）。`gh attestation verify <ファイル> --repo nok-Inc-jp/uso800-public` で確かめられます
-- OpenSSF Scorecard への対応: Actions のハッシュ固定・最小の権限・CodeQL・Dependabot・[SECURITY.md](SECURITY.md)
-- ライセンス: [MIT License](LICENSE)
+- OpenSSF Scorecard への対応: Actions のハッシュ固定・最小の権限・CodeQL・Dependabot・[SECURITY.md](https://github.com/nok-Inc-jp/uso800-public/blob/main/SECURITY.md)・依存に公表された脆弱性がないかの点検（`node scripts/vuln-check.mjs`）
+- ライセンス: [MIT License](https://github.com/nok-Inc-jp/uso800-public/blob/main/LICENSE)
 
 ### 公表された脆弱性の直し
 

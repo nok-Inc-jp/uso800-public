@@ -37,6 +37,7 @@ uso800 へのバグの報告・要望・Pull Request を歓迎します。ここ
 ### 依存
 
 - 依存（`Cargo.lock`）を変えたら、`node scripts/sbom.mjs` で部品表（`sbom/`）を作り直して、同じ Pull Request に入れます。合っていないと `scripts/check-all.sh` が止まります
+- ロックファイル（`Cargo.lock`・`package-lock.json`）を変えたら、`node scripts/vuln-check.mjs` で、入る版に公表された脆弱性がないかを調べます（[OSV](https://osv.dev) に聞きます）。1 件でもあると `scripts/check-all.sh` が止まります
 - crates.io 以外（git・別のレジストリ）から来る crate は、部品表の作り方を決めていないので、足す前に Issue で相談してください
 
 ### 文書

@@ -70,6 +70,7 @@ run 1 node scripts/traceability-check.mjs
 run 1 node scripts/manual-terms-check.mjs
 run 1 node scripts/docs-sync-check.mjs
 run 1 node scripts/openssf-check.mjs
+run 1 node scripts/vuln-check.mjs   # ロックファイルの依存に、公表された脆弱性がないこと（OSV に聞くので、ネットワークが要る）
 run 1 node scripts/sbom.mjs --check
 run 1 sh scripts/sbom-validate.sh
 run 1 node scripts/plugin-test.mjs target/debug/uso800
