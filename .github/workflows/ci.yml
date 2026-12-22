@@ -191,8 +191,10 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '20'
-      # 版はロックファイル（.github/ci-deps/quint/package-lock.json）とハッシュで固定する（Scorecard の Pinned-Dependencies）
+          node-version: '22'
+      # 版はロックファイル（.github/ci-deps/quint/package-lock.json）とハッシュで固定する（Scorecard の Pinned-Dependencies）。
+      # Quint が使う tar と adm-zip は、既知の脆弱性のない版に差し替えている（package.json の overrides。tar 8 は node 22 以上が要る）。
+      # tar 8 は使い方が変わったので、Quint が Apalache を自分で取ってくる `quint verify` は動かない（このジョブは `quint run` だけを使う）
       - name: install Quint (pinned)
         run: |
           npm ci --prefix .github/ci-deps/quint --no-audit --no-fund

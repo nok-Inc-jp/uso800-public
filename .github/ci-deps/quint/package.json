@@ -4,5 +4,9 @@
   "description": "CI の quint ジョブで使う Quint（版をロックファイルとハッシュで固定する。OpenSSF Scorecard の Pinned-Dependencies）",
   "dependencies": {
     "@informalsystems/quint": "0.31.0"
+  },
+  "overrides": {
+    "adm-zip": "0.6.1",
+    "tar": "8.1.12"
   }
 }
