@@ -1,0 +1,27 @@
+// 実際の依存グラフ（import の事実。仕様の外のデータ）を、層の規則に照らす見本（Round 31）。
+//
+// 事実は JSON で渡す（--inst-from）。仕様のファイルには、規則だけを書く。
+//
+//   uso800 check examples/design/deps.uso --inst-from examples/design/deps-good.json   … どちらも反例なし
+//   uso800 check examples/design/deps.uso --inst-from examples/design/deps-bad.json    … どちらも反例あり
+//
+// JSON の形は docs/spec/grammar.md の 20.10。抽出する側（import を読むスクリプトなど）は、
+// `inst` の文字を組み立てずに、JSON を書き出すだけでよい。
+
+enum Layer { Ui, App, Domain, Infra }
+
+sig Module {
+  layer: one Layer,
+  imports: set Module,
+}
+
+// 上の層だけが下の層を import できる（同じ層はよい）
+pred mayImport[from: Layer, to: Layer] {
+  from = to or from = Ui or (from = App and to in Domain + Infra) or (from = Domain and to = Infra)
+}
+
+assert LayerRule { all m: Module, n: m.imports | mayImport[m.layer, n.layer] }
+assert Acyclic   { no m: Module | m->m in ^imports }
+
+check LayerRule
+check Acyclic

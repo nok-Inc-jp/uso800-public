@@ -1,0 +1,14 @@
+// EL-22（Electrum E09）の裏側: 本質的に違う振る舞いが 2 つあるなら、2 つとも返る（重複を除いて取りこぼさない）。
+// 系: オフから必ずオンになり、オンのあとは「オフに戻る」か「オンのまま止まる」のどちらか（stutter なし）。
+// 無限の振る舞いは 2 つ:
+//   (a) オフ・オン・オフ・オン…（輪は状態 0 に戻る）  (b) オフ・オン・オン・オン…（輪は状態 1 に戻る）。
+// 4 steps まで許すので、ラッソの表し方は増えるが、最短（2 状態）の表し方 2 つだけが返る。
+
+option stutter = off
+one sig F { var on: lone F }
+init { no F.on }
+action up[f: F] { no f.on and f.on' = f }
+action down[f: F] { some f.on and no f.on' }
+action stay[f: F] { some f.on and f.on' = f }
+
+run TwoBehaviours { some F } for 1 F, 4 steps

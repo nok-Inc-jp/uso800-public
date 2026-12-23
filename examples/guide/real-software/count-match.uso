@@ -1,0 +1,21 @@
+// 手引きの 2.6: 文書と実装の数の突き合わせ
+// 文書に書いてある数と、コードから数えた数を、項目ごとに事実にして並べる。
+// 事実: count-match.json（文書は「6 段」、コードは 8 段、のような食い違いを見つける）
+
+sig Item {
+  inDoc:  one Int,
+  inCode: one Int,
+}
+
+// 約束: 文書の数とコードの数が同じ
+assert DocMatchesCode {
+  all i: Item | i.inDoc = i.inCode
+}
+
+// 約束（食い違いを数える）: 食い違う項目は 0 個
+assert NoMismatch {
+  #{ i: Item | i.inDoc != i.inCode } = 0
+}
+
+check DocMatchesCode for 4 Item, 5 bits
+check NoMismatch for 4 Item, 5 bits

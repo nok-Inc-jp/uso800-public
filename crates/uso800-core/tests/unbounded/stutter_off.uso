@@ -1,0 +1,11 @@
+// expect: unsupported, violation
+// option stutter = off で action があると、行き止まりから無限のトレースが続かないので、無界の検査は断る。
+option stutter = off
+enum Bit { O, I }
+one sig C { var b0: one Bit }
+init { C.b0 = O }
+action inc[c: C] { c.b0 = O  c.b0' = I }
+action dec[c: C] { c.b0 = I  c.b0' = O }
+assert Never { always C.b0 = O }
+check Never for 1 C, unbounded steps
+check Never for 1 C, 4 steps

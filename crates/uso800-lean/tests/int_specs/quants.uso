@@ -1,0 +1,21 @@
+// 桁あふれのある式の量化子（lone・one・no・all・some）と、論理結合子・多重度の組み合わせ
+sig A { v: lone Int }
+run { one x: Int | plus[x, 0] = x } for 3 bits
+run { lone x: Int | x > 2 } for 3 bits
+run { no x: Int | x > 3 } for 3 bits
+run { one x: Int | minus[x, 1] = 2 } for 4 bits
+run { one x: Int | plus[x, 1] = 0 } for 4 bits
+run { lone x: Int | plus[x, 1] = 0 } for 4 bits
+check { some x: Int | plus[x, 1] = 0 } for 4 bits
+check { no x: Int | plus[x, 1] = 100 } for 4 bits
+check { all x: Int | plus[x, 1] = 1 iff x = 0 } for 4 bits
+check { all x: Int | plus[x, 1] = 1 implies x = 0 } for 4 bits
+check { all x: Int | x = 0 implies plus[x, 1] = 1 } for 4 bits
+check { all x: Int | plus[x, 1] = 1 or plus[x, 1] != 1 } for 4 bits
+run { all x: Int | plus[x, 1] = 1 or plus[x, 1] != 1 } for 4 bits
+run { some x: Int | plus[x, 1] = 1 and plus[x, 2] = 2 } for 4 bits
+run { all a: A | some a.v implies a.v > -1 } for 3 A, 4 bits
+check { all a: A | a.v > 0 or a.v <= 0 or no a.v } for 3 A, 4 bits
+check { all a: A | a.v >= 0 implies not (a.v < 0) } for 3 A, 4 bits
+run { some a: A | some a.v and plus[a.v, 1] > 7 } for 3 A, 4 bits
+check { all a: A | (some a.v) iff (a.v = a.v) } for 3 A, 4 bits

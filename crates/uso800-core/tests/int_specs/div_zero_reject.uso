@@ -1,0 +1,7 @@
+// 0 で割ると未定義（reject でも wrap でも、その原子の式は真でも偽でもない）
+// expect: ok, unsat, ok, ok
+sig A {}
+check { all x: Int | div[x, 0] = 0 } for 4 bits
+run { some x: Int | div[x, 0] = 0 } for 4 bits
+check { all x: Int | not (rem[x, 0] > 0) implies some y: Int | y = y } for 4 bits
+check { all x: Int | not (div[x, 0] != 0) } for 4 bits

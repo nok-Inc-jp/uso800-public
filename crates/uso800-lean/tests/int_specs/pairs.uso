@@ -1,0 +1,9 @@
+// 整数の列が複数あるフィールド（Int -> Int）と、整数と原子が混ざる列（N -> Int）
+sig N { f: Int -> Int, g: N -> Int }
+run { some n: N | some x: Int | x >> n.f = 3 } for 2 N, 4 bits
+run { some n: N | some x: Int | some y: Int | x in n.f >> y and y > x } for 2 N, 4 bits
+run { some n, m: N | m >> n.g = 2 } for 2 N, 4 bits
+check { all n: N | all x: Int | lone x >> n.f } for 2 N, 3 bits
+run { some n: N | n.f = Int -> Int } for 1 N, 2 bits
+check { all n: N | #(n.f) <= 16 } for 2 N, 4 bits
+run { some n: N | #(n.f) = 3 and all x: Int | lone x >> n.f } for 2 N, 4 bits

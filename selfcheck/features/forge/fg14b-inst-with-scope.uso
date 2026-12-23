@@ -1,0 +1,8 @@
+// 目的: Forge の run ... for N but inst X（数のスコープと inst の併用）で、inst が優先されることを確かめます。
+sig Order {}
+inst Two { Order = `o1 + `o2 }
+test expect {
+  instWins:  { #Order = 2 } for 5 but inst Two is theorem
+  noThree:   { #Order = 3 } for 5 but inst Two is unsat
+  noInst:    { #Order = 3 } for 5 is sat
+}

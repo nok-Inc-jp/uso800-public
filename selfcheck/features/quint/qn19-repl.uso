@@ -1,0 +1,8 @@
+// QN-19: REPL（式の評価）。run の例の上で uso800 eval が式を評価します（--expr で 1 回、なしなら標準入力の REPL）。
+enum Status { Unpaid, Paid, Shipped }
+sig Order { var status: one Status }
+init { all o: Order | o.status = Unpaid }
+action pay[o: Order]  { o.status = Unpaid  o.status' = Paid }
+action ship[o: Order] { o.status = Paid    o.status' = Shipped }
+
+run Shipping { some o: Order | eventually o.status = Shipped } for exactly 1 Order, 4 steps

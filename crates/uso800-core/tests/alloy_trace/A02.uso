@@ -1,0 +1,5 @@
+// alloy: A02 可視化（結果 JSON が正本。DOT・ブラウザの図はまだ）
+// expect: sat, violation
+sig A { r: set A }
+run { some A } for 2
+check { all x: A | some x.r } for 3

@@ -1,0 +1,10 @@
+// expect: sat, unsat, ok, sat
+// `one sig` の下の `one sig` は、祖先と同じ原子（専用の原子を 2 つ使わない）。Alloy と同じ。
+// 以前は、祖先の `one sig` の原子と別の原子を要求して、`one sig B` が 2 つの原子を持つことになり矛盾していた
+one sig B {}
+one sig B1 extends B {}
+sig B2 extends B {}
+run { B1 = B and no B2 } for 2
+run { some B2 } for 2
+check { B1 = B } for 2
+run { some B } for 1

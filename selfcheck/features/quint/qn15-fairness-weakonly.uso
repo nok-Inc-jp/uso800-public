@@ -1,0 +1,9 @@
+// QN-15: 弱い公平性だけにした版（work の strong を外した）。toggle が A と B を行き来し続けると work は「ずっと実行できる」ではないので、終わらないトレースが反例になります。
+enum Pos { A, B }
+one sig J { var pos: one Pos, var done: lone J }
+init { J.pos = A and no J.done }
+fair action toggle[j: J] { j.pos' = (j.pos = A implies B else A) }
+fair action work[j: J] { j.pos = A  j.done' = j }
+
+assert Terminates { eventually some J.done }
+check Terminates for 1, 8 steps

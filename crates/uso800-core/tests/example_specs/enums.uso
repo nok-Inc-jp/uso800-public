@@ -1,0 +1,20 @@
+// example: enum の値は値の名前で参照する
+// expect-examples: pass, fail, pass
+// core wrong_color: example wrong_color
+enum Color { Red, Green }
+sig Car { color: one Color }
+
+example red_car is { all c: Car | c.color = Red } for {
+  Car = `C0
+  color = `C0 -> Red
+}
+
+example wrong_color is { all c: Car | c.color = Red } for {
+  Car = `C0
+  color = `C0 -> Green
+}
+
+// 値を代入しなければ、ソルバーが決める
+example free_color is { `C0.color = Green } for {
+  Car = `C0 + `C1
+}

@@ -1,0 +1,10 @@
+// expect: holds:1, ok, holds:1
+enum St { Idle, Crit }
+sig P { var st: one St }
+init { all p: P | p.st = Idle }
+action enter[p: P] { p.st = Idle  no q: P | q.st = Crit  p.st' = Crit }
+action leave[p: P] { p.st = Crit  p.st' = Idle }
+assert Mutex { always (all p, q: P | (p.st = Crit and q.st = Crit) implies p = q) }
+check Mutex for 3 P, unbounded steps
+check Mutex for 3 P, 12 steps
+check Mutex for 2 but unbounded steps

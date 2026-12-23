@@ -1,0 +1,24 @@
+// expect: violation, sat
+// states: 0=7
+// known: leader_ring.uso の誤った版: 自分より小さい ID を捨てずに、何でも転送してしまう。すると、どのノードの ID もリングを 1 周して自分に戻るので、全員がリーダーになる。
+//   安全性「リーダーは高々 1 人」が破れる。最短の反例は 7 状態（3 ノードで、2 つの ID が 1 周する。各 3 回ずつの受信のうち、リーダーが 2 人になるまで 6 回の受信）
+// known: 誤った版でも、最大のノードがリーダーになる道はある（1 番、sat）。問題は、最大でないノードまでリーダーになること
+sig Node { succ: one Node }
+one sig Ord { lt: Node -> Node }
+one sig Net { var inflight: Node -> Node, var leaders: set Node }
+
+invariant Ring { all n: Node | Node in n >> ^succ }
+invariant TotalOrder {
+  (all n: Node | not ((n -> n) in Ord.lt))
+  and (all a, b, c: Node | ((a -> b) in Ord.lt and (b -> c) in Ord.lt) implies (a -> c) in Ord.lt)
+  and (all disj a, b: Node | (a -> b) in Ord.lt or (b -> a) in Ord.lt)
+}
+init { Net.inflight = ~succ and no Net.leaders }
+// 誤り: 自分と同じ ID でなければ、大小によらず転送する
+action receive[n: Node, m: Node, net: Net] {
+  (n -> m) in net.inflight
+  net.inflight' = (net.inflight - (n -> m)) + (n.succ -> (m - n))
+  net.leaders' = net.leaders + (n & m)
+}
+check { always lone Net.leaders } for exactly 3 Node, 12 steps
+run { eventually some n: Net.leaders | no (n >> Ord.lt) } for exactly 3 Node, 12 steps

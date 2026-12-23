@@ -1,0 +1,19 @@
+// expect: sat, sat, sat, sat, sat, sat, sat, sat
+// count: 0=27, 1=6, 2=24, 3=6, 4=6, 5=10, 6=9, 7=3
+// known: 3 要素から 3 要素への関数は 3^3 = 27 個（0 番）
+// known: 全単射（置換）は n! 個。n=3 で 6、n=4 で 24（1・2 番）
+// known: 2 要素から 3 要素への単射は 3*2 = 6 個（3 番）、3 要素から 2 要素への全射は 2^3 - 2 = 6 個（4 番）
+// known: 4 要素の対合（f(f(x)) = x となる置換）は電話番号 T(4) = 10 個（OEIS A000085）（5 番）
+// known: 4 要素の完全順列（不動点のない置換）は 9 個（OEIS A000166）（6 番）
+// known: 3 要素の置換で、不動点がちょうど 1 つのものは 3 個（C(3,1) * 1。残り 2 要素は入れ替わるしかない）（7 番）
+sig A { f: one A }
+sig B {}
+sig X { g: one B }
+run { some A } for exactly 3 A, exactly 0 B, exactly 0 X
+run { all disj x, y: A | x.f != y.f } for exactly 3 A, exactly 0 B, exactly 0 X
+run { all disj x, y: A | x.f != y.f } for exactly 4 A, exactly 0 B, exactly 0 X
+run { all disj x, y: X | x.g != y.g } for exactly 2 X, exactly 3 B, exactly 0 A
+run { all b: B | some g >> b } for exactly 3 X, exactly 2 B, exactly 0 A
+run { (all disj x, y: A | x.f != y.f) and (all x: A | x.f.f = x) } for exactly 4 A, exactly 0 B, exactly 0 X
+run { (all disj x, y: A | x.f != y.f) and (all x: A | x.f != x) } for exactly 4 A, exactly 0 B, exactly 0 X
+run { (all disj x, y: A | x.f != y.f) and (one x: A | x.f = x) } for exactly 3 A, exactly 0 B, exactly 0 X

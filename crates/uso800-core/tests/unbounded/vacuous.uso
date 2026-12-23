@@ -1,0 +1,8 @@
+// expect: holds:2
+// init が矛盾している（初期状態がない）ので、どんな表明も「成り立つ」。空振りの警告 E0331 を出す（tests/unbounded.rs が見る）。
+enum Bit { O, I }
+one sig C { var b0: one Bit }
+init { C.b0 = O  C.b0 = I }
+action inc[c: C] { c.b0 = O  c.b0' = I }
+assert Never { always C.b0 = O }
+check Never for 1 C, unbounded steps

@@ -1,0 +1,16 @@
+// alloy: X04 公平性（strong fairness。`strong fair action`）
+// expect: ok, violation
+// 開閉を繰り返す扉。pass は開いている間だけ実行できる（ずっと実行できるわけではない）。
+// 弱い公平性なら pass が一度も実行されない反例が残り、強い公平性なら消える（door_weak との違い。alloy_trace.rs が確かめる）。
+// 2 つ目は、強い公平性でも pass が実行されるので `always no passed` は破れる。
+one sig Flag {}
+one sig Door { var open: set Flag, var passed: set Flag }
+init { no Door.open  no Door.passed }
+fair action toggle[d: Door] { d.open' = Flag - d.open }
+strong fair action pass[d: Door] {
+  some d.open
+  d.passed' = Flag
+}
+assert Passes { eventually some Door.passed }
+check Passes for 5 steps
+check { always no Door.passed } for 5 steps

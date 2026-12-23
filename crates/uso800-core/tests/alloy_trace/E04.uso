@@ -1,0 +1,9 @@
+// alloy: E04 推移閉包・反射推移閉包
+// expect: ok, violation, ok, ok, violation, ok
+sig A { r: set A }
+check { ^r = r + r >> ^r } for 3
+check { ^r in r } for 3
+check { *r = ^r + iden } for 3
+check { ^r >> ^r in ^r } for 3
+check { *r = ^r } for 3
+check { ^r in *r } for 3

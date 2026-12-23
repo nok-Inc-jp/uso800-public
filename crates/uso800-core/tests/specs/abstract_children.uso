@@ -1,0 +1,13 @@
+// abstract sig は子の和
+// expect: ok, ok, ok, sat, unsat, unsat, sat
+abstract sig Animal {}
+sig Dog extends Animal {}
+sig Cat extends Animal {}
+
+check { Animal = Dog + Cat } for 3
+check { no Dog & Cat } for 3
+check { Dog in Animal } for 3
+run { some Dog and some Cat } for 3
+run { some Animal and no Dog and no Cat } for 3
+run { some Dog and some Cat } for 1
+run { some Dog and some Cat } for 2

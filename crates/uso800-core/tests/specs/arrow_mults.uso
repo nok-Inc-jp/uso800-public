@@ -1,0 +1,25 @@
+// 矢印の多重度 A m -> n B
+// expect: ok, ok, sat, unsat, ok, unsat, sat, ok, ok, sat, unsat, unsat, sat
+// 後半は入れ子・3 項の矢印の多重度
+sig A {}
+sig B {}
+sig R { f: A one -> one B }
+sig R2 { g: A lone -> some B }
+
+check { all r: R, a: A | one a >> r.f } for 3
+check { all r: R, b: B | one r.f >> b } for 3
+run { some r: R | some A and r.f in A -> B } for 3
+run { some R and some A and no B } for 3
+check { all r: R2, a: A | some a >> r.g } for 3
+run { some r: R2 | some disj a1, a2: A | some ((a1 >> r.g) & (a2 >> r.g)) } for 3
+run { some r: R2 | some disj b1, b2: B | some a: A | a >> r.g = b1 + b2 } for 3
+
+// 入れ子・3 項: `A one -> B lone -> C` は `A one -> (B lone -> C)`
+sig N1 { f: A one -> B lone -> A }
+sig N2 { g: A -> (B one -> lone A) }
+check { all n: N1 | #(n.f) = mul[#A, #B] } for 2
+check { all n: N1, x: A | #(x >> n.f) <= #A } for 3
+run { some n: N1 | some A and some B } for 3
+run { some n: N1 | #A = 1 and #B = 2 } for 3
+run { some N2 and #B = 1 and #A = 2 } for 3
+run { some n: N2 | #A = 2 and #B = 2 and #(n.g) = 4 } for 3

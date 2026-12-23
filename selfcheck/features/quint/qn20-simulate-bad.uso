@@ -1,0 +1,5 @@
+// QN-20: ガードを書き忘れた版。seed を固定したシミュレーションで、不変条件を破る操作の列（inc が 4 回）が見つかります。
+sig Ctr { var n: one Int }
+init { all c: Ctr | c.n = 0 }
+invariant Small { all c: Ctr | c.n <= 3 }
+action inc[c: Ctr] { c.n' = plus[c.n, 1] }

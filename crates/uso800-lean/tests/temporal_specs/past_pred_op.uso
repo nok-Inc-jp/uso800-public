@@ -1,0 +1,9 @@
+// Round 17: 述語の中に過去の演算子がある仕様。Round 20 から、述語の呼び出しは本体をその場に展開するので、反例・例も Lean の `decide` で確かめる（それまでは E0612）。
+var sig P {}
+var sig Q {}
+pred wasP { once some P }
+pred qAfterP { some Q and wasP }
+check { always (some Q implies wasP) } for 2, 4 steps
+check { always (qAfterP implies some Q) } for 2, 4 steps
+run { eventually qAfterP } for 2, 4 steps
+check { always (some P implies once some Q) } for 2, 4 steps

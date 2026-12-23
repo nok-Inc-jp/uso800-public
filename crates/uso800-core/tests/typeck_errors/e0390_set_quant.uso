@@ -1,0 +1,4 @@
+// expect: E0390
+sig A {}
+sig B in A {}
+pred p { all x: set A | some x }

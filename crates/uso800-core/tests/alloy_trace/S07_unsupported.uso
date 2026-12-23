@@ -1,0 +1,6 @@
+// alloy: S07 矢印の多重度（`->` と `+` の鎖の外は未対応）
+// expect: unsupported
+// `&` `-` などの中にある矢印の多重度は、型を `->` と `+` だけでつないだ鎖ではないので効かせられない（`unsupported`）
+sig B {}
+sig A { f: (B one -> lone B) & (B -> B) }
+run { some A } for 2

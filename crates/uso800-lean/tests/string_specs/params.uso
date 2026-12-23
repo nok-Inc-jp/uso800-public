@@ -1,0 +1,24 @@
+// 述語・関数の引数と戻り値に文字列を使う。文字列のリテラルを引数に渡すと、原子 1 つの引数にできる
+sig User { name: one String, aliases: set String }
+
+invariant Known { "bob" != "amy" }
+
+pred named[u: User, s: String] { u.name = s }
+pred hasAlias[u: User, s: set String] { s in u.aliases }
+pred anyName[u: User, s: lone String] { s in u.name }
+fun nameOf[u: User]: String { u.name }
+fun aliasesOf[u: User]: set String { u.aliases + u.name }
+pred sameName[a, b: User] { nameOf[a] = nameOf[b] }
+
+run named for 2
+run hasAlias for 2
+run anyName for 2
+check { all u: User | named[u, "bob"] implies sameName[u, u] } for 2
+check { all u: User | named[u, "bob"] implies hasAlias[u, "bob"] } for 2
+check { all u: User | named[u, "bob"] implies "bob" in aliasesOf[u] } for 2
+run { some disj a, b: User | sameName[a, b] and named[a, "amy"] } for 3
+check { all u: User, s: String | named[u, s] implies s in String } for 2
+check { all u: User | let n = u.name | n in String and n = nameOf[u] } for 2
+check { all u: User | anyName[u, "bob"] or anyName[u, none] } for 2
+check { #String = 2 implies (all u: User | lone u.aliases & ("bob" + "amy") ) } for 2
+run { some u: User | hasAlias[u, "bob" + "amy"] and not named[u, "bob"] } for 2

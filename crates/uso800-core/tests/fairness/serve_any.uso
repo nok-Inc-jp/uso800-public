@@ -1,0 +1,11 @@
+// expect: violation, ok
+// expect-off: violation, violation
+// 操作全体の弱い公平性（fair any）: 誰かに順番が回ればよい。片方のプロセスだけが動き続ける反例が残る。
+one sig Flag {}
+sig P { var served: set Flag }
+init { no served }
+fair any action serve[p: P] { p.served' = Flag }
+assert AllServed { eventually (all p: P | some p.served) }
+assert SomeServed { eventually (some p: P | some p.served) }
+check AllServed for exactly 2 P, 4 steps
+check SomeServed for exactly 2 P, 4 steps

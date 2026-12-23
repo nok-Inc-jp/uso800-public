@@ -1,0 +1,19 @@
+// 目的: Forge の is linear（順序を境界で固定する）に近いもの。uso800 では util/ordering の順序の固定として使います。
+// 順序の意味（first・last・next・prev・lt）が、固定されていても正しいことを確かめます。
+open util/ordering[Slot]
+sig Slot {}
+test expect {
+  // 全順序: first と last があり、異なる原子（原子が 2 つ以上のとき）
+  firstNotLast:   { #Slot >= 2 and ordering/first = ordering/last } for exactly 3 Slot is unsat
+  firstLast:      { #Slot = 3 and ordering/first != ordering/last } for exactly 3 Slot is sat
+  // 反射しない・推移的
+  irreflexive:    { all s: Slot | not ordering/lt[s, s] } for exactly 3 Slot is theorem
+  transitive:     { all a, b, c: Slot | ordering/lt[a, b] and ordering/lt[b, c] implies ordering/lt[a, c] } for exactly 3 Slot is theorem
+  // 先頭には前がない
+  noPrevOfFirst:  { no ordering/first >> ordering/prev } for exactly 3 Slot is theorem
+  // next: 先頭の次は、先頭より大きい原子
+  nextIsGreater:  { all s: Slot | some s >> ordering/next implies ordering/lt[s, s >> ordering/next] } for exactly 3 Slot is theorem
+  lastHasNoNext:  { some ordering/last >> ordering/next } for exactly 3 Slot is unsat
+  // 順序が 2 通りある（逆順の最後・先頭が入れ替わる）という主張は偽
+  total:          { some a, b: Slot | a != b and not ordering/lt[a, b] and not ordering/lt[b, a] } for exactly 3 Slot is unsat
+}

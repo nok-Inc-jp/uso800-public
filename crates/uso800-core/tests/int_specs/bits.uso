@@ -1,0 +1,9 @@
+// ビット幅を変えると答えが変わる
+// expect: sat, unsat, sat, unsat, sat, ok
+sig A {}
+run { some x: Int | x > 6 } for 4 bits
+run { some x: Int | x > 6 } for 3 bits
+run { some x: Int | x > 6 }
+run { some x: Int | x > 15 } for 5 bits, 3 A
+run { some x: Int | x > 15 } for 6 bits
+check { all x: Int | x <= 7 } for 4 bits

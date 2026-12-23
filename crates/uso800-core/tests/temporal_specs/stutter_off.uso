@@ -1,0 +1,16 @@
+// expect: ok, unsat, deadlock
+// stuttering を禁止する。go のあとは何も起きず、無限のトレースがないので、eventually の検査は空振りになる
+option stutter = off
+enum St { P, Q }
+one sig S { var s: one St }
+
+init { S.s = P }
+
+action go {
+  S.s = P
+  S.s' = Q
+}
+
+check { eventually S.s = Q } for 4 steps
+run { eventually S.s = Q } for 4 steps
+check deadlock for 4 steps

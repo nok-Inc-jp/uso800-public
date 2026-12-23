@@ -1,0 +1,107 @@
+// 注文の状態遷移（要件から作った仕様）
+// 要件の表は order.requirements.md にあります。各宣言の上のコメントに、要件の ID を書いています。
+
+// REQ-ORD-01 注文の状態は、未払い・支払い済み・出荷済み・取り消し済みのどれか 1 つ
+enum Status { Unpaid, Paid, Shipped, Cancelled }
+
+sig Item {}
+
+// REQ-ORD-02 注文は、品物を 1 つ以上持つ
+sig Order {
+  items: some Item,
+  var status: one Status,
+  var refunded: lone Order,    // 返金済みなら自分自身を指す（簡略化）
+}
+
+// REQ-ORD-03 注文は、未払いで始まり、返金されていない
+init {
+  all o: Order | o.status = Unpaid and no o.refunded
+}
+
+// REQ-ORD-04 支払いは、未払いの注文にだけできる。支払うと、支払い済みになる
+action pay[o: Order] {
+  o.status = Unpaid
+  o.status' = Paid
+}
+
+// REQ-ORD-05 出荷は、支払い済みの注文にだけできる。出荷すると、出荷済みになる
+// REQ-ORD-10 倉庫は、出荷できる注文を放っておかない（弱い公平性）
+fair action ship[o: Order] {
+  o.status = Paid
+  o.status' = Shipped
+}
+
+// REQ-ORD-06 取り消しは、未払いか支払い済みの注文にだけできる。取り消すと、取り消し済みになる
+action cancel[o: Order] {
+  o.status in Unpaid + Paid
+  o.status' = Cancelled
+}
+
+// REQ-ORD-07 返金は、取り消し済みで、まだ返金していない注文に 1 回だけできる。状態は変わらない
+action refund[o: Order] {
+  o.status = Cancelled
+  no o.refunded
+  o.refunded' = o              // status は触れていないので変わらない
+}
+
+// REQ-ORD-08 出荷した注文は、あとから取り消せない（ずっと出荷済み）
+assert ShippedIsFinal {
+  always all o: Order | o.status = Shipped implies always o.status = Shipped
+}
+
+// REQ-ORD-09 支払い済みの注文は、いつか出荷されるか、取り消される
+assert PaidSettles {
+  always all o: Order | o.status = Paid implies eventually (o.status = Shipped or o.status = Cancelled)
+}
+
+// REQ-ORD-11 返金済みの注文は、取り消し済み
+assert RefundedIsCancelled {
+  always all o: Order | some o.refunded implies o.status = Cancelled
+}
+
+check ShippedIsFinal for 3 Order, 2 Item, 10 steps
+check PaidSettles for 2 Order, 1 Item, 6 steps
+check RefundedIsCancelled for 2 Order, 1 Item, 6 steps
+check inductive RefundedIsCancelled for 2 Order, 1 Item
+
+// 満たす例（run）
+run SomeOrderShipped { some o: Order | eventually o.status = Shipped } for 2 Order, 2 Item, 5 steps
+
+// 満たす例・破る例（test expect）。ここは、状態だけを見るテスト
+test expect {
+  oneStatus:         { all o: Order | one o.status } for 2 Order, 1 Item, 3 steps is sat
+  twoStatuses:       { some o: Order | not one o.status } for 2 Order, 1 Item, 3 steps is unsat
+  orderWithItem:     { some o: Order | some o.items } for 2 Order, 2 Item is sat
+  orderWithoutItem:  { some o: Order | no o.items } for 2 Order, 2 Item is unsat
+  startsUnpaid:      { all o: Order | o.status = Unpaid and no o.refunded } for 2 Order, 1 Item, 3 steps is sat
+  startsPaid:        { some o: Order | o.status = Paid } for 2 Order, 1 Item, 3 steps is unsat
+  // REQ-ORD-08 出荷した注文が、あとから取り消される流れは作れない（cancelShipped も同じ）
+  shippedStays:      { eventually some o: Order | o.status = Shipped and after o.status != Shipped } for 2 Order, 1 Item, 6 steps is unsat
+  // REQ-ORD-09 支払い済みのまま、いつまでも放っておかれる流れは作れない（公平性の下で）
+  paidSettlesSat:    { eventually some o: Order | o.status = Paid and after o.status = Shipped } for 2 Order, 1 Item, 4 steps is sat
+  paidForever:       { eventually some o: Order | o.status = Paid and always o.status = Paid } for 2 Order, 1 Item, 6 steps is unsat
+  // REQ-ORD-11 返金済みで、取り消し済みでない注文は作れない
+  refundedCancelled: { eventually some o: Order | some o.refunded and o.status = Cancelled } for 2 Order, 1 Item, 5 steps is sat
+  refundedNotCancelled: { eventually some o: Order | some o.refunded and o.status != Cancelled } for 2 Order, 1 Item, 7 steps is unsat
+}
+
+// ---- ここから下は、操作の発生（pay[o] など）を使うテスト。Lean には書き出せません（E0615）
+test expect {
+  // REQ-ORD-04 pay
+  payUnpaid:         { eventually some o: Order | o.status = Unpaid and pay[o] } for 2 Order, 1 Item, 4 steps is sat
+  payNotUnpaid:      { eventually some o: Order | o.status != Unpaid and pay[o] } for 2 Order, 1 Item, 6 steps is unsat
+  payMakesPaid:      { eventually some o: Order | pay[o] and after o.status != Paid } for 2 Order, 1 Item, 6 steps is unsat
+  payKeepsOthers:    { eventually some disj a, b: Order | pay[a] and some s: Status | b.status = s and after b.status != s } for 2 Order, 1 Item, 6 steps is unsat
+  // REQ-ORD-05 ship
+  shipPaid:          { eventually some o: Order | o.status = Paid and ship[o] } for 2 Order, 1 Item, 4 steps is sat
+  shipNotPaid:       { eventually some o: Order | o.status != Paid and ship[o] } for 2 Order, 1 Item, 6 steps is unsat
+  shipMakesShipped:  { eventually some o: Order | ship[o] and after o.status != Shipped } for 2 Order, 1 Item, 6 steps is unsat
+  // REQ-ORD-06 cancel
+  cancelPaid:        { eventually some o: Order | o.status = Paid and cancel[o] } for 2 Order, 1 Item, 4 steps is sat
+  cancelShipped:     { eventually some o: Order | o.status = Shipped and cancel[o] } for 2 Order, 1 Item, 6 steps is unsat
+  cancelMakesCancelled: { eventually some o: Order | cancel[o] and after o.status != Cancelled } for 2 Order, 1 Item, 6 steps is unsat
+  // REQ-ORD-07 refund
+  refundCancelled:   { eventually some o: Order | o.status = Cancelled and refund[o] } for 2 Order, 1 Item, 5 steps is sat
+  refundTwice:       { eventually some o: Order | some o.refunded and refund[o] } for 2 Order, 1 Item, 7 steps is unsat
+  refundKeepsStatus: { eventually some o: Order | refund[o] and some s: Status | o.status = s and after o.status != s } for 2 Order, 1 Item, 6 steps is unsat
+}

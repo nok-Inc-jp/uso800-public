@@ -1,0 +1,3 @@
+// expect: E0303
+sig A { var f: set A }
+check inductive Missing for 2

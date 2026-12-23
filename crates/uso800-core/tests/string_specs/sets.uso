@@ -1,0 +1,10 @@
+// 文字列の集合の演算・`in`・多重度
+// expect: ok, ok, sat, unsat, ok, sat, violation
+sig User { tags: set String }
+check { all u: User | u.tags in String } for 3
+check { "a" != "b" and "a" + "b" + "c" = String } for 2
+run { some u: User | u.tags = "a" + "b" } for 2
+run { some u: User | u.tags = "a" and u.tags = "b" } for 2
+check { all u: User | u.tags - "a" in String - "a" } for 3
+run { some u: User | some u.tags and no u.tags & "c" and lone u.tags and "a" != "c" } for 2
+check { "a" != "b" implies (all u: User | lone u.tags) } for 2

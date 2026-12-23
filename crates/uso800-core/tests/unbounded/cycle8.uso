@@ -1,0 +1,20 @@
+// expect: holds:6, violated:4, holds:6
+// 8 状態の輪。フラグ f は A→B で立ち、C→D で下りる。(A, Yes) には、輪を 5 歩さかのぼっても行き着けない
+// （(D, Yes) の手前が C→D で必ず f = No になる）ので、安全性は k = 6 で決着する（k = 5 までは step が破れる）。
+enum S { A, B, C, D, E, F, G, H }
+enum Flag { No, Yes }
+one sig M { var s: one S, var f: one Flag }
+init { M.s = A  M.f = No }
+action ab[m: M] { m.s = A  m.s' = B  m.f' = Yes }
+action bc[m: M] { m.s = B  m.s' = C }
+action cd[m: M] { m.s = C  m.s' = D  m.f' = No }
+action de[m: M] { m.s = D  m.s' = E }
+action ef[m: M] { m.s = E  m.s' = F }
+action fg[m: M] { m.s = F  m.s' = G }
+action gh[m: M] { m.s = G  m.s' = H }
+action ha[m: M] { m.s = H  m.s' = A }
+assert Safe { always not (M.s = A and M.f = Yes) }
+check Safe for 1 M, unbounded steps
+assert Bad { always M.s != D }
+check Bad for 1 M, unbounded steps
+check { always not (M.s = A and M.f = Yes) } for 1 but unbounded steps

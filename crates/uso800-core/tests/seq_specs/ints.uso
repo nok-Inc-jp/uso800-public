@@ -1,0 +1,10 @@
+// 整数の列（seq Int）と、整数の添字の関係
+// expect: ok, ok, ok, violation, sat, sat
+sig Acc { hist: seq Int }
+
+check { all a: Acc | #a.hist <= 3 } for 2 Acc, 4 bits, 3 seq
+check { all a: Acc | some a.hist implies first[a.hist] in elems[a.hist] and last[a.hist] in elems[a.hist] } for 2 Acc, 4 bits, 3 seq
+check { all a: Acc | some a.hist implies inds[a.hist] in {i: Int | i >= 0 and i < 3} and lastIdx[a.hist] = minus[#a.hist, 1] } for 2 Acc, 4 bits, 3 seq
+check { all a: Acc | some a.hist implies first[a.hist] >= 0 } for 2 Acc, 4 bits, 3 seq
+run { some a: Acc | #a.hist = 3 and first[a.hist] = 2 and last[a.hist] = -1 } for 2 Acc, 4 bits, 3 seq
+run { some a: Acc | #a.hist = 3 and plus[first[a.hist], last[a.hist]] = 5 } for 2 Acc, 4 bits, 3 seq

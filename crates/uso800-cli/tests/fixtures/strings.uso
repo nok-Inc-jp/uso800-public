@@ -1,0 +1,3 @@
+// 文字列の原子（id は String$0、ラベルは "text"）
+sig User { name: one String }
+run { some u: User | u.name = "bob" } for 2

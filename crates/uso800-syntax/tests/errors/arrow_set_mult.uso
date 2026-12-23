@@ -1,0 +1,3 @@
+// expect: E0201, E0201
+// 矢印の多重度に set は書けない（Round 5 の決定）
+sig A { f: A set -> one A, g: A -> set A }

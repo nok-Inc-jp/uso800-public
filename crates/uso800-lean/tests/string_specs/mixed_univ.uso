@@ -1,0 +1,16 @@
+// 整数・文字列・sig が同時に宇宙に入る（`univ`・`iden`・`Sig + Int + String`）
+sig A { n: one Int, s: one String, any: set (A + Int + String) }
+
+check { all x: univ | x in A + Int + String } for 2 A, 3 bits
+check { all x: univ | x in A + String } for 2 A, 3 bits
+check { univ = A + Int + String } for 2 A, 3 bits
+run { some x: univ | x in String and x = "two" } for 2 A, 3 bits
+run { some a: A | a.n = 2 and a.s = "two" and a.any = a.n + a.s } for 2 A, 3 bits
+check { all a: A | a.any in univ } for 2 A, 3 bits
+check { all a: A | a.any in A + Int + String } for 2 A, 3 bits
+check { all a: A | some a.any & Int implies a.n in a.any or not (a.n in a.any) } for 2 A, 3 bits
+check { all a: A | a.s in a.any implies a.s in String } for 2 A, 3 bits
+check { #(String + Int) = plus[#String, 8] } for 2 A, 4 bits
+check { all x: univ | some y: univ | x = y } for 1 A, 3 bits
+check { no (iden & (Int -> String)) } for 2 A, 3 bits
+check { no (A & Int) and no (A & String) and no (Int & String) } for 2 A, 3 bits

@@ -1,0 +1,23 @@
+// 整数の引数・集合の引数・整数を返す関数・let と条件式
+sig Person { age: one Int, scores: set Int }
+pred adult[p: Person] { p.age >= 3 }
+pred inRange[n: Int, s: set Int] { n in s and n > 0 }
+pred older[p, q: Person] { p.age > q.age }
+fun next[n: Int]: Int { plus[n, 1] }
+fun bonus[p: Person]: Int { plus[p.age, 2] }
+fun top[p: Person]: set Int { p.scores }
+run adult for 2 Person, 4 bits
+run inRange for 2 Person, 4 bits
+run older for 3 Person, 4 bits
+run { some p: Person | bonus[p] = 5 } for 2 Person, 4 bits
+run { some p: Person | next[next[p.age]] = 3 } for 2 Person, 4 bits
+run { some p: Person | inRange[p.age, p.scores] } for 2 Person, 4 bits
+check { all p: Person | next[p.age] > p.age } for 2 Person, 4 bits
+check { all p: Person | adult[p] implies bonus[p] > 4 } for 2 Person, 4 bits
+check { all x: Int | (let y = plus[x, 1] | y > x) implies x < 7 } for 4 bits
+check { all x: Int | (let f = (plus[x, 1] > x) | not f implies x = 7) } for 4 bits
+run { some x: Int | (let f = (plus[x, 1] > x) | f) } for 4 bits
+run { some x: Int | (x > 2 => plus[x, 1] else minus[x, 1]) = 4 } for 4 bits
+check { all x: Int | (x > 2 => plus[x, 1] else minus[x, 1]) < 7 } for 4 bits
+check { all p: Person | some top[p] implies some p.scores } for 2 Person, 3 bits
+check { all disj p, q: Person | older[p, q] implies not older[q, p] } for 3 Person, 3 bits

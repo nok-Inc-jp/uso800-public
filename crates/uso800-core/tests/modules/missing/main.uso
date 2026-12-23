@@ -1,0 +1,4 @@
+// expect: -
+// expect-diag: E0801, E0801
+open nowhere/none
+open util/nothing

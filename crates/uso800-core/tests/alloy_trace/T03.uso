@@ -1,0 +1,11 @@
+// alloy: T03 always / eventually / after
+// expect: ok, ok, ok, violation, violation, violation, ok, violation
+var sig P {}
+check { always (some P) implies some P } for 3, 4 steps
+check { some P implies eventually some P } for 3, 4 steps
+check { (after some P) iff (after some P) } for 3, 4 steps
+check { always some P } for 3, 4 steps
+check { eventually some P } for 3, 4 steps
+check { after some P } for 3, 4 steps
+check { eventually always some P implies always eventually some P } for 3, 4 steps
+check { always eventually some P implies eventually always some P } for 3, 4 steps

@@ -1,0 +1,56 @@
+// 手引きの 2.3: 走っている間に来た事象を捨てる型
+// 更新のスクリプト（走っている間に来た事象を捨てる設定がある）が、アドレスの変化に追いつくか
+// 状態: ip = いまのアドレス（1 か 2）／url = 設定ファイルに書いた値／running = 更新が走っている／busyChange = 走っている間に変わったか
+// 設定（--inst-from で渡す）: Cfg.ignoreNew = 1 なら、走っている間に来た事象は捨てる。0 なら待たせて、終わったあとにもう 1 回走る
+// 使い方: uso800 check examples/guide/real-software/drop-events.uso --all --plain --inst-from drop-events-real.json
+//        uso800 check examples/guide/real-software/drop-events.uso --all --plain --inst-from drop-events-queued.json
+
+sig Cfg { ignoreNew: one Int }
+one sig T {
+  var ip: one Int,
+  var url: one Int,
+  var running: one Int,
+  var seen: one Int,         // 走り始めに読んだアドレス
+  var pending: one Int,      // 待たせた事象がある（0/1）
+  var changes: one Int,      // アドレスが変わった回数（上限 2。無限に変わると追いつけないので）
+}
+
+pred ignoring { all c: Cfg | c.ignoreNew = 1 }
+
+init { T.ip = 1 and T.url = 1 and T.running = 0 and T.seen = 1 and T.pending = 0 and T.changes = 0 }
+
+// アドレスが変わる（環境。公平でない）
+action changeWhileIdle {
+  T.running = 0  T.changes < 2
+  T.ip' = minus[3, T.ip]
+  T.changes' = plus[T.changes, 1]
+  T.pending' = 1
+}
+action changeWhileRunningDropped {      // 捨てる設定: 事象は消える（pending は変わらない）
+  ignoring  T.running = 1  T.changes < 2
+  T.ip' = minus[3, T.ip]
+  T.changes' = plus[T.changes, 1]
+}
+action changeWhileRunningQueued {       // 待たせる設定: 終わったあとにもう 1 回走る
+  not ignoring  T.running = 1  T.changes < 2
+  T.ip' = minus[3, T.ip]
+  T.changes' = plus[T.changes, 1]
+  T.pending' = 1
+}
+// 更新のスクリプト（公平）
+fair action start {
+  T.running = 0  T.pending = 1
+  T.pending' = 0
+  T.running' = 1
+  T.seen' = T.ip
+}
+fair action write {
+  T.running = 1
+  T.url' = T.seen
+  T.running' = 0
+}
+
+// 約束: 変化が止まったあと、いつまでも設定の値がアドレスと同じ
+assert UrlCatchesUp { eventually always T.url = T.ip }
+
+check UrlCatchesUp for 8 steps, 3 bits

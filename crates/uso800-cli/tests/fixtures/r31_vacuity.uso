@@ -1,0 +1,14 @@
+sig Wait { wid: one Int }
+enum Pos { A, B }
+one sig Run { var pos: one Pos }
+init { Run.pos = A }
+action go { Run.pos' = B }
+pred IdsUnique { some Wait and all disj a: Wait, b: Wait | a.wid != b.wid }
+assert Vac1 { IdsUnique implies always (Run.pos = A) }
+assert Vac2 { always (IdsUnique implies Run.pos = A) }
+assert Vac3 { all w: Wait | IdsUnique implies w.wid = 1 }
+assert Fine { always (Run.pos = B implies Run.pos != A) }
+check Vac1 for 3 steps, 3 Wait
+check Vac2 for 3 steps, 3 Wait
+check Vac3 for 3 steps, 3 Wait
+check Fine for 3 steps, 3 Wait

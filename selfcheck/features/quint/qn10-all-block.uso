@@ -1,0 +1,21 @@
+// QN-10: all { ... }（Quint の並行合成）。操作の本体の連言は 1 歩で同時に成り立ち、触れなかった var は変わりません（フレームの規則）。
+sig P { var a: one Int, var b: one Int, var c: one Int }
+
+init { all p: P | p.a = 0 and p.b = 0 and p.c = 0 }
+
+action step[p: P] {
+  p.a < 3
+  p.a' = plus[p.a, 1]
+  p.b' = plus[p.b, 1]
+}
+
+// 成り立つ: a と b は同時に（同じ歩で）増える
+assert AtomicPair { always (all p: P | p.a = p.b) }
+// 成り立つ: 本体で触れていない c は変わらない
+assert FrameKeepsC { always (all p: P | p.c = 0) }
+// 嘘: a が増えても b は遅れる、と主張する（連言は同時なので反例が出る）
+assert BLags { always (all p: P | p.a > p.b or p.a = 0) }
+
+check AtomicPair for 2 P, 4 bits, 4 steps
+check FrameKeepsC for 2 P, 4 bits, 4 steps
+check BLags for 2 P, 4 bits, 4 steps

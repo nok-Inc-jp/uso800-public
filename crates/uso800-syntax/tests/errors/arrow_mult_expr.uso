@@ -1,0 +1,2 @@
+// expect: E0202
+pred P { x in A -> lone B }

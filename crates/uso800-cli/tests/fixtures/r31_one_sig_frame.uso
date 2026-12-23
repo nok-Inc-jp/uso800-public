@@ -1,0 +1,6 @@
+enum Pos { A, B }
+one sig Run { var pos: one Pos, var n: one Pos }
+init { Run.pos = A and Run.n = A }
+action go { Run.pos' = B }
+assert Stay { always Run.n = A }
+check Stay for 3 steps

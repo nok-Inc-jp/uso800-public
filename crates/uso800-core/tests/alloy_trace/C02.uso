@@ -1,0 +1,5 @@
+// alloy: C02 反例を探す（check）
+// expect: violation, ok
+sig A {}
+check { lone A } for 3
+check { lone A } for 1

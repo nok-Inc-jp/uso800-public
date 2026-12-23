@@ -1,0 +1,8 @@
+// alloy: X09 操作の構文（action）
+// expect: ok, violation
+enum S { U, V }
+sig O { var st: one S }
+init { all o: O | o.st = U }
+action go[o: O] { o.st = U  o.st' = V }
+check { always (all o: O | o.st = V implies always o.st = V) } for 2, 4 steps
+check { always (all o: O | o.st = U) } for 2, 4 steps

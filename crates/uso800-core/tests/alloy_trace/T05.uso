@@ -1,0 +1,15 @@
+// alloy: T05 releases と連接
+// expect: ok, ok, ok, violation, ok, ok, ok, violation, sat, sat, sat
+var sig P {}
+var sig Q {}
+check { (some P releases some Q) iff (not (no P until no Q)) } for 3, 4 steps            // 双対
+check { always some Q implies (some P releases some Q) } for 3, 4 steps                  // P が起きなくても Q がずっとなら releases
+check { (some P releases some Q) implies some Q } for 3, 4 steps                         // いまの状態で Q
+check { (some P releases some Q) implies eventually some P } for 3, 4 steps              // releases は P を要求しない（弱い）
+check { (some P and some Q) implies (some P releases some Q) } for 3, 4 steps            // P と Q が同時なら解放
+check { (some P ; some Q) iff (some P and after some Q) } for 3, 4 steps                 // 連接
+check { (some P ; some Q ; some P) iff (some P and after (some Q and after some P)) } for 3, 4 steps
+check { always (some P ; some Q) } for 3, 4 steps
+run { some P ; no P ; some P } for 3, 4 steps
+run { no P ; some P ; no P ; some P } for 3, 4 steps
+run { (some P releases some Q) and eventually no Q } for 3, 4 steps

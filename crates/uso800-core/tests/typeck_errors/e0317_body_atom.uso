@@ -1,0 +1,5 @@
+// expect: E0317
+sig A {}
+example ex is { some `Y } for {
+  A = `A0
+}

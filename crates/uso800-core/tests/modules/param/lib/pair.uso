@@ -1,0 +1,2 @@
+module lib/pair[X]
+sig Pair { left: one X, right: one X }

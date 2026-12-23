@@ -1,0 +1,12 @@
+// 時相の仕様で整数（口座の残高）。整数を取る操作の引数、`'` と整数、`always` と整数
+sig Acc { var bal: one Int }
+init { all a: Acc | a.bal = 0 }
+action deposit[a: Acc, n: Int] { n > 0 and a.bal' = plus[a.bal, n] }
+action withdraw[a: Acc, n: Int] { n > 0 and a.bal >= n and a.bal' = minus[a.bal, n] }
+pred overdrawn[a: Acc] { a.bal < 0 }
+assert NeverOverdrawn { always all a: Acc | not overdrawn[a] }
+assert BalanceNonNeg { always all a: Acc | a.bal >= 0 }
+check NeverOverdrawn for 1 Acc, 5 steps, 4 bits
+check BalanceNonNeg for 1 Acc, 5 steps, 3 bits
+run { eventually some a: Acc | a.bal = 3 } for 1 Acc, 5 steps, 4 bits
+check { always (all a: Acc | after (a.bal >= 0 implies a.bal' >= 0 or a.bal' < 0)) } for 1 Acc, 4 steps, 3 bits

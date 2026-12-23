@@ -1,0 +1,12 @@
+// Round 25: 2 項の関係を引数に取る操作。反例・例は、範囲の組の部分集合を `Uso800.subsetFns2` で列挙して存在量化し、
+// 宣言の多重度（既定は `one` = 組が 1 つだけ。`set` は制約なし）を満たすものだけを使って、Lean の `decide` で確かめる。
+sig Node {}
+sig Net { var link: Node -> Node }
+action wire[n: Net, e: Node -> Node] { n.link' = n.link + e }
+action rewire[n: Net, es: set Node -> Node] { n.link' = es }
+init { all n: Net | no n.link }
+assert Small { always (all n: Net | #n.link < 2) }
+assert Loopless { always (all n: Net | no (n.link & iden)) }
+check Small for exactly 1 Net, exactly 2 Node, 3 steps
+check Loopless for exactly 1 Net, exactly 2 Node, 3 steps
+run { eventually (some n: Net | #n.link = 2) } for exactly 1 Net, exactly 2 Node, 3 steps

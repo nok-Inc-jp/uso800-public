@@ -1,0 +1,30 @@
+// expect: ok, ok, ok, unsat, sat, unsat, sat, unsat, sat
+// 操作の発生の引数: 原子・集合の式・次の状態の値・多重度・disj（grammar 21 章）。
+abstract sig T {}
+one sig A, B, C extends T {}
+one sig W { var on: set T }
+init { no W.on }
+action add[t: T] { not (t in W.on) and W.on' = W.on + t }
+action drop[t: T] { t in W.on and W.on' = W.on - t }
+action swap[disj a, b: T] { a in W.on and not (b in W.on) and W.on' = W.on - a + b }
+
+// 引数は呼んだ位置の値。`W.on'` を引数にすると、次の状態の値になる（add[W.on'] は「次の状態の値が 1 つで、いまは入っていない」）
+assert AddSingle { always (add[W.on'] implies (one W.on' and not (W.on' in W.on))) }
+// 1 つの遷移で add[A] と add[B] は同時には発生しない
+assert NoDoubleAdd { always (not (add[A] and add[B])) }
+// drop の引数が 1 つでないと発生にならない
+assert DropOne { always (drop[W.on] implies one W.on) }
+check AddSingle for 3 T, 1 W, 6 steps
+check NoDoubleAdd for 3 T, 1 W, 6 steps
+check DropOne for 3 T, 1 W, 6 steps
+// `one` の引数に集合（T 全体）は渡せない
+run { eventually add[T] } for 3 T, 1 W, 5 steps
+// 空集合も `one` に反する
+run { eventually (some W.on and drop[W.on]) } for 3 T, 1 W, 5 steps
+run { eventually add[none] } for 3 T, 1 W, 5 steps
+// 2 つの原子の入れ替え
+run { eventually swap[A, B] } for 3 T, 1 W, 6 steps
+// disj: 同じ原子は渡せない（本体は満たせても、引数が disj に反する）
+run { eventually swap[A, A] } for 3 T, 1 W, 6 steps
+// 今の値が 1 つで、それを取り除いて空になる
+run { eventually (drop[W.on] and no W.on') } for 3 T, 1 W, 6 steps

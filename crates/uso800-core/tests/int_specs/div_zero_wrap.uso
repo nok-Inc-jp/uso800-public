@@ -1,0 +1,8 @@
+// wrap でも 0 での除算は未定義のまま
+// expect: ok, unsat, ok, sat
+option overflow = wrap
+sig A {}
+check { all x: Int | div[x, 0] = 0 } for 4 bits
+run { some x: Int | div[x, 0] = 0 } for 4 bits
+check { all x: Int | not (div[x, 0] != 0) } for 4 bits
+run { some x: Int | div[-8, -1] = -8 and x = x } for 4 bits

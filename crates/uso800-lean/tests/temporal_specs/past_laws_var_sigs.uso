@@ -1,0 +1,39 @@
+// Round 17: 過去の演算子の有名な同値（core の past_laws.rs と同じ法則）を Lean に書き出す題材。
+// 成り立つ法則は反例なし（Decidable の型検査だけ）、成り立たない法則は反例を Lean の decide で確かめる。
+var sig A {}
+var sig B {}
+check { (historically (some A)) iff (not once not (some A)) } for 2 but 4 steps
+check { (once (some A)) iff (not historically not (some A)) } for 2 but 4 steps
+check { ((some A) since (some B)) iff (not ((not (some A)) triggered (not (some B)))) } for 2 but 4 steps
+check { ((some A) triggered (some B)) iff (not ((not (some A)) since (not (some B)))) } for 2 but 4 steps
+check { ((some A) releases (some B)) iff (not ((not (some A)) until (not (some B)))) } for 2 but 4 steps
+check { ((some A) until (some B)) iff (not ((not (some A)) releases (not (some B)))) } for 2 but 4 steps
+check { (always (some A)) iff (not eventually not (some A)) } for 2 but 4 steps
+check { ((some A) ; (some B)) iff ((some A) and after (some B)) } for 2 but 4 steps
+check { ((some A) ; (some B) ; (some A)) iff ((some A) and after ((some B) and after (some A))) } for 2 but 4 steps
+check { always ((after ((some A) ; (some B))) iff ((after (some A)) and after after (some B))) } for 2 but 4 steps
+check { always (after before (some A) iff (some A)) } for 2 but 4 steps
+check { always (before after (some A) implies (some A)) } for 2 but 4 steps
+check { always (before after (some A) iff ((some A) and before ((some A) or not (some A)))) } for 2 but 4 steps
+check { not before ((some A) or not (some A)) } for 2 but 4 steps
+check { always (once (some A) iff ((some A) or before once (some A))) } for 2 but 4 steps
+check { always (historically (some A) iff ((some A) and (not before ((some A) or not (some A)) or before historically (some A)))) } for 2 but 4 steps
+check { always (((some A) since (some B)) iff ((some B) or ((some A) and before ((some A) since (some B))))) } for 2 but 4 steps
+check { always (((some A) triggered (some B)) iff ((some B) and ((some A) or not before ((some A) or not (some A)) or before ((some A) triggered (some B))))) } for 2 but 4 steps
+check { always (((some A) until (some B)) iff ((some B) or ((some A) and after ((some A) until (some B))))) } for 2 but 4 steps
+check { always (((some A) releases (some B)) iff ((some B) and ((some A) or after ((some A) releases (some B))))) } for 2 but 4 steps
+check { (always (some A)) iff (always historically (some A)) } for 2 but 4 steps
+check { (eventually (some A)) iff (eventually once (some A)) } for 2 but 4 steps
+check { always ((some A) implies once (some A)) } for 2 but 4 steps
+check { always (historically (some A) implies (some A)) } for 2 but 4 steps
+check { always (after once (some A) iff (after (some A) or once (some A))) } for 2 but 4 steps
+check { (eventually (some A)) implies (eventually always once (some A)) } for 2 but 4 steps
+check { (eventually always once (some A)) implies (eventually (some A)) } for 2 but 4 steps
+check { (always eventually (some A)) implies (always eventually (once (some A) and (some A))) } for 2 but 4 steps
+check { always (once historically (some A) implies once (some A)) } for 2 but 4 steps
+check { always ((once (some A) and once (some B)) implies (once ((some A) and once (some B)) or once ((some B) and once (some A)))) } for 2 but 4 steps
+check { always (once (some A) implies historically (some A)) } for 2 but 4 steps
+check { ((some A) releases (some B)) iff ((some A) until (some B)) } for 2 but 4 steps
+check { ((some A) since (some B)) iff ((some B) since (some A)) } for 2 but 4 steps
+check { always ((some A) implies before (some A)) } for 2 but 4 steps
+check { ((some A) ; (some B)) iff ((some B) ; (some A)) } for 2 but 4 steps

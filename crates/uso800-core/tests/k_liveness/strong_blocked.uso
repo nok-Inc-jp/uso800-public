@@ -1,0 +1,17 @@
+// max-k: 8
+// expect-diameter: undecided, undecided
+// expect-kl: holds, holds
+// 強い公平性の go は、t が立っている間だけ実行できる。t は公平な flip で立ったり下りたりする。公平でない旗 a〜d が独立に動く。
+// 強い公平性の推測（go がずっと実行できないか、go が何度も実行されるか）のどちらでも、done が立たないまま輪が回ることはない。
+one sig S { var t: lone S, var done: lone S, var a: lone S, var b: lone S, var c: lone S, var d: lone S }
+init { no S.t  no S.done  no S.a  no S.b  no S.c  no S.d }
+fair action flip[s: S] { (some s.t) iff (no s.t') }
+strong fair action go[s: S] { some s.t  no s.done  s.done' = s }
+action ta[s: S] { (some s.a) iff (no s.a') }
+action tb[s: S] { (some s.b) iff (no s.b') }
+action tc[s: S] { (some s.c) iff (no s.c') }
+action td[s: S] { (some s.d) iff (no s.d') }
+assert Done { eventually (some S.done) }
+check Done for 1 S, unbounded steps
+assert Resp { always ((no S.done) implies eventually (some S.done)) }
+check Resp for 1 S, unbounded steps

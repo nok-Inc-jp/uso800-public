@@ -1,0 +1,9 @@
+// alloy: P10 標準ライブラリ（util/ordering）one sig の子だけの sig の順序は宣言の順
+// expect: ok, ok, violation, sat
+abstract sig Level {}
+one sig Low, Mid, High extends Level {}
+open util/ordering[Level]
+check { first = Low and last = High and lt[Low, Mid] and lt[Mid, High] }
+check { all l: Level | l = last or lt[l, l >> next] }
+check { lt[High, Low] }
+run { some l: Level | gt[l, Low] and lt[l, High] }

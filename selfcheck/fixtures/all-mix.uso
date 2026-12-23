@@ -1,0 +1,12 @@
+// `check --all` の突き合わせ用の対象（わざと、反例あり・デッドロック・unsat を混ぜてある）。
+// selfcheck/*.uso の「全部が期待どおり」の CI には入れない（フォルダを分けている）。
+sig A { var x: lone A }
+init { no x }
+action go[a: A] { no a.x  a.x' = a }
+assert Ok { always #x <= 2 }
+assert Bad { always no x }
+check Ok for 2 A, 3 steps
+check Bad for 2 A, 3 steps
+check deadlock for 2 A, 4 steps
+run { eventually some x } for 2 A, 3 steps
+run { some x and no x } for 2 A, 3 steps

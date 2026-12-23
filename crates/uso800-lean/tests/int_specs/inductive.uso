@@ -1,0 +1,15 @@
+// 整数の仕様の帰納法の骨組み（Round 15）。`always P` の `P` が整数の比較・除算を含む（偽の側 `X_neg` がある）。
+// 骨組みの `X_inv` は「`P` の偽の側が成り立たない」（真か、桁あふれ・0 での除算で未定義）
+sig Acc { var bal: one Int, var cap: one Int }
+init { all a: Acc | a.bal = 0 and a.cap = 3 }
+action deposit[a: Acc, n: Int] { n > 0 and plus[a.bal, n] <= a.cap and a.bal' = plus[a.bal, n] and a.cap' = a.cap }
+action reset[a: Acc] { a.bal' = 0 and a.cap' = a.cap }
+
+assert WithinCap { always all a: Acc | a.bal <= a.cap }
+assert HalfNonNeg { always all a: Acc | div[a.bal, 2] >= 0 }
+assert Positive { always all a: Acc | a.bal > 0 }
+
+check WithinCap for 2 Acc, 4 steps, 4 bits
+check inductive WithinCap for 2 Acc, 4 bits
+check HalfNonNeg for 1 Acc, 4 steps, 4 bits
+check Positive for 1 Acc, 3 steps, 4 bits

@@ -1,0 +1,6 @@
+// expect:
+sig Status {}
+one sig Paid extends Status {}
+one sig Cancelled extends Status {}
+sig Order { var status: one Status }
+action a[o: Order] { o.status' in Paid + Cancelled }

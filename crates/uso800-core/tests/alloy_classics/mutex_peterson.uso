@@ -1,0 +1,37 @@
+// expect: ok, ok, sat, sat, ok
+// known: Peterson のアルゴリズム（旗を立てる、譲る（turn を相手にする）、相手の旗が下りているか自分の番になるまで待つ、臨界区間、旗を下ろす）は、
+//   2 つのプロセスの相互排除を保証する（良く知られた結果）。範囲内（20 ステップ）で、同時に臨界区間に入る反例はない（0 番）
+// known: 範囲を 25 ステップに広げても反例はない（1 番。これは範囲内の確認で、無限の長さの証明ではない）
+// known: 片方のプロセスが入れる（2 番）。両方のプロセスが、それぞれいつか入る道もある（3 番）
+// known: デッドロック（どの操作も実行できない状態）はない（4 番）。待つ側は、相手が旗を下ろすか turn が自分になれば進める
+enum PC { Idle, Give, Wait, Crit }
+enum Flag { Down, Up }
+sig Proc { other: one Proc, var pc: one PC, var flag: one Flag }
+one sig Turn { var who: one Proc }
+invariant Pair { all p: Proc | p.other != p and p.other.other = p }
+init { all p: Proc | p.pc = Idle and p.flag = Down }
+action raise[p: Proc] {
+  p.pc = Idle
+  p.flag' = Up
+  p.pc' = Give
+}
+action yield[p: Proc, t: Turn] {
+  p.pc = Give
+  t.who' = p.other
+  p.pc' = Wait
+}
+action enter[p: Proc] {
+  p.pc = Wait
+  p.other.flag = Down or Turn.who = p
+  p.pc' = Crit
+}
+action leave[p: Proc] {
+  p.pc = Crit
+  p.flag' = Down
+  p.pc' = Idle
+}
+check { always all disj p, q: Proc | not (p.pc = Crit and q.pc = Crit) } for exactly 2 Proc, 20 steps
+check { always all disj p, q: Proc | not (p.pc = Crit and q.pc = Crit) } for exactly 2 Proc, 25 steps
+run { eventually some p: Proc | p.pc = Crit } for exactly 2 Proc, 4 steps
+run { all p: Proc | eventually p.pc = Crit } for exactly 2 Proc, 8 steps
+check deadlock for exactly 2 Proc, 12 steps

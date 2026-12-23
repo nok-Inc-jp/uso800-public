@@ -1,0 +1,7 @@
+// expect: holds:1
+// 安全性（`always P`）は、これまでどおり k-帰納法。公平性は使わない（警告 E0423）。
+one sig S { var x: lone S }
+init { no S.x }
+fair action raise[s: S] { no s.x  s.x' = s }
+assert Safe { always (no S.x or some S.x) }
+check Safe for 1 S, unbounded steps

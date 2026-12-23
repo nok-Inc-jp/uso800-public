@@ -1,0 +1,15 @@
+// QN-18: 同じ手順のテストを、出荷後もキャンセルできてしまうバグのある仕様に流すと、拒まれるはずの手順が通ってしまい、テストが不合格になります。
+enum Status { Unpaid, Paid, Shipped, Cancelled }
+sig Order { var status: one Status }
+
+init { all o: Order | o.status = Unpaid }
+action pay[o: Order]    { o.status = Unpaid  o.status' = Paid }
+action ship[o: Order]   { o.status = Paid    o.status' = Shipped }
+action cancel[o: Order] { o.status != Cancelled  o.status' = Cancelled }
+
+test expect {
+  cancelAfterShipRejected: { some o: Order | pay[o] and after (ship[o] and after cancel[o]) } for 2 Order, 5 steps is unsat
+  shipBeforePayRejected: { some o: Order | ship[o] } for 2 Order, 3 steps is unsat
+  // 対照: 出荷の前ならキャンセルできる（拒まれるのは出荷後だけ）
+  cancelAfterPayAllowed: { some o: Order | pay[o] and after cancel[o] } for 2 Order, 4 steps is sat
+}

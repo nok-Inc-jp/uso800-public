@@ -1,0 +1,10 @@
+// 目的: Forge の wheat（隠した正解）に対するテストの実行（uso800 test --against 参照）の意味を確かめます。
+// この仕様は参照と同じ振る舞いなので、すべてのテストが参照でも同じ結果になり「一致」します。
+sig Doc {}
+sig User { reads: set Doc, owns: set Doc }
+invariant OwnersCanRead { all u: User | u.owns in u.reads }
+pred canRead[u: User, d: Doc] { d in u.reads }
+test expect {
+  ownerReads:  { some u: User, d: Doc | d in u.owns and canRead[u, d] } for 3 is sat
+  ownerAlways: { all u: User, d: Doc | d in u.owns implies canRead[u, d] } for 3 is theorem
+}

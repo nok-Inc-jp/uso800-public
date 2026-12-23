@@ -1,0 +1,6 @@
+// alloy: I04 オーバーフロー（option overflow = wrap で巻き戻し）
+// expect: ok, sat
+option overflow = wrap
+sig A {}
+check { plus[7, 1] = -8 } for 4 bits
+run { plus[7, 1] = -8 } for 4 bits

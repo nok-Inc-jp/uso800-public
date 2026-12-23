@@ -1,0 +1,6 @@
+// `&` の中の矢印の多重度は未対応（終了コード 2）。時相の仕様でも同じ
+sig A { var f: set A, g: (A one -> one A) & (A -> A) }
+check { always some A } for 2
+check { some A } for 2
+check { no A } for 2
+run { some A } for 2

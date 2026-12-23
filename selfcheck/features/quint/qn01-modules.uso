@@ -1,0 +1,12 @@
+// QN-01: モジュールの取り込み（Quint の import）。標準ライブラリ util/ordering を開いて、順序の意味を test expect で確かめます。
+open util/ordering[Step] as o
+
+sig Step {}
+
+test expect {
+  // 成り立つべき: 最初の要素は最後でなく、next をたどると最後に着く
+  firstIsNotLast: { o/first != o/last } for 3 is theorem
+  nextReachesLast: { o/last in o/first >> ^o/next } for 3 is theorem
+  // 成り立ってはいけない: 最初の要素より前がある
+  firstHasPrev: { some o/first >> o/prev } for 3 is unsat
+}

@@ -1,0 +1,9 @@
+// 目的: Forge の is checked（旧 is theorem）の意味を確かめます。
+// is checked は「範囲内で、否定が unsat（反例がない）」です。成り立つ式は合格、成り立たない式は不合格です。
+sig A { f: lone A }
+test expect {
+  holds:   { all a: A | lone a.f } for 3 is checked
+  holds2:  { all a: A | #a.f <= 1 } for 3 is theorem
+  // checked は反例があると通らない。反例があることを unsat で確かめる（否定が sat）
+  notHolds: { not (all a: A | some a.f) } for 3 is sat
+}

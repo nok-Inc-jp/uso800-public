@@ -1,0 +1,3 @@
+module lib/names
+sig Q {}
+pred shared { no Q }

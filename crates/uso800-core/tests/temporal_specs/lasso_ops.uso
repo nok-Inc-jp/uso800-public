@@ -1,0 +1,25 @@
+// expect: sat, unsat, ok, violation, ok, unsat, unsat, ok, ok, sat, sat
+// 時相演算子の真偽（ラッソの上で）。遷移に制約のない系（操作なし）なので、状態は自由に変わる
+enum Color { R, G, B }
+one sig L { var c: one Color }
+
+// 3 状態あれば R → G → B と進める
+run { L.c = R and after L.c = G and after after L.c = B } for 3 steps
+// 2 状態では after after は戻り先に当たるので、R・G・B は並べられない
+run { L.c = R and after L.c = G and after after L.c = B } for 2 steps
+// eventually always G ならば、always eventually G（逆は成り立たない）
+check { (eventually always L.c = G) implies (always eventually L.c = G) } for 4 steps
+check { (always eventually L.c = G) implies (eventually always L.c = G) } for 4 steps
+// until は右辺が必ず起きる
+check { (L.c = R until L.c = G) implies eventually L.c = G } for 4 steps
+run { always L.c = R and (L.c = R until L.c = G) } for 4 steps
+// 右辺が起きる時点より前では左辺が続く。いきなり B から始まるなら、G は B の後ろには置けない
+run { (L.c = R until L.c = G) and L.c = B } for 4 steps
+// always と eventually の双対
+check { (always L.c = R) iff not (eventually L.c != R) } for 4 steps
+// after always は、次の状態から先がずっと R
+check { (after always L.c = R) implies eventually L.c = R } for 4 steps
+// 右辺がいま成り立っていれば until は成り立つ
+run { L.c = G until L.c = G } for 3 steps
+// 輪の中にだけ現れる状態（最初は R、あとは G と B を繰り返す）
+run { L.c = R and after (always (L.c = G or L.c = B)) and always eventually L.c = B } for 3 steps

@@ -1,0 +1,5 @@
+// expect: -
+// expect-diag: E0804, E0804
+open lib/one as m
+check { some x/One }
+check { some m/Nope }

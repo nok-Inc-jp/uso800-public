@@ -1,0 +1,40 @@
+// Round 26: 本体に未来の演算子（`always`・`eventually`・`until`・`releases`・`after`）と過去の演算子が混ざる関数。
+// `Decidable` は、呼び出しの場所（ラッソの上）でしか作れないので、関数の定義は `Prop` の関数で書く。
+sig Item {}
+sig Box { var held: set Item, var pick: lone Item }
+fun later[b: Box]: set Item { {i: Item | eventually (i in b.held)} }
+fun forever[b: Box]: set Item { {i: Item | always (i in b.held)} }
+fun untilPick[b: Box]: set Item { {i: Item | (i in b.held) until (i in b.pick)} }
+fun relPick[b: Box]: set Item { {i: Item | (i in b.pick) releases (i in b.held)} }
+fun mix[b: Box]: set Item { {i: Item | once (i in b.held) and eventually (not (i in b.held))} }
+fun nextHeld[b: Box]: set Item { {i: Item | after (once (i in b.held))} }
+fun cond[b: Box]: set Item { (eventually (some b.pick)) => later[b] else forever[b] }
+fun nestedFun[b: Box]: set Item { {i: Item | i in later[b] and before (i in forever[b])} }
+init { no held  no pick }
+action put[b: Box, i: Item] { not (i in b.held)  b.held' = b.held + i }
+action drop[b: Box, i: Item] { i in b.held  b.held' = b.held - i }
+action choose[b: Box, i: Item] { b.pick' = i }
+assert A { always (all b: Box | forever[b] in later[b]) }
+assert B { always (all b: Box | later[b] in forever[b]) }
+assert C { always (all b: Box | forever[b] in b.held) }
+assert D { always (all b: Box | b.held in later[b]) }
+assert E { always (all b: Box | untilPick[b] in later[b] or some b.pick) }
+assert F { always (all b: Box | relPick[b] in b.held or some b.pick) }
+assert G { always (all b: Box | mix[b] in later[b] implies no b.pick or some b.pick) }
+assert H { always (all b: Box | nextHeld[b] in b.held) }
+assert I { always (all b: Box | cond[b] in later[b] or cond[b] in forever[b]) }
+assert J { always (all b: Box | no nestedFun[b]) }
+assert K { eventually (all b: Box | no later[b]) }
+check A for exactly 1 Box, 2 Item, 4 steps
+check B for exactly 1 Box, 2 Item, 4 steps
+check C for exactly 1 Box, 2 Item, 4 steps
+check D for exactly 1 Box, 2 Item, 4 steps
+check E for exactly 1 Box, 2 Item, 4 steps
+check F for exactly 1 Box, 2 Item, 4 steps
+check G for exactly 1 Box, 2 Item, 4 steps
+check H for exactly 1 Box, 2 Item, 4 steps
+check I for exactly 1 Box, 2 Item, 4 steps
+check J for exactly 1 Box, 2 Item, 4 steps
+check K for exactly 1 Box, 2 Item, 4 steps
+run { eventually (some b: Box | some untilPick[b] and some mix[b]) } for exactly 1 Box, 2 Item, 4 steps
+run { eventually (some b: Box | some nestedFun[b]) } for exactly 1 Box, 2 Item, 5 steps

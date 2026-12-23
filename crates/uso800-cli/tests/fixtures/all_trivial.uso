@@ -1,0 +1,4 @@
+sig A {}
+assert Trivial { all a: A | a in A }
+check Trivial for 2
+run { some A } for 2

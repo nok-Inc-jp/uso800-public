@@ -1,0 +1,4 @@
+// expect: E0312
+sig A { name: set B }
+sig B { name: set A }
+pred p { some name }

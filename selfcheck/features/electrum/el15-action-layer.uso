@@ -1,0 +1,32 @@
+// EL-15（Electrum E07 action 層。1 歩 1 action・フレームの自動生成・interleaving）の証拠。
+// 確かめる意味: 各遷移はちょうど 1 つの action の本体を満たす（stutter なしの設定で）。action が触れなかった値は自動で変わらない（フレーム）。
+// Electrum の `modifies` に当たる宣言は要らない。違い: stutter は既定で許す（`option stutter = off` で切る。Electrum は既定で入れない）。
+// 成り立つべき: setA の遷移で b は変わらない（フレーム）、2 つの action は同じ遷移で同時には起きない。
+// 成り立たないべき: a は変わりうる（フレームが全部を固定していない）。
+
+option stutter = off
+one sig W { var a: lone W, var b: lone W }
+init { no W.a and no W.b }
+action setA[w: W] { no w.a and w.a' = w }
+action setB[w: W] { no w.b and w.b' = w }
+action resetA[w: W] { some w.a and no w.a' }
+action resetB[w: W] { some w.b and no w.b' }
+
+test expect {
+  // フレーム: a が変わる遷移で b は変わらない（逆も同じ）
+  FrameKeepsB: { always ((W.a' != W.a) implies (W.b' = W.b)) } for 1 W, 4 steps is theorem
+  FrameKeepsA: { always ((W.b' != W.b) implies (W.a' = W.a)) } for 1 W, 4 steps is theorem
+  // interleaving: 1 歩で 2 つは同時に動かない
+  NoSimultaneous: { eventually ((W.a' != W.a) and (W.b' != W.b)) } for 1 W, 4 steps is unsat
+  // 両方とも変わる実行はある（別々の歩で）
+  BothEventuallySet: { eventually (some W.a) and eventually (some W.b) } for 1 W, 4 steps is sat
+  // a だけが立って b はまだ立たない状態がある（フレームが全部を固定しているわけではない）
+  OnlyA: { eventually (some W.a and no W.b) } for 1 W, 4 steps is sat
+  // 最初の遷移は必ず何かが変わる（stutter なし）
+  FirstStepChanges: { (W.a' = W.a) and (W.b' = W.b) } for 1 W, 4 steps is unsat
+}
+
+assert FrameHolds { always ((W.a' != W.a) implies (W.b' = W.b)) }
+assert AIsStill { always (W.a' = W.a) }
+check FrameHolds for 1 W, 4 steps
+check AIsStill for 1 W, 4 steps

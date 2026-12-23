@@ -1,0 +1,7 @@
+// 時間の上限（--timeout）のテスト用。17 点の完全グラフの辺を 3 色で塗り、同じ色の三角形がない塗り方を探す
+// （Ramsey の R(3,3,3) = 17 なので解はなく、証明は重い）
+sig N { r: set N, g: set N, b: set N }
+pred sym { all x, y: N | (y in x.r iff x in y.r) and (y in x.g iff x in y.g) and (y in x.b iff x in y.b) }
+pred colored { all disj x, y: N | (y in x.r) or (y in x.g) or (y in x.b) }
+pred notri { all disj x, y, z: N | not (y in x.r and z in y.r and z in x.r) and not (y in x.g and z in y.g and z in x.g) and not (y in x.b and z in y.b and z in x.b) }
+run { sym and colored and notri } for exactly 17 N

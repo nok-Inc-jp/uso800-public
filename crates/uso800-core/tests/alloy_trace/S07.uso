@@ -1,0 +1,9 @@
+// alloy: S07 矢印の多重度
+// expect: ok, ok, ok, ok
+// 宣言の一番外側の `->` だけ。`B one -> lone B`: 右の各要素に左はちょうど 1 つ、左の各要素に右は高々 1 つ
+sig B {}
+sig A { f: B one -> lone B }
+check { all a: A | all y: B | one (a.f) :> y } for 3
+check { all a: A | all x: B | lone x <: (a.f) } for 3
+check { all a: A | all x: B | one x <: (a.f) } for 3   // 1 対 1 で全域なので全単射
+check { all a: A | all y: B | lone (a.f) :> y } for 3

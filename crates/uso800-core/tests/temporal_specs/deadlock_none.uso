@@ -1,0 +1,18 @@
+// expect: ok
+// A と B を行き来するので、行き止まりはない
+enum C { A, B }
+one sig S { var v: one C }
+
+init { S.v = A }
+
+action to_b {
+  S.v = A
+  S.v' = B
+}
+
+action to_a {
+  S.v = B
+  S.v' = A
+}
+
+check deadlock for 6 steps

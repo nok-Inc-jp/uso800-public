@@ -1,0 +1,10 @@
+// alloy: L02 包含・等価（否定の比較 `!in`・`not in`・`not =`・`!<` など。`not (x in y)` と同じ意味）
+// expect: ok, ok, ok, ok, violation, violation
+sig A { r: set A, n: Int }
+check { all x, y: A | (x !in y.r) iff not (x in y.r) } for 3
+check { all x, y: A | (x not in y.r) iff not (x in y.r) } for 3
+check { all x, y: A | (x not = y) iff x != y } for 3
+check { all x: A | ((x.n !< 2) iff not (x.n < 2)) and ((#x.r not >= 1) iff not (#x.r >= 1)) } for 3
+// 否定を外すと成り立たない（空振りでない）
+check { all x, y: A | (x !in y.r) iff (x in y.r) } for 3
+check { all x: A | x !in x.r } for 3

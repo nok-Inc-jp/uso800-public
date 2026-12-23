@@ -1,0 +1,19 @@
+// 目的: Forge の標準ライブラリ（util/sequences の isSeqOf・util/graph 相当）に当たる seq と util/graph の意味を確かめます。
+// 列の演算（first・rest・add・isEmpty）と、グラフの述語（dag）が、成り立つ側・成り立たない側の両方で正しいことを調べます。
+open util/graph[Node]
+sig Node { edge: set Node }
+sig Queue { items: seq Node }
+
+test expect {
+  // seq: 先頭は添字 0 の要素
+  firstIsIdx0:  { all q: Queue | first[q.items] = at[q.items, 0] } for 3 Node, 2 Queue, 3 seq is theorem
+  // add は末尾に足す。足した列の長さは 1 増える（空の列でも）
+  addGrows:     { all q: Queue | isEmpty[q.items] implies #add[q.items, Node] <= 3 } for 3 Node, 1 Queue, 3 seq is sat
+  // 空の列に Node 1 つを足すと、要素が 1 つの列になる
+  addToEmpty:   { some q: Queue, n: Node | isEmpty[q.items] and #elems[add[q.items, n]] = 1 } for 3 Node, 1 Queue, 3 seq is sat
+  // 空の列には先頭がない
+  emptyNoFirst: { some q: Queue | isEmpty[q.items] and some first[q.items] } for 3 Node, 1 Queue, 3 seq is unsat
+  // util/graph: 閉路があるグラフは dag でない
+  dagIsAcyclic: { dag[edge] and some n: Node | n in n >> ^edge } for 3 Node is unsat
+  dagExists:    { dag[edge] and some edge } for 3 Node is sat
+}

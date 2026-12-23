@@ -1,0 +1,16 @@
+// alloy: S07 矢印の多重度（`+` でつないだ矢印）
+// expect: ok, ok, sat, sat, unsat, ok, ok
+// `f: set A -> one B + C lone -> D`: 和の各項の多重度は、その項の形（A × B、C × D）の中にある組にだけ課す。
+// A の各要素は B をちょうど 1 つ持ち（A 側は何も言わない）、D の各要素に C は高々 1 つ（C 側は何も言わない）
+sig A {}
+sig B {}
+sig C {}
+sig D {}
+sig S { f: set A -> one B + C lone -> D }
+check { all s: S | all a: A | one ((a >> s.f) & B) } for 3
+check { all s: S | all d: D | lone ((s.f >> d) & C) } for 3
+run { some s: S | some disj a1, a2: A | some b: B | a1 -> b + a2 -> b in s.f } for 3
+run { some s: S | some c: C | some disj d1, d2: D | c -> d1 + c -> d2 in s.f } for 3
+run { some s: S | some disj c1, c2: C | some d: D | c1 -> d + c2 -> d in s.f } for 3
+check { all s: S | s.f in (A -> B) + (C -> D) } for 3
+check { all s: S | all a: A | no ((a >> s.f) & D) } for 3

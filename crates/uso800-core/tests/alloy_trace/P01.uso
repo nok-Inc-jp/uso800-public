@@ -1,0 +1,6 @@
+// alloy: P01 fact（init / invariant に分ける）
+// expect: sat
+sig A {}
+invariant { some A }
+init { some A }
+run { some A } for 2

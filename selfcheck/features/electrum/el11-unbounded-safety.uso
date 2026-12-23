@@ -1,0 +1,20 @@
+// EL-11（Electrum E05 の無界の検査・安全性）の証拠。
+// 確かめる意味: `unbounded steps` は、トレースの長さに上限を置かずに `always P` を k-帰納法で調べる（有界の `N steps` とは別）。
+// 成り立つべき: 2 つのカウンタ x・y は同時にしか進まないので、どの長さでも always x = y（「どの長さのトレースでも成り立つ」）。
+// 成り立たないべき: 「x は L3 に届かない」は、無界でも最短の反例（4 状態）が見つかる。
+
+enum Lvl { L0, L1, L2, L3 }
+one sig C { var x: one Lvl, var y: one Lvl }
+init { C.x = L0 and C.y = L0 }
+action up[c: C] {
+  (c.x = L0 and c.x' = L1 and c.y = L0 and c.y' = L1) or
+  (c.x = L1 and c.x' = L2 and c.y = L1 and c.y' = L2) or
+  (c.x = L2 and c.x' = L3 and c.y = L2 and c.y' = L3)
+}
+
+assert Synced { always (C.x = C.y) }
+assert NeverL3 { always (C.x != L3) }
+
+check Synced for 1 C, unbounded steps
+check NeverL3 for 1 C, unbounded steps
+check Synced for 1 C, 4 steps   // `--unbounded` を付けて実行すると、これも無界になる

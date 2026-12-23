@@ -1,0 +1,14 @@
+// QN-03: pure val / pure def。状態を読まない述語・関数・マクロ（pred・fun・let）で定義を再利用します。
+sig Item { price: one Int }
+
+fun total[s: set Item]: one Int { sum i: s | i.price }
+pred cheap[i: Item] { i.price < 3 }
+let double[x] = plus[x, x]
+
+test expect {
+  totalOfOne: { all i: Item | total[i] = i.price } for 3 Item, 5 bits is theorem
+  cheapMeansBelowThree: { all i: Item | cheap[i] implies i.price <= 2 } for 3 Item, 5 bits is theorem
+  doubleOfTwo: { double[2] = 4 } for 5 bits is theorem
+  // 成り立ってはいけない: cheap な品物の価格が 3 以上
+  cheapCannotBeExpensive: { some i: Item | cheap[i] and i.price >= 3 } for 3 Item, 5 bits is unsat
+}

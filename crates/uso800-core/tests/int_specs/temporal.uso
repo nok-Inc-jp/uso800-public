@@ -1,0 +1,11 @@
+// 時相の仕様で整数（カウンタ）
+// expect: violation, ok, ok, sat, violation
+sig Counter { var n: one Int }
+init { all c: Counter | c.n = 0 }
+action inc[c: Counter] { c.n' = plus[c.n, 1] }
+assert NeverBig { always all c: Counter | c.n < 3 }
+check NeverBig for 1 Counter, 5 steps, 4 bits
+check { always all c: Counter | c.n >= 0 } for 1 Counter, 10 steps, 3 bits
+check { always all c: Counter | c.n < 4 } for 1 Counter, 10 steps, 3 bits
+run { eventually some c: Counter | c.n = 3 } for 1 Counter, 5 steps, 3 bits
+check { always all c: Counter | c.n < 2 } for 1 Counter, 4 steps, 4 bits

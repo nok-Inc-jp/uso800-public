@@ -1,0 +1,5 @@
+// expect: E0410
+sig Status {}
+one sig Paid extends Status {}
+sig Order { var status: one Status }
+action a[x: Order] { all o: Order | o.status' = Paid and o.status = o.status }

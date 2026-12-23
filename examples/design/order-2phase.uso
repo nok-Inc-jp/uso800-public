@@ -1,0 +1,48 @@
+// 設計: 支払いを「承認（auth）」と「確定（capture）」の 2 段に分けた注文（order.uso を詳細化する）
+//
+// 抽象の仕様は order.uso（examples/order.uso と同じ。支払い済みは 1 つの状態）。
+// 具象では、承認だけ済んだ注文は取り消せる（void）。
+// 具象の状態（cs・cref）から、写像（map）で抽象の状態（status・refunded）を決める。
+
+enum CStatus { CUnpaid, CAuthorized, CCaptured, CShipped, CCancelled, CVoided }
+
+sig Item {}
+
+sig Order {
+  items: some Item,
+  var cs: one CStatus,
+  var cref: lone Order,
+}
+
+refines "order.uso" as A {
+  map Order.status[o]   = absStatus[o.cs]
+  map Order.refunded[o] = o.cref
+  action auth[o]    simulates A.pay[o]        // 承認が、抽象の支払い（支払い済みになる）
+  action capture[o] stutters                  // 確定は、抽象では何も起きない（支払い済みのまま）
+  action ship[o]    simulates A.ship[o]
+  action void[o]    simulates A.cancel[o]     // 承認だけの取り消し
+  action cancel[o]  simulates A.cancel[o]     // 未払いの取り消し
+  action refund[o]  simulates A.refund[o]
+}
+
+// 写像: 具象の状態 → 抽象の状態
+fun absStatus[s: CStatus]: A/Status {
+  (s = CUnpaid => A/Unpaid else
+   s in CAuthorized + CCaptured => A/Paid else
+   s = CShipped => A/Shipped else A/Cancelled)
+}
+
+init { all o: Order | o.cs = CUnpaid and no o.cref }
+
+action auth[o: Order]    { o.cs = CUnpaid      o.cs' = CAuthorized }
+action capture[o: Order] { o.cs = CAuthorized  o.cs' = CCaptured }
+action ship[o: Order]    { o.cs = CCaptured    o.cs' = CShipped }
+action void[o: Order]    { o.cs = CAuthorized  o.cs' = CVoided }
+action cancel[o: Order]  { o.cs = CUnpaid      o.cs' = CCancelled }
+action refund[o: Order]  {
+  o.cs in CCancelled + CVoided
+  no o.cref
+  o.cref' = o
+}
+
+check refinement for 2 Order, 2 Item, 8 steps

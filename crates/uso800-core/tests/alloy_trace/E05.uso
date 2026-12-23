@@ -1,0 +1,11 @@
+// alloy: E05 直積
+// expect: ok, ok, violation, ok, ok, ok
+// expect-diag: E0320
+sig A {}
+sig B {}
+check { all a: A, b: B | a -> b in A -> B } for 2
+check { no (A -> none) } for 2
+check { A -> B in B -> A } for 2
+check { some A and some B implies some A -> B } for 2
+check { some A -> B implies some A and some B } for 2
+check { #(A -> B) = mul[#A, #B] } for 2 but 4 bits

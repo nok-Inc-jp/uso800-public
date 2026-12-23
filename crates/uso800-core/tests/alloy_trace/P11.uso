@@ -1,0 +1,13 @@
+// alloy: P11 標準ライブラリ（util/integer・util/boolean・util/relation）
+// expect: ok, ok, ok, sat, ok, ok, ok
+open util/integer
+open util/boolean
+open util/relation
+sig N { v: Int, flag: Bool, edge: set N }
+check { all n: N | add[n.v, 0] = n.v and sub[n.v, 0] = n.v } for 3 but 4 bits
+check { all n: N | n.v < 7 implies inc[n.v] > n.v } for 3 but 4 bits
+check { all n: N | isTrue[n.flag] iff not isTrue[Not[n.flag]] } for 3
+run { some n: N | pos[n.v] and signum[n.v] = 1 and And[n.flag, n.flag] = True } for 3 but 4 bits
+check { reflexive[iden, N] and symmetric[iden, N] and transitive[iden, N] } for 3
+check { totalOrder[N->N, N] implies N->N in N->N } for 3
+check { all n: N | one (n >> iden) and dom[N->N] = N } for 3

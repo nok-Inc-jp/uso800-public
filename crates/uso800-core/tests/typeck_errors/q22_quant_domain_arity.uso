@@ -1,0 +1,3 @@
+// expect: E0304
+sig A {}
+pred q { all x: A -> A | some x }

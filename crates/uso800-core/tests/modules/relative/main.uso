@@ -1,0 +1,7 @@
+// expect: ok, ok, sat
+// 別のファイルのモジュールを、仕様のファイルからの相対パスで開く。モジュールの中の `open` は、そのファイルからの相対
+open lib/shapes
+open lib/deep/inner as inn
+check { all s: Shape | s.sides in Side }
+check { all s: Shape | isShape[s] and inn/innerOk }
+run { some Square }

@@ -1,0 +1,13 @@
+// disj と lone / one 量化子
+// expect: sat, sat, ok, sat, sat, violation, ok, unsat, ok
+sig D {}
+
+run { some disj a, b: D | a != b } for 3
+run { all disj a, b: D | a = b } for 3
+check { all disj a, b: D | a != b } for 3
+run { lone x: D | some x } for 3
+run { one x: D | some x } for 3
+check { one x: D | some x } for 3
+check { (one x: D | some x) implies (lone x: D | some x) } for 3
+run { one x: D | some x } for exactly 2 D
+check { no x: D | no x } for 3

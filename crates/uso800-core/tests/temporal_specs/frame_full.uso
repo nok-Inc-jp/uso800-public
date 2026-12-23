@@ -1,0 +1,17 @@
+// expect: sat, unsat, sat
+// 行単位でない形（(x.v)'）で触れると自動のフレームは効かず、ほかの行は自由になる（E0410 の警告）
+enum V { A, B }
+sig X { var v: one V }
+
+init { all x: X | x.v = A }
+
+action poke[x: X] {
+  (x.v)' = A
+}
+
+// poke しか起きなくても、ほかの X が B になりうる
+run { some y: X | after y.v = B } for 2 X, 3 steps
+// X が 1 つだけなら、poke で A に決まるので B にはならない
+run { some x: X | x.v = A and eventually x.v = B } for 1 X, 4 steps
+// X が 2 つなら、ほかの X の行は自由なので B になれる
+run { some x: X | x.v = A and eventually x.v = B } for 2 X, 4 steps

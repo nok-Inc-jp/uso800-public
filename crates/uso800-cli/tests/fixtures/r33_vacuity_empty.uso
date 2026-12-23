@@ -1,0 +1,13 @@
+sig Wait { wid: one Int }
+enum Pos { A, B }
+one sig Run { var pos: one Pos }
+init { Run.pos = A }
+action go { Run.pos' = B }
+// disj が最初の宣言だけに効くので、Wait に原子が 1 つでもあると偽（Wait が空のときだけ真）
+pred IdsUnique { all disj a: Wait, b: Wait | a.wid != b.wid }
+// 2 つ以上の Wait があると偽（1 つ以下なら真）
+pred AtMostOne { all a: Wait, b: Wait | a = b }
+assert Vac { IdsUnique implies always (Run.pos = A or Run.pos = B) }
+assert Fine { AtMostOne implies always (Run.pos = A or Run.pos = B) }
+check Vac for 3 steps, 3 Wait
+check Fine for 3 steps, 3 Wait

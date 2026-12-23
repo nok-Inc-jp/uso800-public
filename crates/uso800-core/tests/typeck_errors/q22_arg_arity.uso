@@ -1,0 +1,4 @@
+// expect: E0304
+sig A {}
+pred p[x: A] { some x }
+pred q { p[A -> A] }

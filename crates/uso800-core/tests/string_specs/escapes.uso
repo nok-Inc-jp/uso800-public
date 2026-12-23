@@ -1,0 +1,5 @@
+// 引用符・改行を含む文字列。ラベルは引用符つきで、`"` と `\` と改行は逃がして出す
+// expect: sat, ok
+sig A { name: one String }
+run { some a: A | a.name = "say \"hi\"" } for 2
+check { "a\nb" != "a\\nb" } for 1

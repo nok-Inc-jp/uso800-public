@@ -1,0 +1,8 @@
+// alloy: L03 多重度の式
+// expect: ok, ok, ok, ok, violation
+sig A { r: set A }
+check { no A iff #A = 0 } for 2 but 3 bits
+check { one A implies lone A and some A } for 3
+check { lone A implies no A or one A } for 3
+check { some A or no A } for 3
+check { one A } for 3

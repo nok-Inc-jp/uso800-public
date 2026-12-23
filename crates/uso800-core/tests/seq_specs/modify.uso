@@ -1,0 +1,31 @@
+// 列を作る演算: add・setAt・insert・delete・append・subseq・idxOf・lastIdxOf・indsOf・at
+// expect: ok, ok, ok, ok, ok, ok, ok, ok, ok, ok, ok, ok, ok, violation, violation, sat, sat
+sig Item {}
+sig Box { items: seq Item }
+
+// add: 末尾に 1 つ足す。いっぱいのときは変わらない（Alloy の util/sequniv と同じ）
+check { all b: Box, e: Item | #b.items < 3 implies #add[b.items, e] = plus[#b.items, 1] and last[add[b.items, e]] = e } for 3 but 3 seq
+check { all b: Box, e: Item | #b.items = 3 implies add[b.items, e] = b.items } for 3 but 3 seq
+// first と rest で元に戻る
+check { all b: Box | some b.items implies insert[rest[b.items], 0, first[b.items]] = b.items } for 3 but 3 seq
+// 末尾の削除と追加
+check { all b: Box | some b.items implies add[butlast[b.items], last[b.items]] = b.items } for 3 but 3 seq
+// setAt: 長さは変わらず、その添字の要素だけが変わる
+check { all b: Box, e: Item | some b.items implies #setAt[b.items, 0, e] = #b.items and first[setAt[b.items, 0, e]] = e and rest[setAt[b.items, 0, e]] = rest[b.items] } for 3 but 3 seq
+// delete・insert の長さ
+check { all b: Box | some b.items implies #delete[b.items, 0] = minus[#b.items, 1] and delete[b.items, 0] = rest[b.items] } for 3 but 3 seq
+check { all b: Box, e: Item | #b.items < 3 implies #insert[b.items, 0, e] = plus[#b.items, 1] and first[insert[b.items, 0, e]] = e and rest[insert[b.items, 0, e]] = b.items } for 3 but 3 seq
+// append: 長さの和（収まるとき）。空の列は単位元
+check { all a, b: Box | plus[#a.items, #b.items] <= 3 implies #append[a.items, b.items] = plus[#a.items, #b.items] } for 3 but 3 seq
+check { all b: Box | append[b.items, none -> none] = b.items } for 3 but 3 seq
+// subseq
+check { all b: Box | #b.items = 3 implies #subseq[b.items, 0, 1] = 2 and subseq[b.items, 0, 1] = butlast[b.items] } for 3 but 3 seq
+check { all b: Box | some b.items implies first[subseq[b.items, 1, 2]] = first[rest[b.items]] } for 3 but 3 seq
+// idxOf・indsOf・at
+check { all b: Box, e: Item | e in elems[b.items] implies one idxOf[b.items, e] and at[b.items, idxOf[b.items, e]] = e } for 3 but 3 seq
+check { all b: Box, e: Item | lone idxOf[b.items, e] and indsOf[b.items, e] in inds[b.items] and (some indsOf[b.items, e] iff e in elems[b.items]) } for 3 but 3 seq
+// わざと間違えた性質（いっぱいの列への add は長さが増えない）
+check { all b: Box, e: Item | #add[b.items, e] = plus[#b.items, 1] } for 3 but 3 seq
+check { all b: Box | some b.items implies delete[b.items, 0] = butlast[b.items] } for 3 but 3 seq
+run { some b: Box, e: Item | #b.items = 2 and #add[b.items, e] = 3 and last[add[b.items, e]] = e } for 3 but 3 seq
+run { some b: Box | #b.items = 3 and first[b.items] = last[b.items] and idxOf[b.items, last[b.items]] != lastIdxOf[b.items, last[b.items]] } for 3 but 3 seq

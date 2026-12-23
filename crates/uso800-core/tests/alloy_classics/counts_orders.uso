@@ -1,0 +1,15 @@
+// expect: sat, sat, sat, sat, sat
+// count: 0=19, 1=219, 2=24, 3=25, 4=543
+// known: ラベル付きの 3 要素の半順序（反射的・反対称・推移的）は 19 個、4 要素なら 219 個（OEIS A001035: 1, 1, 3, 19, 219, 4231）
+// known: 全順序（半順序で、どの 2 要素も比べられる）は n! 個。n=4 で 24（2 番）
+// known: ラベル付きの 3 頂点の非巡回有向グラフ（DAG）は 25 個、4 頂点なら 543 個（OEIS A003024: 1, 1, 3, 25, 543）（3・4 番）。推移閉包を正確に取らないと、この数にはならない
+sig N { r: set N }
+pred refl { all x: N | x in x.r }
+pred antisym { all x, y: N | (y in x.r and x in y.r) implies x = y }
+pred trans { all x, y, z: N | (y in x.r and z in y.r) implies z in x.r }
+pred total { all x, y: N | y in x.r or x in y.r }
+run { refl and antisym and trans } for exactly 3 N
+run { refl and antisym and trans } for exactly 4 N
+run { refl and antisym and trans and total } for exactly 4 N
+run { all x: N | not (x in x >> ^r) } for exactly 3 N
+run { all x: N | not (x in x >> ^r) } for exactly 4 N

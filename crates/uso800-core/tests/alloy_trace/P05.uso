@@ -1,0 +1,5 @@
+// alloy: P05 let 束縛
+// expect: ok, violation
+sig A { r: set A }
+check { all x: A | let y = x.r | y = x.r } for 3
+check { all x: A | let y = x.r | y = x } for 3

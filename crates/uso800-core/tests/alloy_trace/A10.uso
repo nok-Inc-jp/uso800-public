@@ -1,0 +1,5 @@
+// alloy: A10 Skolem 化
+// expect: sat, violation
+sig A { r: set A }
+run { some x: A | some x.r } for 3
+check { all x: A | some x.r } for 3

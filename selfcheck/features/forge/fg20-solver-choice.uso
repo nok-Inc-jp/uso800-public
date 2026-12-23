@@ -1,0 +1,7 @@
+// 目的: Forge のソルバーの選択（SAT4J・MiniSat・Glucose など）に当たる uso800 の --solver batsat の意味を確かめます。
+// どのソルバーでも答えは同じはずなので、反例のある check と、反例のない check の両方を batsat で解きます。
+sig A { f: lone A }
+assert Lone { all a: A | lone a.f }
+assert Some { all a: A | some a.f }
+check Lone for 3
+check Some for 3

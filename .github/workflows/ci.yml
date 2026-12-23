@@ -1,0 +1,286 @@
+name: CI
+
+# GitHub Actions の利用枠を守るため、手動でだけ起動する（ユーザーの指示。Round 22）。
+# ふだんの関門は手元の scripts/check-all.sh（CI と同じ中身。Alloy・Quint・Lean も手元で動かす）。
+on:
+  workflow_dispatch:
+
+# トークンは読み取りだけ（OpenSSF Scorecard の Token-Permissions）。書き込みが要るジョブだけ、ジョブの中で足す
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: fmt
+        run: cargo fmt --all -- --check
+      - name: clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: test
+        run: cargo test --workspace
+      - name: 'check (metamorphic tests: rewrites that must not change the answers; full set, release build)'
+        run: USO800_META_REQUIRE_NODE=1 cargo test --release -p uso800-core --test metamorphic -- --nocapture
+      - name: build (CLI without mcp feature)
+        run: cargo build -p uso800-cli --no-default-features
+      - name: build (wasm)
+        run: cargo build -p uso800-wasm --target wasm32-unknown-unknown --release
+      - name: run (wasm self-test on node)
+        run: node scripts/wasm-selftest.mjs target/wasm32-unknown-unknown/release/uso800_wasm.wasm
+      - name: run (wasm API test on node, compared with the CLI's --json)
+        run: |
+          cargo build -p uso800-cli
+          node scripts/wasm-api-test.mjs target/wasm32-unknown-unknown/release/uso800_wasm.wasm target/debug/uso800
+      - name: check (web/index.html examples are in sync)
+        run: node scripts/sync-web-examples.mjs --check
+      - name: 'check (web diagram layout: no overlaps, deterministic, few crossings)'
+        run: node scripts/web-layout-test.mjs
+      - name: 'check (docs/traceability.html: rows, statuses, evidence files exist)'
+        run: node scripts/traceability-check.mjs
+      - name: 'check (random spec generator: type-checks, deterministic, seq and past operators are emitted)'
+        run: node scripts/alloy-gen-test.mjs target/debug/uso800 --count 40
+      - name: 'check (static counterexample subterms agree with the evaluator)'
+        run: node scripts/subterms-test.mjs target/debug/uso800 --count 40
+      - name: 'check (implementation example: the correct one conforms, a buggy one is caught)'
+        run: |
+          USO800=target/debug/uso800 sh examples/order-impl/ci.sh
+          USO800=target/debug/uso800 PARTIAL=1 sh examples/order-impl/ci.sh
+          if BUG=cancel-shipped USO800=target/debug/uso800 sh examples/order-impl/ci.sh; then
+            echo "間違えた版（cancel-shipped）のずれが見つかりませんでした"; exit 1
+          fi
+      - name: 'check (ITF: the implementation logs converted to ITF give the same verdicts)'
+        run: |
+          USO800=target/debug/uso800 sh scripts/itf-order-impl-test.sh
+          USO800=target/debug/uso800 BUG=cancel-shipped sh scripts/itf-order-impl-test.sh
+      - name: 'check (random simulation: every generated run conforms to the spec under trace)'
+        run: node scripts/simulate-test.mjs target/debug/uso800 --count 40
+      - name: 'check (selfcheck: uso800 checks uso800 — specs of its own design, plus model-based tests against the real implementation)'
+        run: USO800=target/debug/uso800 sh scripts/selfcheck.sh
+      - name: 'check (Quint ITF flow with hand-written ITF files; the real Quint runs in the `quint` job)'
+        run: |
+          mkdir -p target/quint-hand/good target/quint-hand/bad
+          cp examples/conformance/order-quint-run.itf.json target/quint-hand/good/
+          cp examples/conformance/order-quint-run-bad.itf.json target/quint-hand/bad/
+          QUINT_GOOD_DIR=target/quint-hand/good QUINT_BAD_DIR=target/quint-hand/bad USO800=target/debug/uso800 sh scripts/quint-itf-test.sh
+
+  # ブラウザ版（web/index.html）を実際のブラウザ（Playwright の Chromium）で確かめる。
+  # 例の実行・図とトレース・Web Worker で重い仕様の実行中も画面が反応すること・止めるボタン・暗い表示・スマホ幅（scripts/web-e2e.cjs）。
+  web-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: build (web/uso800.wasm)
+        run: scripts/build-web.sh
+      # 版はロックファイル（.github/ci-deps/playwright/package-lock.json）とハッシュで固定する（Scorecard の Pinned-Dependencies）
+      - name: install Playwright (Chromium only)
+        run: |
+          npm ci --prefix .github/ci-deps/playwright --no-audit --no-fund
+          .github/ci-deps/playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: run (browser test)
+        run: NODE_PATH="$GITHUB_WORKSPACE/.github/ci-deps/playwright/node_modules" node scripts/web-e2e.cjs target/web-shots
+      - name: スクリーンショットを残す
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-e2e-screenshots
+          path: target/web-shots/*.png
+          if-no-files-found: ignore
+
+  # CaDiCaL（feature `cadical`。C++ のコンパイラが要る）。BatSat との差分テスト（crates/uso800-core/tests/solver_diff.rs）を含む。
+  # Lean がない環境なので、証明書のテスト（次の certificate ジョブ）は飛ばされる。
+  cadical:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+        with:
+          toolchain: stable
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: clippy (feature cadical)
+        run: cargo clippy --workspace --all-targets --features uso800-cli/cadical,uso800-core/cadical,uso800-sat/cadical -- -D warnings
+      - name: test (feature cadical; BatSat と CaDiCaL の差分テストを含む)
+        run: cargo test --workspace --features uso800-cli/cadical,uso800-core/cadical,uso800-sat/cadical
+
+  # 「反例なし」の証明書（docs/spec/certificate.md）。CaDiCaL の LRAT を Lean の検査器（lean/certcheck）で確かめる。
+  certificate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: install elan
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/elan-init.sh" https://raw.githubusercontent.com/leanprover/elan/36ddaff586712bd1b667caf5ee2a55137eb5a89a/elan-init.sh   # v4.5.0
+          echo "a620ff1641616222c8d37c54845492004bb84d6877cdbc944dd65c1aa685bf53  $RUNNER_TEMP/elan-init.sh" | sha256sum -c -
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: lake build (lean/certcheck)
+        working-directory: lean/certcheck
+        run: lake build
+      - name: 証明書のテスト（題材の UNSAT をすべて証明書つきで解いて検査器が受理すること・感度の確認）
+        run: USO800_LEAN=1 cargo test -p uso800-cli --features cadical --test certify -- --nocapture
+      - name: "変換の検算のテスト（回路から Lean が CNF を作り直して一致すること・回路や CNF を 1 か所変えると不一致になること）"
+        run: USO800_LEAN=1 cargo test -p uso800-cli --features cadical --test certify_translation -- --nocapture
+      - name: "カーネルだけで確かめる検査のテスト（--certify=kernel・壊した証明の拒否・公理の確認）"
+        run: USO800_LEAN=1 cargo test -p uso800-cli --features cadical --test certify_kernel -- --nocapture
+
+  # Lean 4 との組み合わせ（docs/spec/lean4.md）。elan は lean/lean-toolchain の版を取ってくる。
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: install elan
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/elan-init.sh" https://raw.githubusercontent.com/leanprover/elan/36ddaff586712bd1b667caf5ee2a55137eb5a89a/elan-init.sh   # v4.5.0
+          echo "a620ff1641616222c8d37c54845492004bb84d6877cdbc944dd65c1aa685bf53  $RUNNER_TEMP/elan-init.sh" | sha256sum -c -
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: lake build (lean/)
+        working-directory: lean
+        run: lake build
+      - name: lean/Examples are up to date (regenerate and diff)
+        run: |
+          cargo build -p uso800-cli
+          target/debug/uso800 lean examples/perm.uso --module Examples.Perm --out lean --plain
+          target/debug/uso800 lean examples/order.uso --module Examples.Order --out lean --plain
+          git diff --exit-code -- lean/Examples
+      - name: "#uso800 and TransGen lemmas (integration)"
+        run: |
+          cargo build -p uso800-cli
+          USO800_LEAN=1 cargo test -p uso800-lean --release --test lean_command -- --nocapture
+      - name: differential test (uso800 evaluator vs Lean decide)
+        run: USO800_LEAN=1 cargo test -p uso800-lean --release -- --nocapture
+
+  # Quint の実物の ITF（`quint run --mbt --out-itf`）を `uso800 trace --itf` に通す（docs/spec/conformance.md の 12.9）。
+  # examples/conformance/order.qnt のトレースはすべて仕様（examples/order.uso）どおり、
+  # order-cancel-shipped.qnt（出荷済みもキャンセルできる）のトレースからはずれが見つかること。
+  quint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      # 版はロックファイル（.github/ci-deps/quint/package-lock.json）とハッシュで固定する（Scorecard の Pinned-Dependencies）。
+      # Quint が使う tar と adm-zip は、既知の脆弱性のない版に差し替えている（package.json の overrides。tar 8 は node 22 以上が要る）。
+      # tar 8 は使い方が変わったので、Quint が Apalache を自分で取ってくる `quint verify` は動かない（このジョブは `quint run` だけを使う）
+      - name: install Quint (pinned)
+        run: |
+          npm ci --prefix .github/ci-deps/quint --no-audit --no-fund
+          echo "$GITHUB_WORKSPACE/.github/ci-deps/quint/node_modules/.bin" >> "$GITHUB_PATH"
+      # Quint 0.31.0 は `quint run` のたびに Rust の評価器（evaluator/v0.5.0）を GitHub の API から認証なしで取りに行き、
+      # 共有の IP の回数制限に当たると落ちる。~/.quint に置いてあれば取りに行かないので、キャッシュし、なければ認証つきで先に置く
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.quint
+          key: quint-0.31.0-evaluator-v0.5.0-linux-x64
+      - name: 'Quint の Rust の評価器を先に置く（認証つき）'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          d="$HOME/.quint/rust-evaluator-v0.5.0"
+          if [ ! -x "$d/quint_evaluator" ]; then
+            mkdir -p "$d"
+            gh release download evaluator/v0.5.0 -R informalsystems/quint \
+              -p 'quint_evaluator-x86_64-unknown-linux-gnu.tar.gz' -D "$d"
+            tar -xzf "$d/quint_evaluator-x86_64-unknown-linux-gnu.tar.gz" -C "$d"
+            rm "$d/quint_evaluator-x86_64-unknown-linux-gnu.tar.gz"
+            if [ ! -f "$d/quint_evaluator" ]; then
+              mv "$(find "$d" -type f -name quint_evaluator | head -1)" "$d/quint_evaluator"
+            fi
+            chmod +x "$d/quint_evaluator"
+          fi
+          ls -l "$d"
+      - name: build uso800
+        run: cargo build -p uso800-cli
+      - name: Quint のトレースを uso800 trace --itf に通す
+        run: USO800=target/debug/uso800 sh scripts/quint-itf-test.sh
+      - name: トレースを残す
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quint-itf-traces
+          path: target/quint-itf
+          if-no-files-found: ignore
+
+  # Alloy 6.2.0 本体と同じ仕様を解いて、コマンドごとの答えを突き合わせる差分テスト（scripts/alloy-diff.mjs）。
+  # jar はリポジトリに入れず、Maven Central から取得して sha1 を確かめる（スクリプトがやる）。
+  alloy-diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: target/alloy-diff/org.alloytools.alloy.dist-6.2.0.jar
+          key: alloy-jar-6.2.0
+      - name: Alloy との差分テスト（既存の仕様すべて + ランダムな構造・時相の仕様 各 60 + 解の数 40）
+        run: |
+          node scripts/alloy-diff.mjs existing random temporal fair --count 60 --seed 1
+          node scripts/alloy-diff.mjs counts --count 40 --seed 1 --no-build --report target/alloy-diff/report-counts.json
+      - name: レポートを残す
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: alloy-diff-report
+          path: target/alloy-diff/report*.json
+          if-no-files-found: ignore
+
+  # 翻訳・CNF 変換の最適化の前後の差分テスト（scripts/translate-diff.mjs）。PR の土台（base）の uso800 と PR の uso800 で、
+  # 全題材のすべてのコマンドの結果 JSON（時間を除く）が一致することを確かめる。答えを変えるはずの PR では失敗するので、
+  # ブランチ名が `perf` で始まる PR だけで回す。
+  translate-diff:
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: build uso800 (PR)
+        run: cargo build --release -p uso800-cli
+      - name: build uso800 (base)
+        run: |
+          git worktree add ../uso800-base "origin/${{ github.base_ref }}"
+          cargo build --release -p uso800-cli --manifest-path ../uso800-base/Cargo.toml --target-dir ../uso800-base/target
+      - name: 前後の差分テスト
+        run: node scripts/translate-diff.mjs --base ../uso800-base/target/release/uso800 --jobs 2

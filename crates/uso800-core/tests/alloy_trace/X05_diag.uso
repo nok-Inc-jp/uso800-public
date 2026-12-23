@@ -1,0 +1,5 @@
+// alloy: X05 分かりやすいエラー（取り違えを E0301 で説明）
+// expect: -
+// expect-diag: E0301
+sig A { r: set A }
+check { some A and A } for 3

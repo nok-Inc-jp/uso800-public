@@ -1,0 +1,127 @@
+{
+ "description": "上のログで、warehouse の ship が payments の pay より前だったと記録されたもの（after を逆向きにした）。どう並べても仕様に合わない",
+ "sigs": {
+  "Order": [
+   "o1",
+   "o2"
+  ],
+  "Item": [
+   "i1"
+  ]
+ },
+ "static": {
+  "items": [
+   [
+    "o1",
+    "i1"
+   ],
+   [
+    "o2",
+    "i1"
+   ]
+  ]
+ },
+ "init": {
+  "status": [
+   [
+    "o1",
+    "Unpaid"
+   ],
+   [
+    "o2",
+    "Unpaid"
+   ]
+  ],
+  "refunded": []
+ },
+ "nodes": {
+  "payments": [
+   {
+    "name": "pay",
+    "args": {
+     "o": "o1"
+    },
+    "state": {
+     "status": [
+      [
+       "o1",
+       "Paid"
+      ],
+      [
+       "o2",
+       "Unpaid"
+      ]
+     ],
+     "refunded": []
+    },
+    "after": [
+     "warehouse#1"
+    ]
+   },
+   {
+    "name": "cancel",
+    "args": {
+     "o": "o2"
+    },
+    "state": {
+     "status": [
+      [
+       "o1",
+       "Shipped"
+      ],
+      [
+       "o2",
+       "Cancelled"
+      ]
+     ],
+     "refunded": []
+    }
+   },
+   {
+    "name": "refund",
+    "args": {
+     "o": "o2"
+    },
+    "state": {
+     "status": [
+      [
+       "o1",
+       "Shipped"
+      ],
+      [
+       "o2",
+       "Cancelled"
+      ]
+     ],
+     "refunded": [
+      [
+       "o2",
+       "o2"
+      ]
+     ]
+    }
+   }
+  ],
+  "warehouse": [
+   {
+    "name": "ship",
+    "args": {
+     "o": "o1"
+    },
+    "state": {
+     "status": [
+      [
+       "o1",
+       "Shipped"
+      ],
+      [
+       "o2",
+       "Unpaid"
+      ]
+     ],
+     "refunded": []
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,11 @@
+// 時相の仕様で、文字列を持つ var フィールド
+// expect: sat, ok, violation
+sig User { var name: lone String }
+init { no User.name }
+action setName[u: User] {
+  no u.name
+  u.name' = "bob"
+}
+run { eventually some User.name } for 2 User, 3 steps
+check { always (all u: User | u.name in "bob") } for 2 User, 4 steps
+check { always no User.name } for 2 User, 4 steps

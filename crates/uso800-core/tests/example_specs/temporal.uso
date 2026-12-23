@@ -1,0 +1,40 @@
+// example: 時相の仕様では、状態 0 だけを調べる（構造・invariant・init・本体）
+// expect-examples: pass, fail, fail, pass, pass
+// core not_init: init
+// core bad_invariant: invariant AtMostOne
+abstract sig Status {}
+one sig Unpaid, Paid, Shipped extends Status {}
+sig Order { var status: one Status }
+init { all o: Order | o.status = Unpaid }
+invariant AtMostOne { lone Order }
+action pay[o: Order] {
+  o.status = Unpaid
+  o.status' = Paid
+}
+
+example start is { all o: Order | o.status = Unpaid } for {
+  Order = `O0
+  status = `O0 -> Unpaid
+}
+
+// init に反する（状態 0 で Paid）
+example not_init is { some Order } for {
+  Order = `O0
+  status = `O0 -> Paid
+}
+
+// invariant に反する（注文は高々 1 つ。init は満たしている）
+example bad_invariant is { some Order } for {
+  Order = `O0 + `O1
+  status = `O0 -> Unpaid + `O1 -> Unpaid
+}
+
+// 代入しなければ init を満たす解を探す
+example free is { some Order } for {
+  Order = `O0
+}
+
+// 時相の演算子は、状態 0 がずっと続く世界で読む
+example always_unpaid is { always all o: Order | o.status = Unpaid } for {
+  Order = `O0
+}

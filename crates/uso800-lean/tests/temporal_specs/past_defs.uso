@@ -1,0 +1,27 @@
+// Round 20: 過去の演算子を使う仕様で、述語・invariant・操作の中にも時相の演算子（過去・未来）がある。
+// 時相の演算子を含む述語の呼び出しは、本体を呼び出しの場所で展開する（引数つき・入れ子の呼び出し・述語の中の `always` など）。
+// 本体に時相の演算子がある invariant・操作は、`facts` の `always` の中で展開して並べる。
+one sig Flag {}
+sig Order { var paid: set Flag, var shipped: set Flag }
+pred wasPaid[o: Order] { once (some o.paid) }
+pred shippedAfterPaid[o: Order] { some o.shipped and wasPaid[o] }
+pred cleanHistory[o: Order] { historically (some o.shipped implies wasPaid[o]) }
+pred willShip[o: Order] { eventually (some o.shipped) }
+pred shipsNext[o: Order] { no o.shipped and after (some o.shipped) }
+init { no paid  no shipped }
+action pay[o: Order] { no o.paid  o.paid' = Flag }
+action ship[o: Order] { wasPaid[o]  no o.shipped  o.shipped' = Flag }
+// 本体に時相の演算子がある invariant
+invariant ShippedWerePaid { all o: Order | some o.shipped implies once (some o.paid) }
+assert A1 { always (all o: Order | shippedAfterPaid[o] implies wasPaid[o]) }
+assert A2 { always (all o: Order | cleanHistory[o]) }
+assert A3 { always (all o: Order | shipsNext[o] implies willShip[o]) }
+assert A4 { always (all o: Order | willShip[o] implies once (no o.shipped)) }
+assert Wrong { always (all o: Order | wasPaid[o] implies some o.shipped) }
+check A1 for 2 Order, 5 steps
+check A2 for 2 Order, 5 steps
+check A3 for 2 Order, 5 steps
+check A4 for 2 Order, 5 steps
+check Wrong for 2 Order, 5 steps
+run { eventually (some o: Order | shippedAfterPaid[o]) } for 2 Order, 5 steps
+run { eventually (some o: Order | shipsNext[o] and wasPaid[o]) } for 2 Order, 5 steps

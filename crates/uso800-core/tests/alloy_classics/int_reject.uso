@@ -1,0 +1,19 @@
+// expect: ok, unsat, unsat, unsat, unsat, ok, ok, unsat, sat, ok, ok, sat
+// known: 桁あふれを「その解は満たさない」とする既定（Alloy の「桁あふれを防ぐ（Prevent overflows）」と同じ立場。桁あふれした式は、肯定でも否定でも偽）。範囲は 2 の補数で 4 ビットなら -8 〜 7
+// known: x+1 > x は、桁あふれしない x ではいつも成り立つので、反例はない（0 番）。x+1 < x になる x は桁あふれするものだけなので unsat（1 番）
+// known: 0 - x = x となる 0 でない x は -8 だけで、-(-8) = 8 は桁あふれするので unsat（2 番）。4 * 4 = 16 は桁あふれして unsat（3 番）、その否定も偽で unsat（4 番）
+// known: 3 * 2 = 6 は範囲内（5 番、ok）。除算は 0 方向への切り捨て（-7 / 2 = -3、-7 rem 2 = -1。6 番）。-8 / -1 = 8 は桁あふれして unsat（7 番）
+// known: 5 ビットなら 15 も 7 より大きい値も表せる（8・11 番、sat）。Int の原子は 4 ビットで 16 個（9 番）、5 ビットで 32 個（10 番）
+sig A {}
+check { all x: Int | plus[x, 1] > x } for 4 bits
+run { some x: Int | plus[x, 1] < x } for 4 bits
+run { one x: Int | x != 0 and minus[0, x] = x } for 4 bits
+run { mul[4, 4] = 0 } for 4 bits
+run { not (mul[4, 4] = 0) } for 4 bits
+check { mul[3, 2] = 6 } for 4 bits
+check { div[-7, 2] = -3 and rem[-7, 2] = -1 } for 4 bits
+run { div[-8, -1] = -8 } for 4 bits
+run { some x: Int | x = 15 } for 5 bits
+check { #Int = 16 } for 4 bits
+check { #Int = 32 } for 5 bits
+run { some x: Int | x > 7 } for 5 bits

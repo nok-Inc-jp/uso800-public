@@ -1,0 +1,14 @@
+// EL-14（Electrum E06 公平性）の証拠 2/3: 強い公平性（`strong fair action`）。
+// 確かめる意味: 強い公平性は「何度でも実行できるなら何度でも実行される」。点滅する扉でも、強い公平性ならいつか開く。
+// （blink は弱い公平性で動き続けるので、扉は点滅する。open は強い公平性なので、点灯が何度もあるなら何度でも実行される）
+// 成り立つべき: 強い公平性の下では Opens（反例なし）。成り立たないべき: NeverOpens（開く実行はあるので反例が出る）。
+
+one sig D { var lit: lone D, var opened: lone D }
+init { no D.lit and no D.opened }
+fair action blink[d: D] { (some d.lit) iff (no d.lit') }
+strong fair action open[d: D] { some d.lit and no d.opened and d.opened' = d }
+
+assert Opens { eventually (some D.opened) }
+assert NeverOpens { always (no D.opened) }
+check Opens for 1 D, 8 steps
+check NeverOpens for 1 D, 8 steps

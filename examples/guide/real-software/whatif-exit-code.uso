@@ -1,0 +1,18 @@
+// 手引きの 2.2: 「もし」の設定の対。同じ仕様を、実物の設定と「もし」の設定で回して、反例の出る・出ないを並べる
+// 実物: keepExit = 0（スクリプトが最後に必ず exit 0 で終わる）。もし: keepExit = 1（失敗した段の終了コードを保つ）
+// 使い方: uso800 check examples/guide/real-software/whatif-exit-code.uso --all --plain --inst-from whatif-exit-code-real.json
+//        uso800 check examples/guide/real-software/whatif-exit-code.uso --all --plain --inst-from whatif-exit-code-fixed.json
+
+sig Cfg  { keepExit: one Int }       // 0/1 の欄（スクリプトの書き方の違い）
+sig Step { code: one Int }           // 失敗した段の終了コード
+
+fun finalCode[c: Cfg, s: Step]: Int {
+  c.keepExit = 1 => s.code else 0
+}
+
+// 約束: 段が失敗したら、全体の終了コードも 0 でない
+assert FailureIsReported {
+  all c: Cfg, s: Step | s.code != 0 implies finalCode[c, s] != 0
+}
+
+check FailureIsReported for 2 Cfg, 2 Step, 4 bits

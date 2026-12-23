@@ -1,0 +1,10 @@
+// bugs.md B18 の回帰: `all x: B | P iff Q` は、Lean では `∀ x ∈ m.univ, B x → (P ↔ Q)` と書く。
+// 括弧がないと `(B x → P) ↔ Q` と読まれ、B の外の原子で食い違う（`decide` が facts を偽と言う）。
+// ランダム生成（alloy-gen の構造・種 230128）を縮めたもの。
+sig A {}
+sig B {}
+sig C {}
+invariant { all v0: B | (some C) iff (some (B -> C)) }
+assert Never { some B }
+check Never for 2
+run { some A and some B } for 2

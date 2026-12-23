@@ -1,0 +1,16 @@
+// expect: ok, violated:16, violation, undecided
+// 4 ビットのカウンタ。0000 から 1111 まで 15 回の操作が要るので、状態は 16 個（steps 10 では見逃す）。
+// 4 つ目の check は k の上限を 5 にして、決着がつかないことを見る（`// max-k: 3=5` はコマンド 3 番だけ）。
+// max-k: 3=5
+enum Bit { O, I }
+one sig C { var b0: one Bit, var b1: one Bit, var b2: one Bit, var b3: one Bit }
+init { C.b0 = O  C.b1 = O  C.b2 = O  C.b3 = O }
+action inc0[c: C] { c.b0 = O  c.b0' = I }
+action inc1[c: C] { c.b0 = I  c.b1 = O  c.b0' = O  c.b1' = I }
+action inc2[c: C] { c.b0 = I  c.b1 = I  c.b2 = O  c.b0' = O  c.b1' = O  c.b2' = I }
+action inc3[c: C] { c.b0 = I  c.b1 = I  c.b2 = I  c.b3 = O  c.b0' = O  c.b1' = O  c.b2' = O  c.b3' = I }
+assert Never15 { always not (C.b0 = I and C.b1 = I and C.b2 = I and C.b3 = I) }
+check Never15 for 1 C, 10 steps
+check Never15 for 1 C, unbounded steps
+check Never15 for 1 C, 16 steps
+check Never15 for 1 C, unbounded steps

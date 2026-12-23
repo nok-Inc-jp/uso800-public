@@ -1,0 +1,15 @@
+// 入れ子の継承と one sig の子
+// expect: ok, ok, sat, unsat, ok, unsat, sat
+abstract sig Person {}
+sig Student extends Person {}
+sig Grad extends Student {}
+one sig Teacher extends Person {}
+sig Room { owner: one Person }
+
+check { Grad in Student } for 3
+check { no Teacher & Student } for 3
+run { some Grad and some Teacher } for 3
+run { some Grad and some Student - Grad and some Teacher } for 2
+check { Person = Student + Teacher } for 3
+run { some Room and no Person } for 3
+run { some r: Room | r.owner in Grad } for 3

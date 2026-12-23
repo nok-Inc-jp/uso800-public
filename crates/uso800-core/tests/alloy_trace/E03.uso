@@ -1,0 +1,7 @@
+// alloy: E03 転置
+// expect: violation, ok, ok, ok
+sig A { r: set A }
+check { ~r = r } for 3
+check { all x, y: A | (x -> y in r) iff (y -> x in ~r) } for 3
+check { ~~r = r } for 3
+check { no r - ~~r } for 3

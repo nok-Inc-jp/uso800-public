@@ -1,0 +1,21 @@
+// 帰納法の骨組みの題材: 相互排除。`always P` の形の表明（Mutex）。範囲内で帰納的
+enum Mode { Idle, Crit }
+sig Proc { var mode: one Mode }
+
+init { all p: Proc | p.mode = Idle }
+
+action enter[p: Proc] {
+  p.mode = Idle
+  no q: Proc | q.mode = Crit
+  p.mode' = Crit
+}
+
+action leave[p: Proc] {
+  p.mode = Crit
+  p.mode' = Idle
+}
+
+assert Mutex { always (all p, q: Proc | (p.mode = Crit and q.mode = Crit) implies p = q) }
+
+check Mutex for 3 Proc, 6 steps
+check inductive Mutex for 3 Proc

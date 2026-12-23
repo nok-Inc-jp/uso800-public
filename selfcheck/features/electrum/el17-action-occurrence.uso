@@ -1,0 +1,32 @@
+// EL-17（Electrum E07 の発生の参照）の証拠。uso800 では操作の名前 + `[引数]` を式の位置に書く（grammar 21 章）。
+// 確かめる意味: `ship[o]` は「位置 i から次への遷移が ship の本体とフレームを満たす」。`once pay[o]` で過去に起きたことも書ける。
+// 成り立つべき: 出荷は支払いのあとだけ（ship[o] implies once pay[o]）、厳密に前（before once）、支払いの次に出荷（immediate は偽）。
+// 成り立たないべき: 支払いなしの出荷（ship[o] and not once pay[o]）は起きない、pay[o] implies after ship[o] は破れる。
+
+enum Status { Unpaid, Paid, Shipped }
+sig Order { var status: one Status }
+init { all o: Order | o.status = Unpaid }
+action pay[o: Order]  { o.status = Unpaid  o.status' = Paid }
+action ship[o: Order] { o.status = Paid    o.status' = Shipped }
+
+assert PaidFirst  { always (all o: Order | ship[o] implies once pay[o]) }
+assert Strict     { always (all o: Order | ship[o] implies before once pay[o]) }
+assert Immediate  { always (all o: Order | pay[o] implies after ship[o]) }
+assert NeverShip  { always (all o: Order | not ship[o]) }
+check PaidFirst for 2 Order, 6 steps
+check Strict for 2 Order, 6 steps
+check Immediate for 2 Order, 6 steps
+check NeverShip for 2 Order, 6 steps
+
+test expect {
+  ShipNeedsPay: { eventually (some o: Order | ship[o] and not once pay[o]) } for 2 Order, 6 steps is unsat
+  ShipWithPay: { eventually (some o: Order | ship[o] and once pay[o]) } for 2 Order, 6 steps is sat
+  // 発生は引数の値で決まる: 別の注文の支払いでは出荷できない
+  OtherOrderPay: { eventually (some disj o, p: Order | ship[o] and (not once pay[o]) and once pay[p]) } for 2 Order, 6 steps is unsat
+  // 同じ遷移で pay と ship は両方起きない（1 歩 1 action）
+  NoDoubleOccurrence: { eventually (some o: Order | pay[o] and ship[o]) } for 2 Order, 6 steps is unsat
+  // 発生は状態の差と対応する: pay[o] の遷移で status が Paid になる
+  PayChangesStatus: { always (all o: Order | pay[o] implies o.status' = Paid) } for 2 Order, 6 steps is theorem
+  // 操作の発生がなくても stutter はある（どの操作も起きない遷移）
+  IdleStep: { eventually (all o: Order | not pay[o] and not ship[o]) } for 2 Order, 6 steps is sat
+}

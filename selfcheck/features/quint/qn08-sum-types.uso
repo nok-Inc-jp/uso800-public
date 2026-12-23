@@ -1,0 +1,15 @@
+// QN-08: 和型。payload のない和型は enum、payload のある和型は abstract sig と extends で表します（match 式はありません）。
+enum Color { Red, Green, Blue }
+abstract sig Shape {}
+sig Circle extends Shape { r: Int }
+sig Rect extends Shape { w: Int, h: Int }
+
+test expect {
+  variantsDistinct: { Red != Green and Green != Blue and Red != Blue } is theorem
+  exhaustive: { Color = Red + Green + Blue } is theorem
+  // 場合分け: どの Shape も Circle か Rect のどちらか一方
+  shapeCases: { all s: Shape | (s in Circle) or (s in Rect) } for 3 is theorem
+  shapeExclusive: { some s: Shape | s in Circle and s in Rect } for 3 is unsat
+  // 成り立ってはいけない: 色が 4 つ目の値をもつ
+  fourthColor: { some c: Color | not (c in Red + Green + Blue) } is unsat
+}

@@ -1,0 +1,15 @@
+// alloy: S04 部分集合シグネチャ
+// expect: ok, violation, sat, sat, violation, ok, ok
+// `sig B in A + C`: B の原子は A か C の原子。ほかの sig（D・E）と互いに素でなくてよい（`extends` の子と違う）
+sig A {}
+sig C {}
+sig B in A + C {}
+sig D in A {}
+sig E in A {}
+check { B in A + C } for 3
+check { no B } for 3
+run { some B and some (A - B) } for 3
+run { some (D & E) } for 3
+check { no (D & E) } for 3
+check { D + E in A } for 3
+check { all b: B | b in A or b in C } for 3

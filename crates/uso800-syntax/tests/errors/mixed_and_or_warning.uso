@@ -1,0 +1,2 @@
+// expect: E0203
+pred P { a or b and c }

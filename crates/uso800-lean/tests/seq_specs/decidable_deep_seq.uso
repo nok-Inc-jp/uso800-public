@@ -1,0 +1,15 @@
+// Round 23（bugs.md B8）の回帰: 量化子（one・all の入れ子）と列の操作（delete・setAt・first）を重ねた述語の `Decidable` が、
+// `synthInstance.maxSize 4096` では打ち切られて見つからなかった（Lean が failed to synthesize instance Decidable で落ちる）。
+// ランダム生成（alloy-gen の構造・種 230261）を縮めたもの。
+option overflow = wrap
+abstract sig A {}
+sig A1 extends A {
+  f0: set A
+}
+lone sig B {}
+sig C {
+  s0: seq B
+}
+pred q0[p0: A] { (one v0: ((some ~(B -> p0.f0)) => p0.f0 else p0.f0) | (all v1, v2: A | (all v3: C | ((some v3.s0) and (first[setAt[delete[v3.s0, 0], 0, (v2.f0 >> (v2.f0 -> B))]] != B))))) }
+check { all a: A | q0[a] } for 3, 4 bits, 1 seq
+run { some a: A | q0[a] } for 3, 4 bits, 1 seq

@@ -1,0 +1,18 @@
+// alloy: C06 期待値（test expect と example。example は代入した解が満たすかを調べる）
+// expect: sat
+// expect-tests: pass, pass, pass, fail
+// expect-examples: pass, fail, fail
+sig A {}
+run { some A } for 1
+test expect {
+  t1: { some A } for 3 is sat
+  t2: { some A and no A } for 3 is unsat
+  t3: { lone A } for 1 is theorem
+  t4: { lone A } for 2 is theorem
+}
+// 代入した解（A が 1 つ）が本体を満たす
+example e1 is { some A } for { A = `A0 }
+// 本体を満たさない
+example e2 is { no A } for { A = `A0 }
+// 代入と本体が食い違う（A は 2 つだと代入したのに、本体は高々 1 つ）
+example e3 is { lone A } for { A = `A0 + `A1 }

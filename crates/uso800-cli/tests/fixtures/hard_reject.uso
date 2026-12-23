@@ -1,0 +1,10 @@
+// testgen の時間の上限（--timeout）のテスト用。accept はすぐ見つかるが、reject の 1 つは解けない。
+// 鳩の巣（P を H に重ならないように入れる）: `Small` だけを破る reject は「H より多い P を、重ならずに入れる」で、
+// 充足不能。対称性の除去を切ると、CDCL のソルバーには指数的に重い（鳩の巣の原理）。翻訳は軽い。
+// ほかの reject（`Inj` だけを破る）と accept は、すぐ見つかる。時間に頼らず、問題の難しさで
+// 「途中で時間切れ」を作る（--scope 12 --bits 5 で使う。bits は既定の 4 では #P が収まらない）
+option symmetry = off
+sig H {}
+sig P { h: one H }
+invariant Inj { all disj p, q: P | p.h != q.h }
+invariant Small { #P <= #H }

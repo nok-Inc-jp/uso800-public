@@ -1,0 +1,7 @@
+// alloy: I01 Int とビット幅
+// expect: ok, ok, sat, unsat
+sig A {}
+check { #A <= 3 } for 3 but 3 bits
+check { 3 > 2 } for 4 bits
+run { #A = 7 } for 8 but 4 bits      // 4 ビットは -8..7
+run { #A = 8 } for 8 but 4 bits

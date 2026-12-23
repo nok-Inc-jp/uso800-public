@@ -1,0 +1,54 @@
+// 権限の仕様（構造の検証）
+// ユーザーはロールを持ち、ロールは権限を与える。
+
+sig Perm {}
+
+sig Role {
+  grants: set Perm,
+  parent: lone Role,           // 親ロールの権限を受け継ぐ
+}
+
+abstract sig User {
+  roles: set Role,
+}
+sig Staff extends User {}
+one sig Admin extends User {}
+
+enum Level { Public, Internal, Secret }
+
+sig Doc {
+  level: one Level,
+  readable: set Perm,          // この文書を読める権限
+}
+
+invariant NoRoleCycle {
+  no r: Role | r in r >> ^parent  // ロールの継承は循環しない
+}
+
+// ロールが持つ権限（親から受け継いだぶんも含む）
+fun effective[r: set Role]: set Perm { r >> *parent >> grants }
+
+fun perms[u: User]: set Perm { effective[u.roles] }
+
+pred canRead[u: User, d: Doc] { some perms[u] & d.readable }
+
+invariant AdminHasAll {
+  all p: Perm | p in perms[Admin]
+}
+
+invariant SecretNeedsPerm {
+  all d: Doc | d.level = Secret implies some d.readable
+}
+
+// 嘘かもしれない仕様: 「Staff は Secret の文書を読めない」
+assert StaffCannotReadSecret {
+  all s: Staff, d: Doc | d.level = Secret implies not canRead[s, d]
+}
+
+check StaffCannotReadSecret for 4, 3 bits
+run { some s: Staff, d: Doc | canRead[s, d] } for 3
+
+test expect {
+  adminReadsEverything: { all d: Doc | some d.readable implies canRead[Admin, d] } for 4 is theorem
+  cycleImpossible:      { some r: Role | r in r >> ^parent } for 4 is unsat
+}

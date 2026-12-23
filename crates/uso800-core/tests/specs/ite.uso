@@ -1,0 +1,8 @@
+// implies … else（論理式と関係の条件式）
+// expect: ok, ok, ok, sat
+sig E { f: lone E }
+
+check { all x: E | (some x.f implies some x.f else no x.f) } for 3
+check { all x: E | (some x.f implies x.f else none) = x.f } for 3
+check { all x: E | (no x.f implies no x.f else some x.f) } for 3
+run { some x: E | (no x.f implies some x else no x) } for 3

@@ -1,0 +1,194 @@
+// uso800 diff の承認の判定（要件は diff-approval.requirements.md）
+// 版: AI が作った版（docs/spec/selfcheck.md の 4.7）を、人が直した（structChanged・init の個数・risk の個数を assert にする直しを足した）。
+// 仕様書: docs/spec/requirements.md の 3 章と 8.4 節。実装: uso800-core の diff.rs（risk_of・diff_fair）
+// 宣言の種類は assert・invariant・init と、操作の公平性 fair（8.4 節に書かれているので入れた）
+
+// REQ-DAP-01 宣言の種類は 4 つ、変更は 3 つ、changed のときの分類は 5 つ
+enum Kind { KAssert, KInvariant, KInit, KFair }
+enum Change { Added, Removed, Changed }
+enum Class { Stronger, Weaker, Incomparable, Unclassified, SameInScope }
+enum Risk { AssertionRemoved, AssertionWeakened, AssertionUnclassified, AssumptionAdded, AssumptionStrengthened }
+enum Flag { No, Yes }
+enum Code { Zero, One }
+
+// 比べた結果の 1 項目。分類は changed のときだけ付く
+sig Item {
+  kind: one Kind,
+  change: one Change,
+  class: lone Class,
+  risk: set Risk,   // diff が項目に付ける risk（実装の DiffItem.risk。高々 1 つであることは assert で確かめる）
+}
+
+// REQ-DAP-02 分類は changed のときだけ付く。fair の changed は、強い・弱い・比べられないのどれか
+// （同じ意味の fair は unchanged で数えられ、項目にならない。分類できないこともない）
+invariant classOnlyWhenChanged {
+  // （`iff` を量化子の中に置くと、Lean への書き出しが括弧を落とす不具合があるので、2 つの `implies` にしている。docs/spec/selfcheck.md の 4.7）
+  all i: Item | (some i.class) implies i.change = Changed
+  all i: Item | i.change = Changed implies some i.class
+  all i: Item | i.kind = KFair and i.change = Changed implies i.class in Stronger + Weaker + Incomparable
+}
+
+// 表明（assert）か
+pred isAssert[i: Item] { i.kind = KAssert }
+
+// REQ-DAP-03〜07 項目の変更に risk が付く（risk_of・diff_fair の規則）
+pred risky[i: Item] {
+  // 表明: 削除・弱化（比べられないを含む）・分類できない変更
+  (isAssert[i] and (i.change = Removed
+      or (i.change = Changed and i.class in Weaker + Incomparable + Unclassified)))
+  or
+  // 仮定（invariant・init・fair）: 追加・強化（比べられない・分類できないを含む）
+  (not isAssert[i] and (i.change = Added
+      or (i.change = Changed and i.class in Stronger + Incomparable + Unclassified)))
+}
+
+// 付く risk の名前
+fun riskOf[i: Item]: set Risk {
+  { r: Risk |
+    (r = AssertionRemoved and isAssert[i] and i.change = Removed)
+    or (r = AssertionWeakened and isAssert[i] and i.change = Changed and i.class in Weaker + Incomparable)
+    or (r = AssertionUnclassified and isAssert[i] and i.change = Changed and i.class = Unclassified)
+    or (r = AssumptionAdded and not isAssert[i] and i.change = Added)
+    or (r = AssumptionStrengthened and not isAssert[i] and i.change = Changed
+        and i.class in Stronger + Incomparable + Unclassified) }
+}
+
+// 比較の全体。needs_approval と終了コード（0 = 承認が要る変更なし、1 = あり）
+one sig Report {
+  items: set Item,
+  needsApproval: one Flag,
+  exit: one Code,
+  structChanged: one Flag,   // sig・フィールド・述語・操作などの宣言も変わったか（変わると、強さを比べられない）
+}
+
+// 実装と同じ作り: 項目の risk は risk_of の表（riskOf）で決まり、needs_approval は「どれかの項目に risk がある」、終了コードは needs_approval に従う
+// （assert は risky という別の書き方で確かめるので、risk の欄と表のつなぎ目の誤りを見つけられる）
+invariant riskFromTable {
+  all i: Item | i.risk = riskOf[i]
+}
+invariant allItemsReported {
+  Item in Report.items
+}
+invariant summaryRule {
+  Report.needsApproval = Yes iff (some i: Report.items | some i.risk)
+  Report.exit = One iff Report.needsApproval = Yes
+}
+
+// REQ-DAP-11 宣言も変わっていれば、変わった項目（fair を除く）の強さは分類できない。宣言が変わっていなくても、検査が最後までできないときなどは分類できないことがある（突き合わせでは、宣言が変わったときだけを作る）
+invariant StructureRule {
+  all i: Item | (i.kind != KFair and i.change = Changed and Report.structChanged = Yes) implies i.class = Unclassified
+}
+// REQ-DAP-12 init は仕様に高々 1 つ（項目としても高々 1 つ）
+invariant InitOnce {
+  lone i: Item | i.kind = KInit
+}
+
+// ---- 要件の確かめ
+
+// REQ-DAP-08 needs_approval は、どれかの項目に risk が付くときだけ Yes
+assert ApprovalOnlyIfRisky {
+  Report.needsApproval = Yes implies some i: Report.items | risky[i]
+}
+// REQ-DAP-08 どれかの項目に risk が付けば、needs_approval は Yes（承認の見落としがない）
+assert RiskyNeedsApproval {
+  (some i: Report.items | risky[i]) implies Report.needsApproval = Yes
+}
+// REQ-DAP-09 終了コードは 0 か 1 で、1 になるのは承認が要るときだけ
+assert ExitFollowsApproval {
+  (Report.exit = One implies some i: Report.items | risky[i])
+  and ((no i: Report.items | risky[i]) implies Report.exit = Zero)
+  and ((some i: Report.items | risky[i]) implies Report.exit = One)
+}
+
+// REQ-DAP-03 表明の削除には、必ず assertion_removed が付く
+assert AssertRemovedFlagged {
+  all i: Item | isAssert[i] and i.change = Removed implies risky[i] and riskOf[i] = AssertionRemoved
+}
+// REQ-DAP-04 表明は、追加しても risk が付かない。強くなった・同じ意味でも付かない
+assert AssertSafeChanges {
+  all i: Item | isAssert[i] and (i.change = Added or (i.change = Changed and i.class in Stronger + SameInScope)) implies not risky[i]
+}
+// REQ-DAP-05 表明が弱くなった・比べられない・分類できないときは、承認が要る
+assert AssertWeakFlagged {
+  all i: Item | isAssert[i] and i.class = Weaker implies riskOf[i] = AssertionWeakened
+  all i: Item | isAssert[i] and i.class = Incomparable implies riskOf[i] = AssertionWeakened
+  all i: Item | isAssert[i] and i.class = Unclassified implies riskOf[i] = AssertionUnclassified
+}
+// REQ-DAP-06 仮定（invariant・init・fair）は、追加・強化・比べられない・分類できないときに承認が要る
+assert AssumptionFlagged {
+  all i: Item | not isAssert[i] and i.change = Added implies riskOf[i] = AssumptionAdded
+  all i: Item | not isAssert[i] and i.change = Changed and i.class in Stronger + Incomparable + Unclassified
+    implies riskOf[i] = AssumptionStrengthened
+}
+// REQ-DAP-07 仮定は、削除・弱化・同じ意味のとき risk が付かない（仮定を外すのは検証を厳しくする）
+assert AssumptionSafeChanges {
+  all i: Item | not isAssert[i] and (i.change = Removed or (i.change = Changed and i.class in Weaker + SameInScope)) implies not risky[i]
+}
+// REQ-DAP-10 risk は 1 項目に高々 1 つで、表明には assertion_*、仮定には assumption_* だけが付く
+assert RiskNamesMatchKind {
+  all i: Item | lone i.risk
+  all i: Item | isAssert[i] implies riskOf[i] in AssertionRemoved + AssertionWeakened + AssertionUnclassified
+  all i: Item | not isAssert[i] implies riskOf[i] in AssumptionAdded + AssumptionStrengthened
+  all i: Item | risky[i] implies some riskOf[i]
+  all i: Item | some riskOf[i] implies risky[i]
+}
+
+check ApprovalOnlyIfRisky for 4 Item
+check RiskyNeedsApproval for 4 Item
+check ExitFollowsApproval for 4 Item
+check AssertRemovedFlagged for 4 Item
+check AssertSafeChanges for 4 Item
+check AssertWeakFlagged for 4 Item
+check AssumptionFlagged for 4 Item
+check AssumptionSafeChanges for 4 Item
+check RiskNamesMatchKind for 4 Item
+
+// 満たす例
+run ApprovalNeeded { Report.needsApproval = Yes } for 3 Item
+run NoApproval { Report.needsApproval = No and some Report.items } for 3 Item
+
+test expect {
+  // REQ-DAP-01 4 種類の宣言それぞれの項目が作れる
+  kindAssert:     { some i: Item | i.kind = KAssert } for 1 Item is sat
+  kindInvariant:  { some i: Item | i.kind = KInvariant } for 1 Item is sat
+  kindInit:       { some i: Item | i.kind = KInit } for 1 Item is sat
+  kindFair:       { some i: Item | i.kind = KFair } for 1 Item is sat
+  // REQ-DAP-02 changed でないのに分類がある・changed なのに分類がないのは作れない
+  classOnAdded:   { some i: Item | i.change = Added and some i.class } for 3 Item is unsat
+  noClassChanged: { some i: Item | i.change = Changed and no i.class } for 3 Item is unsat
+  fairUnclassified: { some i: Item | i.kind = KFair and i.class = Unclassified } for 3 Item is unsat
+  // REQ-DAP-03 表明の削除は承認が要り、終了コードは 1
+  removeAssert:   { some i: Report.items | isAssert[i] and i.change = Removed and Report.exit = One } for 3 Item is sat
+  removeAssertZero: { some i: Report.items | isAssert[i] and i.change = Removed and Report.exit = Zero } for 3 Item is unsat
+  // REQ-DAP-04 表明の追加・強化だけなら、終了コードは 0
+  addAssertOnly:  { some Report.items and all i: Report.items | isAssert[i] and (i.change = Added or (i.change = Changed and i.class in Stronger + SameInScope)) and Report.exit = Zero } for 3 Item is sat
+  addAssertOne:   { some Report.items and all i: Report.items | isAssert[i] and (i.change = Added or (i.change = Changed and i.class in Stronger + SameInScope)) and Report.exit = One } for 3 Item is unsat
+  // REQ-DAP-05 表明が分類できないときは承認が要る
+  weakAssert:     { some i: Report.items | isAssert[i] and i.class = Weaker and Report.exit = Zero } for 3 Item is unsat
+  incomparableAssert: { some i: Report.items | isAssert[i] and i.class = Incomparable and Report.exit = Zero } for 3 Item is unsat
+  sameFair:       { some i: Item | i.kind = KFair and i.class = SameInScope } for 3 Item is unsat
+  unclassAssert:  { some i: Report.items | isAssert[i] and i.class = Unclassified and Report.exit = Zero } for 3 Item is unsat
+  // REQ-DAP-06 invariant・init・fair の追加は承認が要る
+  addInit:        { some i: Report.items | i.kind = KInit and i.change = Added and Report.exit = One } for 3 Item is sat
+  addInvariantZero: { some i: Report.items | i.kind = KInvariant and i.change = Added and Report.exit = Zero } for 3 Item is unsat
+  addFairZero:    { some i: Report.items | i.kind = KFair and i.change = Added and Report.exit = Zero } for 3 Item is unsat
+  // REQ-DAP-07 仮定を外す・弱める・同じ意味への変更だけなら、終了コードは 0
+  removeInvariant: { some Report.items and all i: Report.items | not isAssert[i] and (i.change = Removed or (i.change = Changed and i.class in Weaker + SameInScope)) and Report.exit = Zero } for 3 Item is sat
+  removeInvariantOne: { some Report.items and all i: Report.items | not isAssert[i] and (i.change = Removed or (i.change = Changed and i.class in Weaker + SameInScope)) and Report.exit = One } for 3 Item is unsat
+  // REQ-DAP-08 項目が 1 つもなければ、承認は要らない
+  emptyReport:    { no Report.items and Report.needsApproval = Yes } for 3 Item is unsat
+  // REQ-DAP-09 承認が要らないのに終了コードが 1 は作れない
+  exitOneNoRisk:  { Report.exit = One and no i: Report.items | risky[i] } for 3 Item is unsat
+  // REQ-DAP-10 表明に assumption_*、仮定に assertion_* の risk は付かない。assertion_weakened が付く項目は作れる
+  assertWithAssumptionRisk: { some i: Item | isAssert[i] and some riskOf[i] & (AssumptionAdded + AssumptionStrengthened) } for 3 Item is unsat
+  assumptionWithAssertionRisk: { some i: Item | not isAssert[i] and some riskOf[i] & (AssertionRemoved + AssertionWeakened + AssertionUnclassified) } for 3 Item is unsat
+  riskRemoved:    { some i: Item | i.risk = AssertionRemoved } for 1 Item is sat
+  riskAdded:      { some i: Item | i.risk = AssumptionAdded } for 1 Item is sat
+  riskStrengthened: { some i: Item | i.risk = AssumptionStrengthened } for 1 Item is sat
+  // 宣言も変わっていると、assertion_unclassified だけが付き、assertion_weakened は付かない（宣言も変わった比較には、5 つの risk は同時には出ない）
+  unclassifiedRisk: { some i: Item | i.risk = AssertionUnclassified } for 3 Item is sat
+  fiveRisksTogether: { Report.structChanged = Yes and some disj a, b, c, d, e: Item | a.risk = AssertionRemoved and b.risk = AssertionWeakened and c.risk = AssertionUnclassified and d.risk = AssumptionAdded and e.risk = AssumptionStrengthened } for 5 Item is unsat
+  unclassifiedOtherCause: { some i: Item | i.class = Unclassified and Report.structChanged = No } for 3 Item is sat
+  initTwice:      { some disj a, b: Item | a.kind = KInit and b.kind = KInit } for 3 Item is unsat
+  weakenedHasRisk: { some i: Item | riskOf[i] = AssertionWeakened } for 3 Item is sat
+}

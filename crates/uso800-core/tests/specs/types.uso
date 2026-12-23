@@ -1,0 +1,12 @@
+// 和の型・3 項のフィールド・矢印の既定は set
+// expect: ok, sat, ok, sat, sat
+sig A {}
+sig B {}
+sig C { f: set A + B }
+sig T3 { g: A -> B }
+
+check { all c: C | c.f in A + B } for 3
+run { some c: C | some c.f & A and some c.f & B } for 3
+check { all t: T3 | t.g in A -> B } for 3
+run { some t: T3 | some t.g } for 3
+run { some t: T3 | no t.g } for 3

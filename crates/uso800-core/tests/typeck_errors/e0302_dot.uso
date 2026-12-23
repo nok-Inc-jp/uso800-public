@@ -1,0 +1,4 @@
+// expect: E0302
+sig Perm {}
+sig Role { grants: set Perm, parent: lone Role }
+fun f[r: Role]: set Perm { parent.grants }

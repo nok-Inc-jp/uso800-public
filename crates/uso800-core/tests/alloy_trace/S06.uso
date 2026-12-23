@@ -1,0 +1,10 @@
+// alloy: S06 フィールドと多重度
+// expect: ok, ok, ok, violation, violation, violation
+sig B {}
+sig A { f: lone B, g: one B, h: some B, k: set B }
+check { all a: A | lone a.f } for 3
+check { all a: A | one a.g } for 3
+check { all a: A | some a.h } for 3
+check { all a: A | one a.f } for 3     // lone は 0 個もありうる
+check { all a: A | lone a.k } for 3
+check { all a: A | some a.k } for 3

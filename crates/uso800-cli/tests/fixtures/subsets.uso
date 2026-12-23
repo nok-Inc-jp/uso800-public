@@ -1,0 +1,6 @@
+// 2 atom の集合の部分集合は 4 つ（--next の確認用）
+// 対称性の除去を有効にすると、同型な解（Item を入れ替えたもの）が除かれて 3 つになる。数を確かめるので切っておく
+option symmetry = off
+sig Item {}
+one sig S { items: set Item }
+run {} for exactly 2 Item

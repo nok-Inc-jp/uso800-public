@@ -1,0 +1,7 @@
+{
+  "sigs": { "Item": ["tour_steps", "plugins", "routes"] },
+  "fields": {
+    "inDoc":  [["tour_steps", 6], ["plugins", 3], ["routes", 12]],
+    "inCode": [["tour_steps", 8], ["plugins", 3], ["routes", 12]]
+  }
+}

@@ -1,0 +1,13 @@
+// QN-11: any { ... }（Quint の非決定的な選択）。遷移は「宣言した操作のどれか 1 つ」で、どちらの枝にも進めます。
+enum S { Start, Left, Right, Never }
+one sig M { var s: one S }
+
+init { M.s = Start }
+action goLeft[m: M]  { m.s = Start  m.s' = Left }
+action goRight[m: M] { m.s = Start  m.s' = Right }
+
+// 成り立つ: どちらの枝も到達できる（any の両方の枝）
+run ReachLeft  { eventually M.s = Left }  for 3, 3 steps
+run ReachRight { eventually M.s = Right } for 3, 3 steps
+// 嘘: どの操作でも入れない状態に着くと主張する。例が見つからない
+run ReachNever { eventually M.s = Never } for 3, 3 steps

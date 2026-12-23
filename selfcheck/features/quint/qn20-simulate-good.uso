@@ -1,0 +1,5 @@
+// QN-20: ランダムなシミュレーション（quint run）。ガードのある正しい仕様では反例が出ず、「どこまで調べたか」が出ます。
+sig Ctr { var n: one Int }
+init { all c: Ctr | c.n = 0 }
+invariant Small { all c: Ctr | c.n <= 3 }
+action inc[c: Ctr] { c.n < 3  c.n' = plus[c.n, 1] }

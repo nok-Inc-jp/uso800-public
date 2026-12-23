@@ -1,0 +1,34 @@
+// 手引きの 3 章「整数の換算」: 大きな数を、小さな整数の欄に直して事実にする
+// 換算のしかた（実物の値 → 欄の値）は、読む補助の側に書き、この先頭のコメントにも書きます。
+//   rank   = 料金（円）の順位。120 円 → 0、4,800 円 → 1、98,000 円 → 2（大小だけが大事なとき）
+//   diff   = 期限までの日数 − 180（基準からの差。180 日が境目のとき）
+//   cap    = 件数を 31 で頭打ち（31 は「31 件以上」。それ以上は区別しない）
+//   flagged= 0/1 の欄（「期限の警告を出したか」のような、はい・いいえ）
+// 換算が約束の意味を変えないことは、uso800 は確かめません（手引き 3.6）。
+// 使い方: uso800 check examples/guide/real-software/conversion.uso --all --plain --inst-from examples/guide/real-software/conversion.json
+
+sig Plan {
+  rank: one Int,
+  diff: one Int,
+  cap: one Int,
+  flagged: one Int,
+}
+
+// 約束: 料金が高い（順位が上の）プランほど、件数の上限（頭打ち後）が小さくない
+assert HigherRankHasMoreQuota {
+  all a, b: Plan | a.rank < b.rank implies a.cap <= b.cap
+}
+
+// 約束: 期限の 180 日を超えたプラン（差が正）は、警告を出している
+assert StaleIsFlagged {
+  all p: Plan | p.diff > 0 implies p.flagged = 1
+}
+
+// 約束: 頭打ちの欄は 31 を超えない
+assert CapStaysInWidth {
+  all p: Plan | p.cap <= 31
+}
+
+check HigherRankHasMoreQuota for 3 Plan, 6 bits
+check StaleIsFlagged for 3 Plan, 6 bits
+check CapStaysInWidth for 3 Plan, 6 bits

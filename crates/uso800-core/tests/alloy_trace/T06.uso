@@ -1,0 +1,18 @@
+// alloy: T06 過去の演算子
+// expect: ok, ok, ok, ok, ok, ok, violation, ok, ok, ok, ok, violation, sat, sat
+var sig P {}
+var sig Q {}
+check { (historically some P) iff (not once no P) } for 3, 4 steps
+check { (some P since some Q) iff (not (no P triggered no Q)) } for 3, 4 steps          // since と triggered の双対
+check { not before (some P or no P) } for 3, 4 steps                                    // 最初の状態に前はない（before は偽）
+check { always (after before some P iff some P) } for 3, 4 steps
+check { always (before after some P implies some P) } for 3, 4 steps
+check { always ((once some P) iff (some P or before once some P)) } for 3, 4 steps
+check { always (some P implies before after some P) } for 3, 4 steps                    // 状態 0 では前がない
+check { always ((some P since some Q) iff (some Q or (some P and before (some P since some Q)))) } for 3, 4 steps
+check { always (some P implies once some P) } for 3, 4 steps
+check { (eventually some P) implies (eventually always once some P) } for 3, 4 steps    // 輪を回っても once は戻らない
+check { (eventually always once some P) implies (eventually some P) } for 3, 4 steps
+check { always (some Q implies once some P) } for 3, 4 steps
+run { eventually (some P and historically no Q) } for 3, 4 steps
+run { (no P ; no P ; some P) and eventually (no P and before some P) } for 3, 4 steps

@@ -1,0 +1,78 @@
+// 設計の規則（アーキテクチャ）の見本: 層の違反・循環依存・機密の流れを、関係と推移閉包で書く。
+// 手引き: docs/guide/design-verification.md の 2 章
+//
+// 見るのは 2 つ。
+//   1. 規則どうしが矛盾しないか・空でないか（規則そのものの嘘）: run で例を出す
+//   2. 規則から言えるはずのことが本当に言えるか: check で反例を探す
+// 実際のコードの依存グラフとの照合は、ArchUnit などの専用の道具のほうが向く。
+
+enum Layer { Ui, App, Domain, Infra }
+
+sig Data {}
+sig Secret extends Data {}          // 機密のデータ
+
+abstract sig Module {
+  layer: one Layer,
+  calls: set Module,                // この部品が呼ぶ部品（依存）
+  stores: set Data,                 // この部品が持つデータ
+}
+sig Gateway extends Module {}       // 外に公開する部品
+sig Service extends Module {}
+
+// 層の順序: 上の層だけが下の層を呼べる（同じ層の中の呼び出しは許す）
+pred mayCall[from: Layer, to: Layer] {
+  from = to or from = Ui or (from = App and to in Domain + Infra) or (from = Domain and to = Infra)
+}
+
+// 規則 1: 層の違反の禁止（下から上への呼び出しがない）
+invariant NoUpwardCall {
+  all m: Module, n: m.calls | mayCall[m.layer, n.layer]
+}
+
+// 規則 2: 循環依存の禁止
+invariant Acyclic {
+  no m: Module | m in m >> ^calls
+}
+
+// 規則 3: 機密の流れ。公開する部品は、呼び出しをたどっても機密を持つ部品に届かない
+invariant NoLeak {
+  no (Gateway >> *calls).stores & Secret
+}
+
+// 規則から言えるはずのこと 1: 層をまたぐ循環は起きない
+// （NoUpwardCall と Acyclic のどちらからも言える。片方を外しても残る）
+assert NoCrossLayerCycle {
+  no m: Module | some n: m >> ^calls | n.layer != m.layer and m in n >> ^calls
+}
+
+// 規則から言えるはずのこと 2: 機密を持つ部品を呼べるのは、公開する部品ではない
+assert GatewayCannotCallSecretHolder {
+  all g: Gateway, m: g.calls | no m.stores & Secret
+}
+
+// 規則から言えるはずのこと 3: 最下層の部品は、同じ層の部品しか呼ばない
+assert InfraCallsInfraOnly {
+  all m: Module | m.layer = Infra implies m.calls.layer in Infra
+}
+
+check NoCrossLayerCycle              for 5
+check GatewayCannotCallSecretHolder  for 5
+check InfraCallsInfraOnly            for 5
+
+// 規則が空でない: 4 つの層をまたぐ依存の鎖と、機密を持つ部品がある例
+run Deep {
+  some disj a, b, c, d: Module |
+    a.layer = Ui and b.layer = App and c.layer = Domain and d.layer = Infra and
+    b in a.calls and c in b.calls and d in c.calls and
+    some d.stores & Secret
+} for 5
+
+// 規則どうしが矛盾しない: 公開する部品が、機密を持たない部品を呼ぶ例もある
+run GatewayUsesService {
+  some g: Gateway, s: Service | s in g.calls and no s.stores & Secret
+} for 4
+
+// 規則が禁じていることを、本当に禁じているか: 公開する部品から機密に届く例はない（「例なし」が正しい）
+run GatewayReachesSecret {
+  some g: Gateway | some (g >> *calls).stores & Secret
+} for 5

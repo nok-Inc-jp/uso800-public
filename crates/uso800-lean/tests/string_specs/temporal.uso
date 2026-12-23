@@ -1,0 +1,25 @@
+// 時相: `var` のフィールド・`var` の sig が文字列を持つ。文字列の原子は状態によらず宇宙にある（`univ` も）
+sig User {}
+var sig Session { var who: one User, var token: lone String }
+
+init { no Session }
+
+action login[u: User] {
+  some s: Session' - Session | s.who' = u and Session' = Session + s and s.token' = "fresh"
+}
+
+action refresh[s: Session] {
+  s.token' = "renewed"
+  Session' = Session
+}
+
+action logout[s: Session] {
+  Session' = Session - s
+}
+
+run { eventually some s: Session | s.token = "renewed" } for 2 User, 2 Session, 4 steps
+check { always (all s: Session | s.token in String) } for 2 User, 2 Session, 4 steps
+check { always (all s: Session | s.token = "fresh") } for 2 User, 2 Session, 4 steps
+check { always (all x: univ | x in User + Session + String) } for 2 User, 2 Session, 4 steps
+run { eventually (some s: Session | s.token = "fresh") and eventually no Session } for 2 User, 2 Session, 5 steps
+check { always (#String = 2) } for 2 User, 2 Session, 4 steps

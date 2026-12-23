@@ -1,0 +1,12 @@
+// alloy: P10 標準ライブラリ（util/ordering）2 つの sig を別々に順序づける
+// expect: ok, ok, sat, unsat, sat
+open util/ordering[Time] as t
+open util/ordering[Rank] as r
+sig Time {}
+sig Rank {}
+sig Card { at: one Time, rank: one Rank }
+check { all c: Card | t/lte[t/first, c.at] and r/lte[c.rank, r/last] }
+check { all x: Time | x = t/last or some x >> t/next }
+run { some disj a, b: Card | t/lt[a.at, b.at] and r/lt[b.rank, a.rank] } for 3
+run { #Time = 2 } for 3
+run { some c: Card | c.at = t/first and c.rank = r/last and #Card = 3 } for 3

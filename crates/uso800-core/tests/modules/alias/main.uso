@@ -1,0 +1,14 @@
+// expect: ok, ok, sat, ok
+// expect-diag: E0320
+open lib/counter as c1
+open lib/counter as c2
+open lib/box[A] as ba
+open lib/box[B] as bb
+sig A {}
+sig B {}
+// 同じモジュールを別名で 2 回開いても、宣言は 1 つ（c1/Counter と c2/Counter と Counter は同じ sig）
+check { c1/Counter = c2/Counter and Counter = c1/Counter }
+// 引数が違えば別の実体（ba/Box と bb/Box は別の sig で、中身の型が違う）
+check { no (ba/Box & bb/Box) }
+run { some ba/Box and some bb/Box }
+check { all b: ba/Box | b.content in A }

@@ -1,0 +1,26 @@
+// 強いテスト: 2 つの不変条件と、canRead・ボスの関係を確かめる
+sig Doc {}
+sig User { reads: set Doc, owns: set Doc, boss: lone User }
+
+invariant OwnersCanRead { all u: User | u.owns in u.reads }
+invariant NoSelfBoss { no u: User | u = u.boss }
+
+pred canRead[u: User, d: Doc] { d in u.reads }
+
+test expect {
+  someoneReads: { some u: User, d: Doc | canRead[u, d] } for 3 is sat
+  ownerReads: { some u: User, d: Doc | d in u.owns and not canRead[u, d] } for 3 is unsat
+  selfBoss: { some u: User | u.boss = u } for 3 is unsat
+  twoCycle: { some u, v: User | u != v and u.boss = v and v.boss = u } for 3 is sat
+  notAllOwners: { some u: User | no u.owns } for 3 is sat
+  ownsSomething: { some u: User | some u.owns } for 3 is sat
+  everyoneReads: { some u: User | no u.reads } for 3 is sat
+  someoneHasBoss: { some u: User | some u.boss } for 3 is sat
+  noOneHasBoss: { no u: User | some u.boss } for 3 is sat
+  manyOwned: { some u: User | #u.owns > 1 } for 3 is sat
+  bossOfBoss: { some u: User | some u.boss.boss } for 3 is sat
+  readWithoutOwning: { some u: User, d: Doc | canRead[u, d] and not (d in u.owns) } for 3 is sat
+  cannotRead: { some u: User, d: Doc | not canRead[u, d] } for 3 is sat
+  nobodyHasBoss: { some User and no u: User | some u.boss } for 3 is sat
+  atMostOneBoss: { some u: User | #u.boss > 1 } for 3 is unsat
+}

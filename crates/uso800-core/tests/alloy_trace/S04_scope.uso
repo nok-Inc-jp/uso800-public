@@ -1,0 +1,8 @@
+// alloy: S04 部分集合シグネチャ（数）
+// expect: ok, unsat, sat
+// 部分集合 sig に数は付けられない。原子の数は親（A）の数で決まる。`for 2` なら A は高々 2 個なので B も高々 2 個
+sig A {}
+sig B in A {}
+check { #B <= 2 } for 2
+run { some disj x, y, z: B | some x } for 2
+run { some disj x, y: B | some x } for 3 but exactly 2 A

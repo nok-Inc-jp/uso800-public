@@ -1,0 +1,14 @@
+// 目的: Forge の run/check とスコープ（for N、for 2 X、exactly）の意味を確かめます。
+// 数の上限が小さいと反例が見つからず、大きくすると見つかることを、check の終了コードで確かめます。
+sig Cat {}
+sig Dog {}
+
+// 「猫は 2 匹以下」という嘘の主張。スコープが 2 なら反例は出ない
+assert AtMostTwoCats { #Cat <= 2 }
+check AtMostTwoCats for 2
+// スコープ 3 なら反例（猫 3 匹）が出る
+check AtMostTwoCats for 3
+
+// 犬だけ数を指定する（for 3 Dog, 1 Cat）。exactly は「ちょうど」
+run { #Dog = 3 and #Cat = 1 } for 1 Cat, exactly 3 Dog
+run { #Dog = 4 } for 3 Dog

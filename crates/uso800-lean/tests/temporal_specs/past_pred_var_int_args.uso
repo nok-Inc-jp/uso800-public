@@ -1,0 +1,18 @@
+// Round 25: 時相の演算子を含む述語に、`var` を読む整数の式を引数として渡す呼び出し。引数の値（未定義もありうる `IV N`）を
+// `∃ n ∈ (none :: (allBV N).map some), AtNow … (n = 引数) ∧ 本体` で束縛する。
+sig Acct { var bal: one Int }
+pred wasBelow[a: Acct, n: Int] { once (a.bal < n) }
+pred wasExactly[a: Acct, n: Int] { before (a.bal = n) }
+init { all a: Acct | a.bal = 0 }
+action dep[a: Acct, n: Int] { n > 0  a.bal' = plus[a.bal, n] }
+action reset[a: Acct] { a.bal' = 0 }
+// いまの残高の 1 つ上より、過去のどこかで小さい（いま自身も含むので成り立つ。桁あふれすると未定義で数えない）
+assert A { always (all a: Acct | wasBelow[a, plus[a.bal, 1]]) }
+// 1 つ前の残高が、いまの残高に等しいとは限らない（反例あり）
+assert B { always (all a: Acct | wasExactly[a, a.bal]) }
+// 式を引数にする
+assert C { always (all a: Acct | wasExactly[a, minus[a.bal, 1]] implies a.bal != 0) }
+check A for exactly 1 Acct, 3 bits, 3 steps
+check B for exactly 1 Acct, 3 bits, 3 steps
+check C for exactly 1 Acct, 3 bits, 4 steps
+run { eventually (some a: Acct | wasBelow[a, a.bal] and a.bal > 1) } for exactly 1 Acct, 3 bits, 3 steps

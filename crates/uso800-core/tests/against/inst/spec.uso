@@ -1,0 +1,14 @@
+// inst の仕様: 3 つまで読める（参照より緩い）。inst Full は仕様にだけある（持ち込まれる）
+sig Doc {}
+sig User { reads: set Doc }
+
+invariant AtMostThree { all u: User | #u.reads <= 3 }
+
+inst Full { User = `u1  Doc = `d1 + `d2 + `d3  reads = `u1 -> `d1 + `u1 -> `d2 + `u1 -> `d3 }
+inst Two { User = `u1  Doc = `d1 + `d2  reads = `u1 -> `d1 + `u1 -> `d2 }
+
+test expect {
+  threeReads: { some u: User | #u.reads = 3 } for inst Full is sat
+  twoReads: { some u: User | #u.reads = 2 } for inst Two is sat
+  noMoreThanThree: { all u: User | #u.reads <= 3 } for 3 is theorem
+}

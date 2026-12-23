@@ -1,0 +1,12 @@
+// QN-28: 帰納的不変条件（quint verify --inductive-invariant）。check inductive は「初期状態で成り立つ」「どの 1 歩でも保たれる」を調べ、保たれないときは CTI（帰納性の反例）を出します。
+sig Ctr { var n: one Int }
+init { all c: Ctr | c.n = 0 }
+action inc[c: Ctr] { c.n < 3  c.n' = plus[c.n, 1] }
+
+// 帰納的: n <= 3 は 1 歩で保たれる
+assert Small { always (all c: Ctr | c.n <= 3) }
+// 真だが帰納的でない: n != -4 は到達できる状態では成り立つが、到達できない n = -5 から inc で破れる（CTI）
+assert NotMinusFour { always (all c: Ctr | c.n != -4) }
+
+check inductive Small for 2 Ctr, 4 bits
+check inductive NotMinusFour for 2 Ctr, 4 bits

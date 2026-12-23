@@ -1,0 +1,13 @@
+// expect: holds:4, holds:4, violated:3
+// 2 つの旗を立てる操作。どちらも公平なら、いつかは両方立つ（公平性なしなら、何もせず止まり続けるのが反例）。
+// `always eventually` は、旗が立ったまま戻らないので成り立つ。3 つ目は、旗が立つ操作しかないので、旗が下りない反例になる。
+one sig S { var x: lone S, var y: lone S }
+init { no S.x  no S.y }
+fair action setx[s: S] { no s.x  s.x' = s }
+fair action sety[s: S] { no s.y  s.y' = s }
+assert Both { eventually (some S.x and some S.y) }
+check Both for 1 S, unbounded steps
+assert Stay { always eventually (some S.x and some S.y) }
+check Stay for 1 S, unbounded steps
+assert Never { always (some S.x implies eventually (no S.x)) }
+check Never for 1 S, unbounded steps

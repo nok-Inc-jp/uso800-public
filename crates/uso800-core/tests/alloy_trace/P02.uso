@@ -1,0 +1,8 @@
+// alloy: P02 述語
+// expect: ok, violation, sat
+sig A { r: set A }
+pred sym[x: A, y: A] { y in x.r implies x in y.r }
+pred allsym { all x, y: A | sym[x, y] }
+check { allsym iff r = ~r } for 3
+check { allsym } for 3
+run allsym for 3

@@ -1,0 +1,22 @@
+// max-k: 8
+// expect-diameter: undecided, undecided, undecided, violated
+// expect-kl: holds, holds, holds, violated
+// 公平な go が done を立てる。ほかに、公平でない 4 つの旗がめいめいに反転する（2^4 通りの状態が独立に動く）。
+// 再帰の直径は旗の状態をすべて数えるので k = 8 では足りない。k-liveness は、「done でない間は、go の証拠は
+// 出せない（実行すると done になる）」ことだけを見るので、輪が 1 回も回らないことが k = 1 で分かる。
+// 4 つ目は、公平でない旗 a は、立たないままで止まり続けられる（どちらの方式でも同じ反例）。
+one sig S { var done: lone S, var a: lone S, var b: lone S, var c: lone S, var d: lone S }
+init { no S.done  no S.a  no S.b  no S.c  no S.d }
+fair action go[s: S] { no s.done  s.done' = s }
+action ta[s: S] { (some s.a) iff (no s.a') }
+action tb[s: S] { (some s.b) iff (no s.b') }
+action tc[s: S] { (some s.c) iff (no s.c') }
+action td[s: S] { (some s.d) iff (no s.d') }
+assert Done { eventually (some S.done) }
+check Done for 1 S, unbounded steps
+assert Again { always eventually (some S.done) }
+check Again for 1 S, unbounded steps
+assert Resp { always ((no S.done) implies eventually (some S.done)) }
+check Resp for 1 S, unbounded steps
+assert FlipA { always eventually (some S.a) }
+check FlipA for 1 S, unbounded steps

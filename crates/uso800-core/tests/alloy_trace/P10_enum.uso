@@ -1,0 +1,9 @@
+// alloy: P10 標準ライブラリ（util/ordering）enum の順序は宣言の順
+// expect: ok, ok, violation, sat, ok
+enum Color { Red, Green, Blue }
+open util/ordering[Color]
+check { first = Red and last = Blue and (Red >> next) = Green }
+check { lt[Red, Green] and lt[Green, Blue] and lt[Red, Blue] }
+check { first = Blue }
+run { some c: Color | c != first and c != last }
+check { all c: Color | some (c >> next) or c = last }

@@ -1,0 +1,16 @@
+// alloy: P11 標準ライブラリ util/graph（辺の関係の性質。dag・forest・tree・ring など）
+// expect: ok, ok, ok, ok, ok, violation, violation, sat, sat, sat, unsat, ok
+open util/graph[Node]
+sig Node { edge: set Node }
+check { forest[edge] implies acyclic[edge] } for 3
+check { dag[edge] iff acyclic[edge] } for 3
+check { tree[edge] implies forest[edge] } for 3
+check { ring[edge] implies (stronglyConnected[edge] and weaklyConnected[edge]) } for 3
+check { dag[edge] implies noSelfLoops[edge] } for 3
+check { forest[edge] implies tree[edge] } for 3
+check { weaklyConnected[edge] implies stronglyConnected[edge] } for 3
+run { ring[edge] and #Node = 3 } for 3
+run { some r: Node | treeRooted[edge, r] and #Node = 3 } for 3
+run { weaklyConnected[edge] and not stronglyConnected[edge] and some Node } for 3
+run { dag[edge] and ring[edge] and some Node } for 3
+check { all n: Node | n in roots[edge] iff no (edge >> n) } for 3

@@ -1,0 +1,16 @@
+// 目的: Forge の test suite for 述語 { ... } の意味を確かめます。
+// 述語ごとにテストをまとめ、結果に suite（述語名）が付きます。中身が述語を使っていなければ警告 E0350 です。
+sig A { x: set A }
+pred Used { some A }
+pred Other { some x }
+run Used for 2
+
+test suite for Used {
+  assert Used is necessary for Other for 2
+  assert Other is sufficient for Used for 2
+  example e1 is { Used } for { A = `A0 }
+  test expect {
+    t1: { Used } for 2 is sat
+    t2: { some A and no A } for 2 is unsat
+  }
+}

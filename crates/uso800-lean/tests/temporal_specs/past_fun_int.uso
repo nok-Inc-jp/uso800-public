@@ -1,0 +1,23 @@
+// Round 26: 本体に時相の演算子がある関数が、整数の集合（`set Int`）を返す・整数の引数を取る。
+// 桁あふれの設定は wrap（reject では、本体の比較が未定義になりうるので、関数の中の時相の演算子は E0612 のまま）。
+option overflow = wrap
+sig Counter { var n: one Int }
+init { all c: Counter | c.n = 0 }
+action inc[c: Counter] { c.n' = plus[c.n, 1] }
+fun reached[]: set Int { {k: Int | some c: Counter | once (c.n = k)} }
+fun below[c: Counter]: set Int { {k: Int | once (c.n = k) and k < 3} }
+fun seenAs[k: Int]: set Counter { {c: Counter | once (c.n = k)} }
+assert A { always (all c: Counter | c.n in reached[]) }
+assert B { always (all c: Counter | reached[] in c.n) }
+assert C { always (all c: Counter | below[c] in reached[]) }
+assert D { always (all c: Counter | c in seenAs[c.n]) }
+assert E { always (all c: Counter | no (seenAs[c.n] - c)) }
+assert F { always (all c: Counter | some below[c] implies c in seenAs[0]) }
+check A for 2 Counter, 5 steps, 3 bits
+check B for 1 Counter, 5 steps, 3 bits
+check C for 1 Counter, 5 steps, 3 bits
+check D for 1 Counter, 5 steps, 3 bits
+check E for 2 Counter, 5 steps, 3 bits
+check F for 1 Counter, 5 steps, 3 bits
+run { eventually (some c: Counter | some below[c]) } for 1 Counter, 5 steps, 3 bits
+run { eventually (some c: Counter | some seenAs[2] and c.n = 3) } for 1 Counter, 5 steps, 3 bits

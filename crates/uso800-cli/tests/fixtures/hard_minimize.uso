@@ -1,0 +1,8 @@
+// 最小化・最大化の時間の上限（--timeout）のテスト用。最初の解はすぐ見つかり、最良の解（P を 11 個）にもすぐ届くが、
+// 「12 個目は入らない」（鳩の巣）の確認は、対称性の除去を切ると CDCL のソルバーには指数的に重い。
+// 時間に頼らず、問題の難しさで「最適の確認の途中で時間切れ」（`proven: false`、状態は `sat` のまま）を作る。
+option symmetry = off
+sig H {}
+sig P { h: one H }
+invariant Inj { all disj p, q: P | p.h != q.h }
+run { some P } for exactly 11 H, 12 P, 5 bits maximize #P

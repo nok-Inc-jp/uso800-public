@@ -1,0 +1,126 @@
+{
+  "#meta": {
+    "format": "ITF",
+    "source": "uso800 0.1.0",
+    "uso800": {
+      "log_meta": {
+        "expect": "accept",
+        "id": "accept-1",
+        "kind": "trace",
+        "reason": "仕様で到達できるトレース（init から action を 2 回）。実装はこの操作の列を受け入れなければなりません",
+        "reason_en": "a trace the spec can reach (2 actions from init); the implementation must accept this sequence"
+      },
+      "sigs": {
+        "Item": [
+          "Item$0",
+          "Item$1"
+        ],
+        "Order": [
+          "Order$0"
+        ]
+      }
+    }
+  },
+  "states": [
+    {
+      "items": {
+        "#map": [
+          [
+            "Order$0",
+            {
+              "#set": [
+                "Item$0",
+                "Item$1"
+              ]
+            }
+          ]
+        ]
+      },
+      "mbt::actionTaken": "init",
+      "mbt::nondetPicks": {},
+      "refunded": {
+        "#map": []
+      },
+      "status": {
+        "#map": [
+          [
+            "Order$0",
+            "Unpaid"
+          ]
+        ]
+      }
+    },
+    {
+      "items": {
+        "#map": [
+          [
+            "Order$0",
+            {
+              "#set": [
+                "Item$0",
+                "Item$1"
+              ]
+            }
+          ]
+        ]
+      },
+      "mbt::actionTaken": "cancel",
+      "mbt::nondetPicks": {
+        "o": "Order$0"
+      },
+      "refunded": {
+        "#map": []
+      },
+      "status": {
+        "#map": [
+          [
+            "Order$0",
+            "Cancelled"
+          ]
+        ]
+      }
+    },
+    {
+      "items": {
+        "#map": [
+          [
+            "Order$0",
+            {
+              "#set": [
+                "Item$0",
+                "Item$1"
+              ]
+            }
+          ]
+        ]
+      },
+      "mbt::actionTaken": "refund",
+      "mbt::nondetPicks": {
+        "o": "Order$0"
+      },
+      "refunded": {
+        "#map": [
+          [
+            "Order$0",
+            "Order$0"
+          ]
+        ]
+      },
+      "status": {
+        "#map": [
+          [
+            "Order$0",
+            "Cancelled"
+          ]
+        ]
+      }
+    }
+  ],
+  "vars": [
+    "items",
+    "status",
+    "refunded",
+    "mbt::actionTaken",
+    "mbt::nondetPicks"
+  ]
+}

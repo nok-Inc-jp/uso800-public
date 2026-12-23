@@ -1,0 +1,6 @@
+// 目的: is necessary for が、必要条件でないときに不合格になることを確かめます。
+sig Node { next: lone Node }
+pred hasNext { some n: Node | some n.next }
+pred nonEmpty { some Node }
+// hasNext は nonEmpty の必要条件ではない（nonEmpty なのに hasNext でない解がある）
+assert hasNext is necessary for nonEmpty for 3

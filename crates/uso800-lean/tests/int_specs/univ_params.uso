@@ -1,0 +1,23 @@
+// 整数と原子が混ざる列の引数・関数・内包・`let`（Round 14）
+sig Item { val: one Int, links: set Item }
+
+pred inUniv[x: univ] { x in univ }
+pred isInt[x: univ] { x in Int }
+pred isItem[x: univ] { x in Item }
+fun everything[]: set univ { univ }
+fun related[i: Item]: set univ { i.links + i.val }
+fun nonItems[]: set univ { univ - Item }
+
+check { all i: Item | some related[i] } for 2 Item, 3 bits
+check { all x: univ | isInt[x] or isItem[x] } for 2 Item, 3 bits
+check { all x: univ | inUniv[x] and x in everything[] } for 2 Item, 3 bits
+check { nonItems[] = Int } for 2 Item, 3 bits
+check { all i: Item | related[i] in Item + Int } for 2 Item, 3 bits
+check { all i: Item | let r = related[i] | r - Item = i.val } for 2 Item, 3 bits
+check { all i: Item | { x: univ | x in related[i] and isInt[x] } = i.val } for 2 Item, 3 bits
+run isInt for 1 Item, 3 bits
+run isItem for 2 Item, 3 bits
+run { some x: univ | isInt[x] and not isItem[x] } for 1 Item, 3 bits
+run { some disj x, y: univ | isInt[x] and isInt[y] } for 1 Item, 3 bits
+check { no x: univ | isInt[x] and isItem[x] } for 2 Item, 3 bits
+check { all x: nonItems[] | isInt[x] } for 2 Item, 3 bits

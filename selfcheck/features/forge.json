@@ -1,0 +1,1179 @@
+[
+  {
+    "id": "FG-01",
+    "tool": "Forge",
+    "name": "言語レベル（Froglet・Relational・Temporal の選び方）",
+    "source": "docs/research/12-forge.md の 3.1 と 4 節",
+    "status": "not_added",
+    "uso800": "なし。`level` や `#lang` に当たる指定はない。表の言語は 1 つで、Alloy 6 に近い Relational + Temporal を最初から全部使える",
+    "witness": [],
+    "tests": [],
+    "gap": "",
+    "decision": "docs/decisions.md の Round 3 の表（言語レベル: 最初の版には入れない）、docs/research/15-round18-summary.md の 4 節（足さないもの）"
+  },
+  {
+    "id": "FG-02",
+    "tool": "Forge",
+    "name": "sig・フィールド・多重度（one/lone/some/set、extends、abstract、one sig）",
+    "source": "docs/research/12-forge.md の 3.1（Alloy との違い）",
+    "status": "has",
+    "uso800": "`sig`・`abstract sig`・`one sig`・`sig B extends A`・`field: lone/one/some/set T`（grammar.md の 2 章）。Forge のフィールドは多重度 1 つ + sig 名の積だけだが、uso800 はそれより広く書ける",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg02-sigs-multiplicities.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "9 件中 9 件合格"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/specs.rs",
+      "crates/uso800-core/tests/typeck.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "FG-03",
+    "tool": "Forge",
+    "name": "pred・fun（引数つき）",
+    "source": "docs/research/12-forge.md の 3.1",
+    "status": "has",
+    "uso800": "`pred p[x: T] { … }`・`fun f[x: T]: set U { … }`・`p[x]` で呼ぶ。再帰は断る（E0308）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg03-pred-fun.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "8 件中 8 件合格"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/specs.rs",
+      "crates/uso800-core/tests/typeck.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "FG-04",
+    "tool": "Forge",
+    "name": "run・check とスコープ（for N、for 2 X、exactly）",
+    "source": "docs/research/12-forge.md の 3.3（数のスコープ）",
+    "status": "has",
+    "uso800": "`run … for 3 but exactly 2 X`・`check P for 4`・`N steps`・`N bits`。既定は sig ごとに 3（Forge は 4）。結果に調べた範囲を必ず出す",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg04-run-check-scopes.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg04-run-check-scopes.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: AtMostTwoCats"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg04-run-check-scopes.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "2"
+        ],
+        "exit": 0,
+        "stdout": [
+          "例あり"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg04-run-check-scopes.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "3"
+        ],
+        "exit": 1,
+        "stdout": [
+          "例なし"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/specs.rs",
+      "crates/uso800-cli/tests/solve.rs"
+    ],
+    "gap": "既定のスコープが違う（Forge は各 sig 4 個、uso800 は 3 個）。意味への影響は既定の数だけ。",
+    "decision": ""
+  },
+  {
+    "id": "FG-05",
+    "tool": "Forge",
+    "name": "test expect { … is sat / is unsat }",
+    "source": "docs/research/12-forge.md の 3.2",
+    "status": "has",
+    "uso800": "`test expect { 名前: { 式 } [for スコープ] is sat | unsat | theorem | checked }`（grammar.md の 3.8）。期待が外れた件は不合格で終了コード 1",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg05-test-expect-sat-unsat.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "5 件中 5 件合格"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg05b-test-expect-fails.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 1,
+        "stdout": [
+          "FAIL  wrongExpectation",
+          "1 件不合格"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/specs.rs",
+      "crates/uso800-cli/tests/solve.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "FG-06",
+    "tool": "Forge",
+    "name": "is checked（旧 is theorem）",
+    "source": "docs/research/12-forge.md の 3.2・3.6（v4.0）",
+    "status": "has",
+    "uso800": "`is checked` と `is theorem`（同じ意味。否定が unsat）。結果 JSON の `expect` は常に `theorem`（grammar.md の 19.3）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg06-is-checked.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "3 件中 3 件合格"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg06b-is-checked-fails.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 1,
+        "stdout": [
+          "FAIL  hasCounterexample",
+          "1 件不合格"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/relation.rs",
+      "crates/uso800-cli/tests/relation_cmd.rs"
+    ],
+    "gap": "結果の表示は `is theorem` のまま（`checked` と書いても `theorem` と出る）。",
+    "decision": ""
+  },
+  {
+    "id": "FG-07",
+    "tool": "Forge",
+    "name": "is forge_error（Forge 自身がエラーを出すことを期待する）",
+    "source": "docs/research/12-forge.md の 3.2・4 節",
+    "status": "missing",
+    "uso800": "なし。`is forge_error` は構文エラー（E0201）。エラーを期待するテストは書けない",
+    "witness": [],
+    "tests": [],
+    "gap": "`test expect` の結果は sat/unsat/theorem(checked) の 3 種だけ。診断を期待する書き方は無い（Forge でも主に自分のテスト用）。必要なら決める。",
+    "decision": ""
+  },
+  {
+    "id": "FG-08",
+    "tool": "Forge",
+    "name": "example（具体インスタンスが述語を満たすか）",
+    "source": "docs/research/12-forge.md の 3.2",
+    "status": "has",
+    "uso800": "`example 名前 is { 述語 } for { Order = `O0 + `O1 … }`。時相の仕様でも状態 0 で検査する（Forge は時相で不可）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg08a-example-pass.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "1 件中 1 件合格"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg08b-example-fail.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 1,
+        "stdout": [
+          "FAIL  badShop",
+          "制約か本体を満たしません"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/examples.rs",
+      "crates/uso800-core/tests/relation.rs"
+    ],
+    "gap": "`example e is { P } for inst Name` のように名前つきの inst を使うことはできない（構文エラー E0201）。`for { 代入 }` の直書きだけ。",
+    "decision": ""
+  },
+  {
+    "id": "FG-09",
+    "tool": "Forge",
+    "name": "assert P is sufficient for Q / is necessary for Q",
+    "source": "docs/research/12-forge.md の 3.2・4 節（候補 F1）",
+    "status": "has",
+    "uso800": "`assert P is sufficient for Q`（P ならば Q）・`is necessary for`（Q ならば P）。P・Q は任意の論理式（Forge は述語名だけ）。反例を返す（grammar.md の 19.1。Round 19）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg09-assert-sufficient-necessary.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "2 件中 2 件合格",
+          "[holds]"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg09b-assert-sufficient-fails.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 1,
+        "stdout": [
+          "[counterexample]",
+          "十分条件ではありません"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg09c-assert-necessary-fails.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 1,
+        "stdout": [
+          "[counterexample]",
+          "必要条件ではありません"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/relation.rs",
+      "crates/uso800-cli/tests/relation_cmd.rs"
+    ],
+    "gap": "意味は Forge と同じ向き（P is necessary for Q は Q ならば P）。拡張: 量化は `all` に限らず式で書ける。",
+    "decision": ""
+  },
+  {
+    "id": "FG-10",
+    "tool": "Forge",
+    "name": "is consistent with / is inconsistent with（空振りの検出）",
+    "source": "docs/research/12-forge.md の 3.2",
+    "status": "has",
+    "uso800": "`assert P is consistent with Q`（同時に満たせる解がある。なければ `vacuous` で不合格、警告 E0352）・`is inconsistent with`（同時に満たせない）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg10-consistent-inconsistent.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "2 件中 2 件合格",
+          "[consistent]",
+          "[inconsistent]"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg10b-consistent-fails.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 1,
+        "stdout": [
+          "[vacuous]"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg10c-inconsistent-fails.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 1,
+        "stdout": [
+          "[consistent]",
+          "同時に成り立ってしまいます"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/relation.rs",
+      "crates/uso800-cli/tests/relation_cmd.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "FG-11",
+    "tool": "Forge",
+    "name": "test suite for 述語 { … }",
+    "source": "docs/research/12-forge.md の 3.2",
+    "status": "has",
+    "uso800": "`test suite for P { assert … example … test expect … }`。結果に `suite` が付き、スイートごとの集計が出る。述語が本体に出てこないテストに警告 E0350（grammar.md の 19.2）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg11-test-suite.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "suite for Used: 5 件中 5 件合格"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg11b-test-suite-unrelated.uso",
+        "run": [
+          "parse"
+        ],
+        "exit": 0,
+        "stdout": [
+          "E0350"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/relation.rs",
+      "crates/uso800-core/tests/relation/suite.uso"
+    ],
+    "gap": "Forge の `test suite` の中に置けるのは uso800 でも example・assert（関係形）・test expect だけ。述語を経由した呼び出しは E0350 の判定に数えない。",
+    "decision": ""
+  },
+  {
+    "id": "FG-12",
+    "tool": "Forge",
+    "name": "option test_keep first | last（失敗の止め方）",
+    "source": "docs/research/12-forge.md の 3.2",
+    "status": "missing",
+    "uso800": "なし。`option test_keep` は知らない option として警告 E0309 が出て無視される。`uso800 test` はいつも全件を流して、全部の結果を出す",
+    "witness": [],
+    "tests": [],
+    "gap": "最初の失敗で止める指定・最後の失敗だけを開く指定はない（全件の結果を出すので困りにくい）。",
+    "decision": ""
+  },
+  {
+    "id": "FG-13",
+    "tool": "Forge",
+    "name": "隠した正解（wheat）に対するテスト・変異（chaff）",
+    "source": "docs/research/12-forge.md の 3.2・4 節（候補 F4）",
+    "status": "has",
+    "uso800": "`uso800 test spec.uso --against reference.uso [--mutants N --seed S]`。テストを仕様と参照の両方で解き、`agree`/`disagree`（証拠つき）を出す。`--mutants` は参照の変異をテストが殺せるか測る（grammar.md の 23 章。Round 26）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg13-wheat-against.uso",
+        "run": [
+          "test",
+          "--against",
+          "selfcheck/features/forge/fg13-ref.uso"
+        ],
+        "exit": 0,
+        "stdout": [
+          "summary: 2 agree, 0 disagree"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg13b-wheat-disagree.uso",
+        "run": [
+          "test",
+          "--against",
+          "selfcheck/features/forge/fg13-ref.uso"
+        ],
+        "exit": 1,
+        "stdout": [
+          "DISAGREE  ownerAlways",
+          "spec looser"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg13-wheat-against.uso",
+        "run": [
+          "test",
+          "--against",
+          "selfcheck/features/forge/fg13-ref.uso",
+          "--mutants",
+          "6",
+          "--seed",
+          "1"
+        ],
+        "exit": 0,
+        "stdout": [
+          "mutation: seed 1",
+          "survived"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/against.rs",
+      "crates/uso800-cli/tests/against_cmd.rs"
+    ],
+    "gap": "Forge の wheat は授業の仕組み（学生に配らず隠す）。uso800 は比べる道具だけで、隠す・配る仕組みはない。変異で生き残るものは等価かもしれないので、判定しない。",
+    "decision": ""
+  },
+  {
+    "id": "FG-14",
+    "tool": "Forge",
+    "name": "inst（部分インスタンス: = / in / ni、名前つき、for N but inst X）",
+    "source": "docs/research/12-forge.md の 3.3・5 節（候補 F2）",
+    "status": "partial",
+    "uso800": "`inst 名前 { Order = `o1 + `o2  Item in …  items ni … }`・`run P for 3 but inst Small`・`test expect`/`assert` のスコープにも付く（grammar.md の 20 章。Round 26）。境界は翻訳に組み込まれ、`no`/`none` は `A = none` で書ける",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg14-inst-bounds.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "8 件中 8 件合格"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg14b-inst-with-scope.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "3 件中 3 件合格"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg14c-inst-conflict.uso",
+        "run": [
+          "run"
+        ],
+        "exit": 1,
+        "stdout": [
+          "例なし",
+          "E0331"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/inst.rs",
+      "crates/uso800-core/tests/inst_fixtures.rs",
+      "crates/uso800-cli/tests/inst_cmd.rs"
+    ],
+    "gap": "Forge と違う点: (1) `var` のフィールドは状態 0 だけを固定する（Forge は全状態に効く）。(2) `example … for inst 名前` は書けない。(3) 部分集合 sig・列のフィールド・`var sig` は固定できない（E0390・E0363）。(4) `#Int = k` の境界・`is plinear` は無い。(5) `check inductive`・`unbounded steps` と併用できない（E0364）。",
+    "decision": ""
+  },
+  {
+    "id": "FG-15",
+    "tool": "Forge",
+    "name": "is linear / is plinear（順序を境界で固定する）",
+    "source": "docs/research/12-forge.md の 3.3・5 節（候補 F7）",
+    "status": "partial",
+    "uso800": "構文 `r is linear` はない（E0201）。代わりに `open util/ordering[A]` の順序は、条件が合えば原子の番号の順に固定される（grammar.md の 15.6。Round 20）。意味（first・last・next・lt）は固定しても変わらない",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg15-ordering.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "8 件中 8 件合格"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/ordering.rs",
+      "crates/uso800-core/tests/ordering_fix.rs"
+    ],
+    "gap": "任意のフィールド `r` を『一本の線』に境界で固定する書き方（`r is linear`・`is plinear`）はない。固定は util/ordering の sig だけで、`inst` とは併用しない。",
+    "decision": ""
+  },
+  {
+    "id": "FG-16",
+    "tool": "Forge",
+    "name": "Temporal モード（var・'・always・eventually・after（next_state）・until・releases）",
+    "source": "docs/research/12-forge.md の 3.1",
+    "status": "has",
+    "uso800": "`var` のフィールド・`x'`・`always`・`eventually`・`after`・`until`・`releases`。ラッソで探す。`init`・`action` で書く（grammar.md の 5 章）。Forge の `next_state` は uso800 では `after`",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg16-temporal.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "9 件中 9 件合格"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg16b-temporal-check.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: EventuallyOn",
+          "戻り続ける"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg16b-temporal-check.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/temporal_brute.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "FG-17",
+    "tool": "Forge",
+    "name": "過去の演算子（prev_state・historically・once）",
+    "source": "docs/research/12-forge.md の 3.1",
+    "status": "has",
+    "uso800": "`once`・`historically`・`before`（過去の `prev` 相当）・`since`・`triggered`。ラッソでも近似しない（grammar.md の 14 章。Round 16）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg17-past-operators.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "4 件中 4 件合格"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal_brute_past.rs",
+      "crates/uso800-core/tests/past_laws.rs"
+    ],
+    "gap": "`prev_state` という名前はない（`before` が同じ意味）。",
+    "decision": ""
+  },
+  {
+    "id": "FG-18",
+    "tool": "Forge",
+    "name": "after を next_state に改名（暗黙の連言で二項演算子に見える混乱への対処）",
+    "source": "docs/research/12-forge.md の 3.1・6 節",
+    "status": "has",
+    "uso800": "`after` が同じ意味（書き方の違いだけ）。`next_state` という名前はない",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg16-temporal.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "9 件中 9 件合格"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/temporal_brute.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "FG-19",
+    "tool": "Forge",
+    "name": "整数・ビット幅・桁あふれ",
+    "source": "docs/research/12-forge.md の 3.3（数のスコープ）・4 節",
+    "status": "has",
+    "uso800": "`N bits`（1〜32。既定 4）、2 の補数。桁あふれは既定で『その解を満たさない』（警告 E0330）、`option overflow = wrap` で Forge と同じ巻き戻し",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg19-integers-bitwidth.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "6 件中 6 件合格"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg19b-integers-wrap.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "2 件中 2 件合格"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/int_specs.rs",
+      "crates/uso800-core/tests/int_brute.rs",
+      "crates/uso800-core/tests/bitvec.rs"
+    ],
+    "gap": "既定の桁あふれの扱いが Forge と逆（uso800 は除く、Forge は巻き戻す）。Round 4 の決定で安全側にした。`no_overflow` という名前の option はない（既定がその意味）。",
+    "decision": ""
+  },
+  {
+    "id": "FG-20",
+    "tool": "Forge",
+    "name": "ソルバーの選択（SAT4J・MiniSat・Glucose・MiniSatProver）",
+    "source": "docs/research/12-forge.md の 3.3",
+    "status": "partial",
+    "uso800": "`--solver batsat|cadical`（標準は BatSat。CaDiCaL は feature）。どちらでも答えは同じ",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg20-solver-choice.uso",
+        "run": [
+          "check",
+          "--all",
+          "--solver",
+          "batsat"
+        ],
+        "exit": 1,
+        "stdout": [
+          "反例なし",
+          "違反: Some"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-cli/tests/solver_option.rs",
+      "crates/uso800-core/tests/solver_diff.rs"
+    ],
+    "gap": "Forge の SAT4J・MiniSat・Glucose は無い（別の SAT ソルバーを選べるのは 2 つだけ）。Z3 は将来（開発の決まり）。",
+    "decision": ""
+  },
+  {
+    "id": "FG-21",
+    "tool": "Forge",
+    "name": "外部の DIMACS ソルバーのパス指定",
+    "source": "docs/research/12-forge.md の 3.3・6 節",
+    "status": "not_added",
+    "uso800": "なし",
+    "witness": [],
+    "tests": [],
+    "gap": "",
+    "decision": "docs/research/15-round18-summary.md の 4 節（外部の SAT ソルバーを DIMACS で呼ぶことは足さない。LRAT の証明書と両立しない）、docs/decisions.md の Round 18 の『足さないもの』（Round 18 の「足さないもの」。2026-12-01 にユーザーが [決定] にした）"
+  },
+  {
+    "id": "FG-22",
+    "tool": "Forge",
+    "name": "対称性の除去の設定（sb）・Skolem 化（skolem_depth）",
+    "source": "docs/research/12-forge.md の 3.3",
+    "status": "partial",
+    "uso800": "`option symmetry = on | off`（既定 on。lex-leader）。Skolem 化は内部の処理（A10）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg22-symmetry-option.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "2 件中 2 件合格"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/symmetry.rs",
+      "crates/uso800-core/tests/metamorphic.rs"
+    ],
+    "gap": "`sb` の大きさ（既定 20）に当たる数値の設定はなく、on/off だけ。`skolem_depth` は設定できない（内部で固定）。",
+    "decision": ""
+  },
+  {
+    "id": "FG-23",
+    "tool": "Forge",
+    "name": "unsat core（MiniSatProver・coregranularity・core_minimization）",
+    "source": "docs/research/12-forge.md の 3.3・3.4（v5.1）",
+    "status": "has",
+    "uso800": "空振りの run・反例なしの check に `result.core`（`must`・`may`・`minimal`）を付ける。invariant・init・遷移・sig・フィールド・目標の名前とソースの位置で示す（decisions.md の Round 7）。矛盾に関係ない宣言は含まない",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg23-unsat-core.uso",
+        "run": [
+          "run"
+        ],
+        "exit": 1,
+        "stdout": [
+          "矛盾の原因(must): invariant NeedSome",
+          "invariant NeedNone",
+          "E0331"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/core_audit.rs",
+      "crates/uso800-core/tests/results.rs"
+    ],
+    "gap": "`coregranularity`・`core_minimization`（`rce`・`hybrid`）に当たる設定項目はない。最小化は uso800 側で固定の方式（要素が 48 を超えると省く）。可視化への送出は結果 JSON の `core` から。",
+    "decision": ""
+  },
+  {
+    "id": "FG-24",
+    "tool": "Forge",
+    "name": "目標指向の探索: minimize_int / maximize_int",
+    "source": "docs/research/12-forge.md の 3.3（TOMF）・5 節（候補 F3）",
+    "status": "has",
+    "uso800": "`run … for 4 minimize atoms`・`check … minimize #O`・`maximize sum o: Order | o.size`・複数は辞書式（grammar.md の 22 章。Round 26）。SAT の反復で最小化し、`proven` は UNSAT で確かめたときだけ",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg24-minimize-example.uso",
+        "run": [
+          "run",
+          "--all"
+        ],
+        "exit": 0,
+        "stdout": [
+          "最小 atoms = 1",
+          "最大 atoms = 4"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg24b-minimize-counterexample.uso",
+        "run": [
+          "check"
+        ],
+        "exit": 1,
+        "stdout": [
+          "最小 atoms = 3",
+          "違反: AtMostTwo"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/minimize.rs",
+      "crates/uso800-cli/tests/minimize_cmd.rs"
+    ],
+    "gap": "最適性は調べた範囲の中だけ（結果に書く）。MaxSAT ではなく反復。`--certify` とは併用できない。",
+    "decision": ""
+  },
+  {
+    "id": "FG-25",
+    "tool": "Forge",
+    "name": "目標に近い解（problem_type target・target_pi）",
+    "source": "docs/research/12-forge.md の 3.3（TOMF）",
+    "status": "missing",
+    "uso800": "なし。部分インスタンスに『近い』解を探す指定はない（`inst` は境界で、近さではない）",
+    "witness": [],
+    "tests": [],
+    "gap": "docs/research/12-forge.md の 5 節の候補 F3 のうち `target { 部分インスタンス }` は作っていない（`minimize` だけ作った）。",
+    "decision": ""
+  },
+  {
+    "id": "FG-26",
+    "tool": "Forge",
+    "name": "Sterling の評価器（現在のインスタンスで式を評価）",
+    "source": "docs/research/12-forge.md の 3.4",
+    "status": "has",
+    "uso800": "`uso800 eval spec.uso --cmd N [--state K] --expr 式`（式を省くと REPL）。反例・例の上で式を評価する。ブラウザにも評価器がある",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg26-evaluator.uso",
+        "run": [
+          "eval",
+          "--cmd",
+          "0",
+          "--expr",
+          "^friend"
+        ],
+        "exit": 0,
+        "stdout": [
+          "{p0 -> p1}"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg26-evaluator.uso",
+        "run": [
+          "eval",
+          "--cmd",
+          "0",
+          "--expr",
+          "some friend and no Person"
+        ],
+        "exit": 0,
+        "stdout": [
+          "false"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-cli/tests/solve.rs",
+      "crates/uso800-core/tests/query.rs"
+    ],
+    "gap": "atom の書き方が違う（Forge は `` `名前 ``、uso800 は出力の名前 P0 など）。",
+    "decision": ""
+  },
+  {
+    "id": "FG-27",
+    "tool": "Forge",
+    "name": "Sterling のテーマ・射影・Graph/Table（theme.json・sig の atom を 1 つずつ）",
+    "source": "docs/research/12-forge.md の 3.4",
+    "status": "has",
+    "uso800": "`uso800 dot result.json [--theme FILE] [--project SIG[=ATOM]] [--dark] [--plain]` と、ブラウザの『図の設定』（グラフ・表。Round 15・17）。図のテーマは仕様とは別の JSON",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg27-result.json",
+        "run": [
+          "dot"
+        ],
+        "exit": 0,
+        "stdout": [
+          "\"Person$0\" -> \"Thing$0\" [label=\"owns\"]",
+          "\"Person$0\" -> \"Thing$1\" [label=\"owns\"]"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg27-result.json",
+        "run": [
+          "dot",
+          "--project",
+          "Person"
+        ],
+        "exit": 0,
+        "stdout": [
+          "[Person = P0]",
+          "label=\"T0\\nThing\\n[owns]\""
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg27-result.json",
+        "run": [
+          "dot",
+          "--theme",
+          "selfcheck/features/forge/fg27-theme.json"
+        ],
+        "exit": 0,
+        "stdout": [
+          "label=\"T0\\nもの\", shape=hexagon"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg28-time-and-next.uso",
+        "run": [
+          "eval",
+          "--cmd",
+          "0",
+          "--state",
+          "1",
+          "--expr",
+          "#on"
+        ],
+        "exit": 0,
+        "stdout": [
+          "[state 1] 1"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-cli/src/dot_theme.rs",
+      "crates/uso800-cli/tests/dot.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "FG-28",
+    "tool": "Forge",
+    "name": "Sterling の Time ドロワー・Next・Next Config",
+    "source": "docs/research/12-forge.md の 3.4",
+    "status": "has",
+    "uso800": "トレースは状態ごとに表示・評価（`--state`）。`--next N` は別の解、`--new config`（構造の違う解）・`--new init`・`--fork K`・`--new trace` は反例の周りの探索（explore.md。Round 19）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg28-time-and-next.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "1",
+          "--next",
+          "3"
+        ],
+        "exit": 0,
+        "stdout": [
+          "別の例（2/3）",
+          "全 2 件"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg28-time-and-next.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "1",
+          "--new",
+          "config"
+        ],
+        "exit": 0,
+        "stdout": [
+          "探索 [new config]"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/explore.rs",
+      "crates/uso800-cli/tests/explore_cmd.rs",
+      "crates/uso800-core/tests/next_core.rs"
+    ],
+    "gap": "Forge の `Next` は『定数を固定した次の解』、`Next Config` は『定数も変える』。uso800 の `--next` は構造も含めて全部が別、`--fork`/`--new init`/`--new config` が定数・初期状態・経路ごとの切り分け。同じ区切りではない。",
+    "decision": ""
+  },
+  {
+    "id": "FG-29",
+    "tool": "Forge",
+    "name": "Cope and Drag（CnD）・Spytial の配置の制約",
+    "source": "docs/research/12-forge.md の 3.4・5 節（候補 F6）",
+    "status": "missing",
+    "uso800": "なし。ブラウザの図は自動配置（Round 15・17）。制約を宣言する指定はない",
+    "witness": [],
+    "tests": [],
+    "gap": "docs/research/15-round18-summary.md の 2 節（図の配置の制約は費用・中、見立て・低）と docs/decisions.md の優先度の表（低）にあるが、作ると決めても足さないと決めてもいない。",
+    "decision": ""
+  },
+  {
+    "id": "FG-30",
+    "tool": "Forge",
+    "name": "カスタム可視化（JavaScript の Script ビュー・D3FX）",
+    "source": "docs/research/12-forge.md の 3.4・6 節",
+    "status": "not_added",
+    "uso800": "なし。図は結果 JSON から自分で作る（JSON が正本）",
+    "witness": [],
+    "tests": [],
+    "gap": "",
+    "decision": "docs/research/15-round18-summary.md の 4 節（Sterling の JavaScript の可視化スクリプトは足さない）、docs/decisions.md の Round 18『足さないもの』（Round 18 の「足さないもの」。2026-12-01 にユーザーが [決定] にした）"
+  },
+  {
+    "id": "FG-31",
+    "tool": "Forge",
+    "name": "ABAC など領域別の入力言語（compare・query）",
+    "source": "docs/research/12-forge.md の 3.1・6 節",
+    "status": "missing",
+    "uso800": "なし。近いものは `uso800 diff`（assert・invariant・init の強さの比較）と権限モデルの題材（examples/perm.uso）",
+    "witness": [],
+    "tests": [],
+    "gap": "docs/research/12-forge.md の 6 節は『足さないほうがよい』とするが、決定にはなっていない（[案]）。",
+    "decision": ""
+  },
+  {
+    "id": "FG-32",
+    "tool": "Forge",
+    "name": "スクリプト環境（Racket ライブラリ・REPL・core 言語）",
+    "source": "docs/research/12-forge.md の 3.1・6 節",
+    "status": "partial",
+    "uso800": "Rust ライブラリ・CLI・MCP・WASM、`uso800 eval` の REPL（式の評価）が同じ役割を担う。Racket のような言語の中のスクリプトはない",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg26-evaluator.uso",
+        "run": [
+          "eval",
+          "--cmd",
+          "0",
+          "--expr",
+          "#Person"
+        ],
+        "exit": 0,
+        "stdout": [
+          "3"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-cli/tests/solve.rs",
+      "crates/uso800-mcp/tests/inst.rs"
+    ],
+    "gap": "仕様を書き換える・コマンドを組み立てるスクリプト言語はない（外から CLI・MCP を呼ぶ）。docs/research/12-forge.md の 6 節は足さないほうがよいとしているが決定ではない。",
+    "decision": ""
+  },
+  {
+    "id": "FG-33",
+    "tool": "Forge",
+    "name": "診断: 述語の誤用・循環参照・同名（v4.2.1・v5.0.1）・未使用の述語",
+    "source": "docs/research/12-forge.md の 3.1（型検査・診断）・5 節（候補 F5）",
+    "status": "has",
+    "uso800": "循環・再帰は E0308、述語・関数・sig の同名は E0306（エラー。重複で断った宣言を E0308 で重ねない）、述語・関数とフィールドの同名は警告 E0318（2026-12-01）、使われていない述語は警告 E0351（grammar.md の 19.4。Round 19）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg33-diag-unused-pred.uso",
+        "run": [
+          "parse"
+        ],
+        "exit": 0,
+        "stdout": [
+          "E0351"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg33b-diag-same-name.uso",
+        "run": [
+          "parse"
+        ],
+        "exit": 2,
+        "stdout": [
+          "E0306"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg33c-diag-cycle.uso",
+        "run": [
+          "parse"
+        ],
+        "exit": 2,
+        "stdout": [
+          "E0308"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/forge/fg33d-diag-field-clash.uso",
+        "run": [
+          "parse"
+        ],
+        "exit": 0,
+        "stdout": [
+          "E0318",
+          "フィールドと同じ名前"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/relation.rs",
+      "crates/uso800-core/tests/typeck_errors.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "FG-34",
+    "tool": "Forge",
+    "name": "標準ライブラリ（util/sequences の isSeqOf、util/temporal、reachable）",
+    "source": "docs/research/12-forge.md の 3.1（標準ライブラリ）",
+    "status": "partial",
+    "uso800": "`seq`（`first`・`rest`・`add`・`elems`・`isEmpty` …。open は不要）、`open util/ordering|boolean|integer|graph|relation`（grammar.md の 15・16 章）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg34-stdlib-seq-graph.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "6 件中 6 件合格"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/seq_specs.rs",
+      "crates/uso800-core/tests/graph_lib.rs",
+      "crates/uso800-core/tests/modules.rs"
+    ],
+    "gap": "`reachable[a, b, r]`・`isSeqOf` という名前はない（`a >> ^r` で同じことが書ける、列は `seq`）。`util/temporal` はない（時相は言語の組み込み）。",
+    "decision": ""
+  },
+  {
+    "id": "FG-35",
+    "tool": "Forge",
+    "name": "トレースの長さ（max_tracelength・min_tracelength）",
+    "source": "docs/research/12-forge.md の 3.3（オプション）",
+    "status": "partial",
+    "uso800": "`for 4 steps`（最大の長さ。ラッソを含む）。短いトレースを優先して探す",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg35-trace-length.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "3 件中 3 件合格"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-cli/tests/unbounded.rs"
+    ],
+    "gap": "下限（`min_tracelength`）・`M..N steps`・`1.. steps` の書き方は読めない（E0201）。無界は `unbounded steps` の k-帰納法（別の機能）。",
+    "decision": ""
+  },
+  {
+    "id": "FG-36",
+    "tool": "Forge",
+    "name": "学習者向けのエラー（epistemic closure・もしかして）",
+    "source": "docs/research/12-forge.md の 3.1・3.5・4 節",
+    "status": "has",
+    "uso800": "型検査の診断に原因の箇所・修正案・『もしかして』を日本語で付ける（E0301〜E0308 など。docs/traceability.html の X05）。`.` はフィールド参照に限り、結合は `>>`（E02）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/forge/fg36-learner-errors.uso",
+        "run": [
+          "parse"
+        ],
+        "exit": 2,
+        "stdout": [
+          "E0307",
+          "もしかして `friend`"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/typeck_errors.rs",
+      "crates/uso800-core/tests/typeck.rs"
+    ],
+    "gap": "言語レベルごとにエラーの説明を変える仕組みはない（全レベル共通の 1 種類。FG-01）。",
+    "decision": ""
+  }
+]

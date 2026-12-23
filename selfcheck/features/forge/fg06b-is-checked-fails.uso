@@ -1,0 +1,5 @@
+// 目的: is checked が、範囲内に反例のある式では不合格になること（空振りで通らないこと）を確かめます。
+sig A { f: lone A }
+test expect {
+  hasCounterexample: { all a: A | some a.f } for 3 is checked
+}

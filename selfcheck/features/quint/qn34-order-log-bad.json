@@ -1,0 +1,13 @@
+{
+  "description": "order.uso とずれた実装のログ。出荷したあとにキャンセルされ（遷移 2→3）、別の注文を出荷したときに触れていない注文の status まで変わった（遷移 4→5）",
+  "sigs": { "Order": ["o1", "o2"], "Item": ["i1"] },
+  "static": { "items": [["o1", "i1"], ["o2", "i1"]] },
+  "states": [
+    { "status": [["o1", "Unpaid"], ["o2", "Unpaid"]], "refunded": [] },
+    { "status": [["o1", "Paid"], ["o2", "Unpaid"]], "refunded": [] },
+    { "status": [["o1", "Shipped"], ["o2", "Unpaid"]], "refunded": [] },
+    { "status": [["o1", "Cancelled"], ["o2", "Unpaid"]], "refunded": [] },
+    { "status": [["o1", "Cancelled"], ["o2", "Paid"]], "refunded": [] },
+    { "status": [["o1", "Shipped"], ["o2", "Shipped"]], "refunded": [] }
+  ]
+}

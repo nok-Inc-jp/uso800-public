@@ -1,0 +1,15 @@
+// EL-25（Electrum E11 のシミュレーション。状態を選びながら進める）の証拠。uso800 は seed つきの乱択（`uso800 simulate`）。
+// 確かめる意味: 初期状態から、起こせる操作を乱択で選んで長い実行を作り、毎ステップで性質を見る。同じ seed なら同じ実行（再現できる）。
+// 成り立つべき: 鍵のかかった扉は開いた状態にならない（Safe。反例なし。ただし乱択なので成り立つとは言い切れない）。
+// 成り立たないべき: 扉は決して開かない（NeverOpen）は、乱択でも開く実行が見つかる。
+
+enum St { Locked, Closed, Open }
+one sig Door { var st: one St }
+init { Door.st = Locked }
+action unlock[d: Door] { d.st = Locked and d.st' = Closed }
+action open[d: Door]   { d.st = Closed and d.st' = Open }
+action close[d: Door]  { d.st = Open   and d.st' = Closed }
+action lock[d: Door]   { d.st = Closed and d.st' = Locked }
+
+assert Safe { always (Door.st = Locked implies Door.st != Open) }
+assert NeverOpen { always (Door.st != Open) }

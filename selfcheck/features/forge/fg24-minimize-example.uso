@@ -1,0 +1,6 @@
+// 目的: Forge の目標指向の探索（minimize_int・maximize_int 相当）に当たる minimize / maximize の意味を確かめます。
+// 原子の数を最小化すると 1 個、最大化すると 4 個の例が返り、どちらも範囲内で最適だと報告されます。
+sig O {}
+invariant AtLeastOne { some O }
+run { } for 4 minimize atoms
+run { } for 4 maximize atoms

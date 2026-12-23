@@ -1,0 +1,20 @@
+// expect: ok, sat, unsat, sat, unsat
+// 集合の引数（`some`）を持つ操作の発生（grammar 21 章）。Alloy に書き出せない（高階の量化になる）ので、alloy-diff では比べない。
+abstract sig T {}
+one sig A, B, C extends T {}
+one sig W { var on: set T }
+init { no W.on }
+action add[t: T] { not (t in W.on) and W.on' = W.on + t }
+action clear[s: some T] { s in W.on and W.on' = W.on - s }
+
+// clear の引数は集合（今の値や、その一部）。取り除いた結果が次の状態の値
+assert ClearShrinks { always (clear[W.on] implies no W.on') }
+check ClearShrinks for 3 T, 1 W, 6 steps
+// 今の値をまるごと取り除く
+run { eventually (some W.on and clear[W.on]) } for 3 T, 1 W, 5 steps
+// 空集合は `some` に反するので発生にならない
+run { eventually clear[none] } for 3 T, 1 W, 5 steps
+// 2 つの原子をまとめて取り除く
+run { eventually (clear[A + B] and some W.on') } for 3 T, 1 W, 8 steps
+// T 全体を取り除くには、全部が入っている必要がある（同じ位置で `no W.on` とは両立しない）
+run { eventually (clear[T] and no W.on) } for 3 T, 1 W, 5 steps

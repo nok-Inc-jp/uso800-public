@@ -1,0 +1,5 @@
+// alloy: I05 集計（sum）
+// expect: ok, sat
+sig A { n: one Int }
+check { (sum x: A | x.n) = (sum x: A | x.n) } for 3 but 5 bits
+run { #A = 2 and (sum x: A | x.n) = 5 } for 3 but 5 bits

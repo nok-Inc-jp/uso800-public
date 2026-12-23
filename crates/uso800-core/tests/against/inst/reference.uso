@@ -1,0 +1,8 @@
+// inst の参照: 1 人が読める文書は 2 つまで
+sig Doc {}
+sig User { reads: set Doc }
+
+invariant AtMostTwo { all u: User | #u.reads <= 2 }
+
+// 参照にも同じ名前の inst がある（仕様のテストが `for inst Two` と書くと、参照のこの定義が使われる）
+inst Two { User = `u1  Doc = `d1 + `d2  reads = `u1 -> `d1 + `u1 -> `d2 }

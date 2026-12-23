@@ -1,0 +1,42 @@
+// Round 17: 過去の演算子を量化子・述語・操作・init と組み合わせた仕様（注文の状態遷移）の反例・例を Lean で確かめる。
+enum St { New, Paid, Shipped, Cancelled }
+sig O { var st: one St }
+sig U { var owns: set O }
+
+init { all o: O | o.st = New }
+
+pred paid[o: O] { o.st = Paid }
+pred done[o: O] { o.st = Shipped or o.st = Cancelled }
+
+action pay[o: O] { o.st = New  o.st' = Paid  all x: O - o | x.st' = x.st }
+action ship[o: O] { o.st = Paid  o.st' = Shipped  all x: O - o | x.st' = x.st }
+action cancel[o: O] { o.st = New or o.st = Paid  o.st' = Cancelled  all x: O - o | x.st' = x.st }
+
+// 量化子の中の過去の演算子（成り立つ）
+check { always (all o: O | o.st = Shipped implies once paid[o]) } for 2 O, 4 St, 5 steps
+check { always (all o: O | o.st = Cancelled implies once (o.st = New)) } for 2 O, 4 St, 5 steps
+check { all o: O | always (o.st = Shipped implies before paid[o]) } for 2 O, 4 St, 5 steps
+// 成り立たない
+check { always (all o: O | o.st = Cancelled implies once paid[o]) } for 2 O, 4 St, 5 steps
+check { always (some o: O | once done[o]) } for 2 O, 4 St, 5 steps
+check { always (all o: O | historically (o.st = New)) } for 2 O, 4 St, 5 steps
+check { always (all o: O | (o.st = Paid) since (o.st = New)) } for 2 O, 4 St, 5 steps
+check { all o: O | always ((o.st = Shipped) implies (not (o.st = Cancelled) triggered paid[o])) } for 2 O, 4 St, 5 steps
+// no / lone / one の量化子
+check { always (no o: O | o.st = Shipped and not once paid[o]) } for 2 O, 4 St, 5 steps
+check { always (lone o: O | before paid[o]) } for 2 O, 4 St, 5 steps
+check { always (one o: O | once paid[o]) } for 2 O, 4 St, 5 steps
+check { always (some u: U | all o: u.owns | once paid[o]) } for 2 O, 2 U, 4 St, 5 steps
+// 過去の演算子と未来の演算子の混在
+check { always (all o: O | paid[o] implies eventually o.st = Shipped) } for 2 O, 4 St, 5 steps
+check { always (all o: O | (o.st = Shipped and once paid[o]) implies always (o.st = Shipped)) } for 2 O, 4 St, 5 steps
+check { always (all o: O | after (o.st = Paid) implies (o.st = New or o.st = Paid)) } for 2 O, 4 St, 5 steps
+check { all o: O | eventually (once paid[o] and o.st = New) } for 2 O, 4 St, 5 steps
+// run
+run { eventually (some o: O | o.st = Shipped and before paid[o]) } for 2 O, 4 St, 5 steps
+run { eventually (all o: O | once paid[o]) and eventually (some o: O | o.st = Cancelled and once paid[o]) } for 2 O, 4 St, 6 steps
+run { some o: O | eventually (done[o] and historically (not paid[o])) } for 2 O, 4 St, 5 steps
+run { eventually (some u: U | some u.owns and once (u.owns = O)) } for 2 O, 2 U, 4 St, 5 steps
+// 帰納法の骨組みと過去の演算子が同じ仕様にあっても書き出せる
+assert noBackToNew { always (all o: O | o.st = New or once (o.st = New)) }
+check noBackToNew for 2 O, 4 St, 5 steps

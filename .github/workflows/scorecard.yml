@@ -1,0 +1,47 @@
+name: OpenSSF Scorecard
+
+# 公開版だけのワークフロー（開発用のリポジトリの scripts/public-overlay から入る）。
+# 結果を OpenSSF に公開して、README のバッジに出す（publish_results: true）。
+# 公開のリポジトリでは Actions の分は数えられないので、main への push と週 1 回で回す。
+# リポジトリが非公開のあいだは、公開できないので動かさない（if: で飛ばす）。
+# 公開するときの決まり（ワークフローの最上位に env と書き込みの権限を置かない・このジョブは
+# 決まった actions だけ）は、ossf/scorecard-action の README の「Workflow Restrictions」のとおり。
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  analysis:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      id-token: write
+      security-events: write
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+      - name: 結果を残す
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scorecard
+          path: results.sarif
+          retention-days: 5
+      - name: コードスキャンに上げる
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: results.sarif

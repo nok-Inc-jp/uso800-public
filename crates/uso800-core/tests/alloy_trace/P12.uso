@@ -1,0 +1,6 @@
+// alloy: P12 private（仕様のファイルの private は付けても動く。モジュールの外から見えないのは開いたモジュールの private）
+// expect: ok, sat
+private sig Hidden {}
+private pred anything { some Hidden or no Hidden }
+check { anything }
+run { some Hidden }

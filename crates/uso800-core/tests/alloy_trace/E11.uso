@@ -1,0 +1,8 @@
+// alloy: E11 濃度
+// expect: ok, violation, ok, ok, ok
+sig A { r: set A }
+check { #A <= 3 } for 3
+check { #A < 3 } for 3
+check { #A = 0 iff no A } for 3
+check { all x: A | #x.r <= 3 } for 3
+check { #r >= #(r & iden) } for 3

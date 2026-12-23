@@ -1,0 +1,15 @@
+// alloy: I06 seq（列）
+// expect: ok, ok, ok, ok, violation, violation, sat, unsat
+sig Item {}
+sig Box { items: seq Item }
+
+// seq T は Int -> lone T で、添字は 0 から連続している
+check { all b: Box | some b.items implies first[b.items] in elems[b.items] and last[b.items] in elems[b.items] } for 3 but 3 seq
+check { all b: Box | #inds[b.items] = #b.items and #elems[b.items] <= #b.items } for 3 but 3 seq
+check { all b: Box | some b.items implies lastIdx[b.items] = minus[#b.items, 1] and #rest[b.items] = minus[#b.items, 1] } for 3 but 3 seq
+check { all b: Box, e: Item | #b.items < 3 implies last[add[b.items, e]] = e and #add[b.items, e] = plus[#b.items, 1] } for 3 but 3 seq
+// わざと間違えた性質
+check { all b: Box | some b.items implies first[b.items] = last[b.items] } for 3 but 3 seq
+check { all b: Box | not hasDups[b.items] } for 3 but 3 seq
+run { some b: Box | #b.items = 3 and not hasDups[b.items] } for 3 but 3 seq
+run { some b: Box | #b.items = 4 } for 3 but 3 seq

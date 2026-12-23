@@ -1,0 +1,10 @@
+// 目的: Forge の test expect { ... is sat / is unsat } の意味を確かめます。
+// 満たす解があれば sat、なければ unsat。期待どおりの組み合わせだけ合格し、食い違えば不合格になります。
+sig A {}
+test expect {
+  someA:  { some A } for 3 is sat
+  noneA:  { no A } for 3 is sat
+  both:   { some A and no A } for 3 is unsat
+  big:    { #A = 3 } for 3 is sat
+  tooBig: { #A = 4 } for 3 is unsat
+}

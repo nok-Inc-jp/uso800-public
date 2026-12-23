@@ -1,0 +1,13 @@
+// QN-07: レコードとタプル。レコードは sig のフィールドの組、タプルは関係の行（a -> b）で表します。値としての入れ子のレコードはありません。
+sig P { x: Int, y: Int }
+sig A {}
+sig B {}
+
+test expect {
+  // タプル (a, b) の射影は結合で取れる
+  tupleProj: { all a: A, b: B | a >> (a -> b) = b and (a -> b) >> ~(a -> b) = a -> a } for 2 is sat
+  tupleArity: { all a: A, b: B | #(a -> b) = 1 } for 3 is theorem
+  // レコードの欄は独立に決まる
+  recordFields: { some p: P | p.x = 1 and p.y = 2 } for 2 but 4 bits is sat
+  recordFieldsFunctional: { some p: P | p.x = 1 and p.x = 2 } for 2 but 4 bits is unsat
+}

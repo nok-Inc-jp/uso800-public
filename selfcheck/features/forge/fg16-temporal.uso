@@ -1,0 +1,30 @@
+// 目的: Forge の Temporal モード（var・'・always・eventually・after（Forge の next_state）・until・releases）の意味を確かめます。
+// スイッチが 2 状態を行き来する仕様で、時間の演算子の意味が成り立つ側と成り立たない側を調べます。
+sig Switch { var on: lone Switch }
+// on が空なら消灯、自分自身を指していれば点灯とみなす
+init { all s: Switch | no s.on }
+action flip[s: Switch] {
+  no s.on implies s.on' = s else no s.on'
+}
+action keep[s: Switch] { s.on' = s.on }
+
+test expect {
+  // always: 初期状態は消灯
+  startsOff:     { some Switch and (all s: Switch | no s.on) } for 1 Switch, 3 steps is sat
+  // eventually: いつか点灯する実行がある
+  canTurnOn:     { some s: Switch | eventually some s.on } for 1 Switch, 4 steps is sat
+  // always: 「いつも消灯」も（flip しない実行で）成り立つ
+  alwaysOff:     { some Switch and always (all s: Switch | no s.on) } for 1 Switch, 4 steps is sat
+  // always と eventually の矛盾: いつも消灯でいつか点灯、は両立しない
+  offAndOn:      { some Switch and (always (all s: Switch | no s.on)) and (some s: Switch | eventually some s.on) } for 1 Switch, 4 steps is unsat
+  // after（次の状態）: 点灯の次の状態は、flip なら消灯、keep なら点灯のまま。次の状態が点灯になる実行がある
+  nextOn:        { some s: Switch | no s.on and after some s.on } for 1 Switch, 3 steps is sat
+  // 初期状態は消灯（init）なので、状態 0 で点灯という主張は偽
+  nextOnInitial: { some s: Switch | some s.on } for 1 Switch, 3 steps is unsat
+  // until: 点灯するまでは消灯。点灯が必ず起きるなら成り立つ実行がある
+  untilOn:       { some s: Switch | (no s.on) until (some s.on) } for 1 Switch, 4 steps is sat
+  // until は右辺がいつか成り立つことを要求する（いつも消灯と矛盾）
+  untilNeverOn:  { some s: Switch | ((no s.on) until (some s.on)) and always no s.on } for 1 Switch, 4 steps is unsat
+  // releases
+  releasesOk:    { some s: Switch | (some s.on) releases (no s.on) } for 1 Switch, 4 steps is sat
+}

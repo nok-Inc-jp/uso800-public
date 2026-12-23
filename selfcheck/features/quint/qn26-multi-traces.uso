@@ -1,0 +1,4 @@
+// QN-26: 複数のトレース（quint run --n-traces）。--runs N で N 本のトレースを作り、本数・長さ・終わり方を数えて出します（ITF で書くのは testgen --format itf）。
+sig Ctr { var n: one Int }
+init { all c: Ctr | c.n = 0 }
+action inc[c: Ctr] { c.n < 2  c.n' = plus[c.n, 1] }

@@ -1,0 +1,9 @@
+// expect: unsat, sat, unsat, sat
+// `some sig` の子は、親の数を広げない（Alloy と同じ）。`for 1` の親 R に、`one sig R1` と `some sig R2` は入らない
+abstract sig R {}
+one sig R1 extends R {}
+some sig R2 extends R {}
+run { some R2 } for 1
+run { some R2 } for 2
+run { #R = 2 } for 1
+run { #R = 2 } for 2

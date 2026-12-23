@@ -1,0 +1,4 @@
+// expect: E0201
+sig A {}
+sig B {}
+sig C extends A + B {}

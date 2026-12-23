@@ -1,0 +1,12 @@
+// alloy: E06 定義域・値域の制限
+// expect: ok, ok, ok, ok, violation, violation, ok, ok
+sig A { r: set A }
+one sig X extends A {}
+check { X <: r in r } for 3
+check { r :> X in r } for 3
+check { X <: r = X -> X.r } for 3
+check { (r :> X) = ~(X <: ~r) } for 3
+check { r in X <: r } for 3
+check { r in r :> X } for 3
+check { X <: r in X -> A } for 3
+check { r :> X in A -> X } for 3

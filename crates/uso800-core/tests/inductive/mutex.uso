@@ -1,0 +1,37 @@
+// expect: ok, violation, ok, violation
+// phase: 1=step, 3=base
+// known: 相互排除（Crit の者は多くても 1 人）は、到達できる状態では成り立つ（0 番の check、反例なし）が、帰納的ではない。
+//   「ロックの持ち主がいないのに p が Crit」という到達できない状態から enter[q] すると、2 人が Crit になる（1 番、step の CTI）
+// known: 「p が Crit ⇔ p がロックの持ち主」を足して強めると、相互排除は帰納的になる（2 番）。init はその両方を満たすので base も通る
+// known: 「誰かが Crit」は init で破れる（3 番、base の CTI）。init では全員が Idle なので成り立たない
+enum PState { Idle, Crit }
+sig Proc { var st: one PState }
+one sig Lock { var holder: lone Proc }
+init {
+  all p: Proc | p.st = Idle
+  no Lock.holder
+}
+action enter[p: Proc] {
+  no Lock.holder
+  Lock.holder' = p
+  p.st' = Crit
+}
+action leave[p: Proc] {
+  Lock.holder = p
+  no Lock.holder'
+  p.st' = Idle
+}
+
+assert Mutex { always (all p, q: Proc | (p.st = Crit and q.st = Crit) implies p = q) }
+assert MutexStrong {
+  always (
+    (all p, q: Proc | (p.st = Crit and q.st = Crit) implies p = q)
+    and (all p: Proc | p.st = Crit iff Lock.holder = p)
+  )
+}
+assert SomeoneCrit { always (some p: Proc | p.st = Crit) }
+
+check Mutex for 3 Proc, 8 steps
+check inductive Mutex for 3 Proc
+check inductive MutexStrong for 3 Proc
+check inductive SomeoneCrit for 3 Proc

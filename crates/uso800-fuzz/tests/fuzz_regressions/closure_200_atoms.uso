@@ -1,0 +1,5 @@
+// 推移閉包・結合が n^3 個のゲートを作り終わってから上限を確かめていたので、200 個の原子でも 1 分以上かかった（translate.rs の check_cost）
+sig N { nxt: lone N }
+check { (all n: N | one n.nxt) implies ^nxt = N -> N } for exactly 200 N
+check { *nxt = ^nxt + iden } for exactly 200 N
+check { some nxt >> nxt >> nxt implies some nxt } for exactly 200 N

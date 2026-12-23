@@ -1,0 +1,1625 @@
+[
+  {
+    "id": "QN-01",
+    "tool": "Quint",
+    "name": "モジュールと import（標準ライブラリを開く）",
+    "source": "docs/research/14-quint.md の 3.1",
+    "status": "has",
+    "uso800": "`open util/ordering[Step] as o`・`open lib/shapes`（grammar.md 15 章）。名前は `別名/名前`、`private` で隠せる",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn01-modules.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "3 件中 3 件合格",
+          "firstIsNotLast"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn01-modules-bad.uso",
+        "run": [
+          "parse"
+        ],
+        "exit": 2,
+        "stdout": [
+          "E0801"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/modules.rs",
+      "crates/uso800-cli/tests/modules.rs",
+      "crates/uso800-core/tests/ordering.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "QN-02",
+    "tool": "Quint",
+    "name": "モジュールのインスタンス（import M(C = …) as X）",
+    "source": "docs/research/14-quint.md の 3.1 と 4 節",
+    "status": "partial",
+    "uso800": "`open util/ordering[A] as oa` と `open util/ordering[B] as ob`。同じモジュールを別の sig で別名つきに開ける",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn02-module-instance.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "3 件中 3 件合格",
+          "differentInstances"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/modules.rs"
+    ],
+    "gap": "モジュールの引数は sig か enum の名前だけ（E0806）。Quint の const は値（整数・集合など）を渡せるが、uso800 では値でインスタンス化できない。値の定数は `one sig` のフィールドや `inst` で書く",
+    "decision": ""
+  },
+  {
+    "id": "QN-03",
+    "tool": "Quint",
+    "name": "pure val / pure def（状態を読まない定義）",
+    "source": "docs/research/14-quint.md の 3.1",
+    "status": "has",
+    "uso800": "`pred`・`fun`・`let`（grammar.md 3.5）。引数だけで決まる定義を再利用する",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn03-pure-def.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "4 件中 4 件合格",
+          "doubleOfTwo"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/relation.rs",
+      "crates/uso800-core/tests/examples.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "QN-04",
+    "tool": "Quint",
+    "name": "整数（int）",
+    "source": "docs/research/14-quint.md の 3.1 と 4 節",
+    "status": "partial",
+    "uso800": "整数は有界（`N bits`。既定 4 ビット = -8〜7）。`plus`・`minus`・`mul`・`div`・`rem`・比較・`sum`。桁あふれは既定で「その解は満たさない」（`option overflow = wrap` で巻き戻し）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn04-ints.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "3 件中 3 件合格",
+          "overflowRejected"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/int_specs.rs",
+      "crates/uso800-core/tests/int_brute.rs"
+    ],
+    "gap": "Quint の int は無限の幅（BigInt）。uso800 は決めたビット幅で、範囲外の値は表せない（診断 E0330 で知らせる）。無限の整数の仕様は有界の近似としてしか調べられない",
+    "decision": "docs/research/15-round18-summary.md の 4 節「Quint の値の世界（無限の整数・マップ・和型）をそのまま入れること」は足さない"
+  },
+  {
+    "id": "QN-05",
+    "tool": "Quint",
+    "name": "集合（Set）と列（List）",
+    "source": "docs/research/14-quint.md の 3.1",
+    "status": "has",
+    "uso800": "集合は sig と関係の式（`+`・`-`・`&`・`in`・`#`）、列は `seq T`（`first`・`last`・`add`・`inds`・`append` など。grammar.md 16 章）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn05-sets-lists.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "6 件中 6 件合格",
+          "seqAdd"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/seq_specs.rs",
+      "crates/uso800-core/tests/seq_brute.rs",
+      "crates/uso800-core/tests/relation.rs"
+    ],
+    "gap": "集合・列は有界（列の長さの上限は `N seq`）。集合の集合や、列の列は作れない",
+    "decision": ""
+  },
+  {
+    "id": "QN-06",
+    "tool": "Quint",
+    "name": "マップ（Map[K, V]）と更新（put・set）",
+    "source": "docs/research/14-quint.md の 3.1",
+    "status": "partial",
+    "uso800": "有限の領域をもつ関係のフィールド `m: K -> lone V`。更新は `m ++ (k -> v)`、参照は `k >> m`",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn06-maps.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "3 件中 3 件合格",
+          "putSetsKey"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/relation.rs"
+    ],
+    "gap": "マップは値として持ち回せない。マップそのものを量化子で束縛する高階の量化はできない（`all m: K -> lone V` は E0202）。入れ子のマップの値や Set[Map] も作れない。キーは有限の sig の原子だけ",
+    "decision": "docs/research/15-round18-summary.md の 4 節「Quint の値の世界（無限の整数・マップ・和型）をそのまま入れること」は足さない"
+  },
+  {
+    "id": "QN-07",
+    "tool": "Quint",
+    "name": "レコードとタプル",
+    "source": "docs/research/14-quint.md の 3.1",
+    "status": "partial",
+    "uso800": "レコードは sig のフィールドの組（`sig P { x: Int, y: Int }`）、タプルは関係の行 `a -> b`。射影は結合 `a >> r`",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn07-records-tuples.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "4 件中 4 件合格",
+          "tupleProj"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/relation.rs"
+    ],
+    "gap": "レコード・タプルは「値」ではなく、sig の原子・フィールド・関係の行。入れ子のレコードを値として作る・比べる・集合に入れることはできない（ITF に入れるときは E0722）",
+    "decision": "docs/research/15-round18-summary.md の 4 節「Quint の値の世界（無限の整数・マップ・和型）をそのまま入れること」は足さない"
+  },
+  {
+    "id": "QN-08",
+    "tool": "Quint",
+    "name": "和型（type T = A(…) | B(…)）と match",
+    "source": "docs/research/14-quint.md の 3.1",
+    "status": "partial",
+    "uso800": "payload のない和型は `enum`、payload のある和型は `abstract sig` と `extends`（`sig Circle extends Shape { r: Int }`）。場合分けは `s in Circle` と量化",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn08-sum-types.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "5 件中 5 件合格",
+          "shapeExclusive"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/relation.rs",
+      "crates/uso800-core/tests/subset_sig.rs"
+    ],
+    "gap": "`match`・`matchVariant` の構文と、payload を値として持つ和型はない（payload は別のフィールドになる）。多相の型宣言（`Option[a]`）もない",
+    "decision": "docs/research/15-round18-summary.md の 4 節「Quint の値の世界（無限の整数・マップ・和型）をそのまま入れること」は足さない"
+  },
+  {
+    "id": "QN-09",
+    "tool": "Quint",
+    "name": "var と const（状態の変数・定数）",
+    "source": "docs/research/14-quint.md の 3.1",
+    "status": "has",
+    "uso800": "`var` を付けたフィールド・`var sig` が状態の変数、付けないものが定数（grammar.md 3.3）。定数に `'` を付けると E0313",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn09-var-const.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "CapIsConst"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn09-var-const.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "BalIsConst"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: BalIsConst"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn09-const-prime-bad.uso",
+        "run": [
+          "parse"
+        ],
+        "exit": 2,
+        "stdout": [
+          "E0313"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/typeck_errors.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "QN-10",
+    "tool": "Quint",
+    "name": "all { … }（並行合成・x' = e の遅延代入）",
+    "source": "docs/research/14-quint.md の 3.1 と 6 節",
+    "status": "has",
+    "uso800": "`action` の本体の連言が 1 歩で同時に成り立つ。触れなかった `var` は自動で変わらない（行単位のフレーム規則。grammar.md 3.6）。`UNCHANGED` は要らない",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn10-all-block.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "AtomicPair"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn10-all-block.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "FrameKeepsC"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn10-all-block.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "BLags"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: BLags"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/temporal_brute.rs"
+    ],
+    "gap": "Quint の `all` は 1 つでも偽なら副作用を捨てる宣言的な並行合成。uso800 は action の本体が連言なので同じ結果になるが、`all`/`any` を入れ子にする書き方（`and`/`or` との使い分け）に当たる構文はない",
+    "decision": "docs/research/14-quint.md の 6 節「UNCHANGED を書かせない all { } の並行合成」は足さない（行単位のフレーム規則がすでにある）"
+  },
+  {
+    "id": "QN-11",
+    "tool": "Quint",
+    "name": "any { … }（非決定的に 1 つの action を選ぶ）",
+    "source": "docs/research/14-quint.md の 3.1",
+    "status": "has",
+    "uso800": "遷移は「宣言したどれか 1 つの action を、どれかの引数で実行する」（grammar.md 3.6）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn11-any-block.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "ReachLeft"
+        ],
+        "exit": 0,
+        "stdout": [
+          "例あり"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn11-any-block.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "ReachRight"
+        ],
+        "exit": 0,
+        "stdout": [
+          "例あり"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn11-any-block.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "ReachNever"
+        ],
+        "exit": 1,
+        "stdout": [
+          "例なし"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/occurrence.rs"
+    ],
+    "gap": "`any { a; b }` のように式の中で選択肢を入れ子にする構文はなく、選択肢は action の宣言の並びになる",
+    "decision": ""
+  },
+  {
+    "id": "QN-12",
+    "tool": "Quint",
+    "name": "nondet x = oneOf(S)（引数の非決定的な選択）",
+    "source": "docs/research/14-quint.md の 3.1 と 4 節",
+    "status": "has",
+    "uso800": "`action pick[r: Reg, v: Val]` の引数は有界の原子の上で存在量化され、どの原子も選べる。空のときは選べず、その action は起こせない",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn12-nondet.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "PickSome"
+        ],
+        "exit": 0,
+        "stdout": [
+          "例あり"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn12-nondet.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "PickTwoDifferent"
+        ],
+        "exit": 0,
+        "stdout": [
+          "例あり"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn12-nondet.uso",
+        "run": [
+          "run",
+          "--cmd",
+          "PickNothing"
+        ],
+        "exit": 1,
+        "stdout": [
+          "例なし"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/simulate.rs"
+    ],
+    "gap": "選ぶ範囲は引数の型（sig の原子）で決まる。任意の集合式（整数の範囲・計算した集合）を渡す `oneOf` や、本体の中で名前を束縛する `nondet` 文はなく、`some x: S | …` か引数で書く",
+    "decision": ""
+  },
+  {
+    "id": "QN-13",
+    "tool": "Quint",
+    "name": "状態の不変条件（invariant）の検査",
+    "source": "docs/research/14-quint.md の 3.2",
+    "status": "has",
+    "uso800": "`assert P { always … }` と `check P for N …`（有界・SAT）。`invariant` は前提として働く。ランダムな検査は `simulate`（QN-20）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn13-invariant-good.uso",
+        "run": [
+          "check"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn13-invariant-bad.uso",
+        "run": [
+          "check"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: Small",
+          "inc[c="
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/examples.rs",
+      "crates/uso800-core/tests/results.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "QN-14",
+    "tool": "Quint",
+    "name": "時相の演算子（always・eventually・next・leadsTo）",
+    "source": "docs/research/14-quint.md の 3.1",
+    "status": "has",
+    "uso800": "`always`・`eventually`・`after`（next）・`until`・`releases`・過去の演算子。`leadsTo` は `always (P implies eventually Q)` と書く。ラッソで近似せずに調べる（grammar.md 4.4・14 章）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn14-temporal.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "IdleLeadsToDone"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn14-temporal.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "DoneIsFinal"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn14-temporal.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "IdleThenDone"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: IdleThenDone"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/temporal_brute.rs",
+      "crates/uso800-core/tests/liveness.rs"
+    ],
+    "gap": "`leadsTo`（`~>`）・`orKeep`・`mustChange`・`guarantees` という名前の演算子はない（意味は書き下せる）",
+    "decision": ""
+  },
+  {
+    "id": "QN-15",
+    "tool": "Quint",
+    "name": "公平性（weakFair・strongFair）",
+    "source": "docs/research/14-quint.md の 3.1",
+    "status": "has",
+    "uso800": "`fair action`（弱い）・`strong fair action`（強い）。引数の組ごと、`fair any action` で操作全体（grammar.md 18 章）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn15-fairness-weak.uso",
+        "run": [
+          "check"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn15-fairness-none.uso",
+        "run": [
+          "check"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: Terminates"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn15-fairness-strong.uso",
+        "run": [
+          "check"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn15-fairness-weakonly.uso",
+        "run": [
+          "check"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: Terminates"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/fairness.rs",
+      "crates/uso800-core/tests/alloy_trace.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "QN-16",
+    "tool": "Quint",
+    "name": "enabled(A)（action が実行できるか）",
+    "source": "docs/research/14-quint.md の 3.1",
+    "status": "partial",
+    "uso800": "`uso800 enabled SPEC --cmd NAME --state N`（または `--log LOG --step K`）が、その状態で起こせる操作と引数を出す。公平性の中の `enabled` はガードで決まる（grammar.md 18.2）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn16-enabled.uso",
+        "run": [
+          "enabled",
+          "--cmd",
+          "Shipping",
+          "--state",
+          "0"
+        ],
+        "exit": 0,
+        "stdout": [
+          "o pay: 1 通り",
+          "x ship: 0 通り"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn16-enabled.uso",
+        "run": [
+          "enabled",
+          "--cmd",
+          "Shipping",
+          "--state",
+          "1"
+        ],
+        "exit": 0,
+        "stdout": [
+          "x pay: 0 通り",
+          "o ship: 1 通り"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn16-enabled.uso",
+        "run": [
+          "enabled",
+          "--cmd",
+          "Shipping",
+          "--state",
+          "2"
+        ],
+        "exit": 0,
+        "stdout": [
+          "0 件"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/simulate.rs",
+      "crates/uso800-core/tests/enabled_partial.rs",
+      "crates/uso800-cli/tests/simulate_cmd.rs"
+    ],
+    "gap": "時相の式の中に書ける `enabled(A)` の演算子はない（公平性の内部でだけ使う）。ガードだけの過大近似で、本体を満たす次の状態があるかは `--body`（SAT）で調べる。性質の中で「A が実行できる」と言うには、ガードを述語に書き出す",
+    "decision": ""
+  },
+  {
+    "id": "QN-17",
+    "tool": "Quint",
+    "name": "run（決まった手順）: init.then(a).then(b).expect(P)",
+    "source": "docs/research/14-quint.md の 3.1 と 5 節 B3",
+    "status": "partial",
+    "uso800": "`test expect { { some o: Order | pay[o] and after (ship[o] and after (o.status = Shipped)) } for 2 Order, 4 steps is sat }`（操作の発生 `a[o]` と `after`、`is sat`。grammar.md 21 章）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn17-run-scenario.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "3 件中 3 件合格",
+          "payShipExpect"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/occurrence.rs"
+    ],
+    "gap": "手順を action の列として書く専用の構文（`run` 定義・`.then`・`.reps(n)`・`assert`）はない。手順は `after` の入れ子で書き、引数は量化子で名指しする。テスト名で選んで走らせる `quint test --match` もない。Quint の run は具体的な値で 1 通りに実行して決めるが、uso800 は SAT で「その手順が通る実行がある」を探す",
+    "decision": ""
+  },
+  {
+    "id": "QN-18",
+    "tool": "Quint",
+    "name": ".fail()（その手順は拒まれる）",
+    "source": "docs/research/14-quint.md の 3.1",
+    "status": "partial",
+    "uso800": "`is unsat` のテスト。`{ some o: Order | pay[o] and after (ship[o] and after cancel[o]) } is unsat`",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn18-run-fail.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "3 件中 3 件合格",
+          "cancelAfterShipRejected"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn18-run-fail-buggy.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 1,
+        "stdout": [
+          "FAIL  cancelAfterShipRejected",
+          "1 件不合格"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/occurrence.rs"
+    ],
+    "gap": "専用の構文はない（QN-17 と同じ理由）。ガードが偽で拒まれる操作の確認は、手で書くほかに `testgen --rejects` が自動で作る（QN-33）",
+    "decision": ""
+  },
+  {
+    "id": "QN-19",
+    "tool": "Quint",
+    "name": "REPL",
+    "source": "docs/research/14-quint.md の 3.2",
+    "status": "partial",
+    "uso800": "`uso800 eval SPEC --cmd NAME --state N --expr EXPR`（1 回）、`--expr` なしで標準入力の REPL。ブラウザ版にもある",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn19-repl.uso",
+        "run": [
+          "eval",
+          "--cmd",
+          "Shipping",
+          "--state",
+          "0",
+          "--expr",
+          "Order.status"
+        ],
+        "exit": 0,
+        "stdout": [
+          "[state 0] {Unpaid}"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn19-repl.uso",
+        "run": [
+          "eval",
+          "--cmd",
+          "Shipping",
+          "--state",
+          "2",
+          "--expr",
+          "Order.status"
+        ],
+        "exit": 0,
+        "stdout": [
+          "[state 2] {Shipped}"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn19-repl.uso",
+        "run": [
+          "eval",
+          "--cmd",
+          "Shipping",
+          "--state",
+          "2",
+          "--expr",
+          "Order.nothing"
+        ],
+        "exit": 2,
+        "stdout": [
+          "E0307"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-cli/tests/query_cmd.rs"
+    ],
+    "gap": "評価できるのは、検査で見つかった反例・例の状態の上の式だけ。Quint の REPL のように、action を打って状態を進める・`val` を定義して試すことはできない",
+    "decision": ""
+  },
+  {
+    "id": "QN-20",
+    "tool": "Quint",
+    "name": "ランダムなシミュレーション（quint run）",
+    "source": "docs/research/14-quint.md の 3.2 と 5 節 B2",
+    "status": "has",
+    "uso800": "`uso800 simulate SPEC [--runs N] [--steps M] [--seed S]`。SAT で初期状態を選び、有効な操作と引数を一様に乱択して毎ステップ不変条件を見る。結果に、調べたトレースの本数・長さ・種を出す（conformance.md 11.2）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn20-simulate-good.uso",
+        "run": [
+          "simulate",
+          "--seed",
+          "7"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例は見つかりませんでした",
+          "トレース 20 本",
+          "種 7"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn20-simulate-bad.uso",
+        "run": [
+          "simulate",
+          "--seed",
+          "7"
+        ],
+        "exit": 1,
+        "stdout": [
+          "反例: トレース 0（種 7）",
+          "invariant Small",
+          "inc[c=Ctr$0] → inc[c=Ctr$0] → inc[c=Ctr$0] → inc[c=Ctr$0]"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/simulate.rs",
+      "crates/uso800-cli/tests/simulate_cmd.rs",
+      "scripts/simulate-test.mjs"
+    ],
+    "gap": "時相の性質（活性）は Quint の run と同じく調べない（`checked.skipped` に理由つきで出す）",
+    "decision": ""
+  },
+  {
+    "id": "QN-21",
+    "tool": "Quint",
+    "name": "--seed（再現できる乱数）",
+    "source": "docs/research/14-quint.md の 3.2",
+    "status": "has",
+    "uso800": "`--seed S`（乱数は自前の SplitMix64）。反例には `--seed S --runs 1` の再現コマンドが付く。同じ入力・同じビルドなら出力は一字一句同じ",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn20-simulate-bad.uso",
+        "run": [
+          "simulate",
+          "--seed",
+          "7",
+          "--runs",
+          "1"
+        ],
+        "exit": 1,
+        "stdout": [
+          "再現: uso800 simulate",
+          "--seed 7 --runs 1 --steps 30",
+          "操作の列（4 回）"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn20-simulate-bad.uso",
+        "run": [
+          "simulate",
+          "--seed",
+          "3"
+        ],
+        "exit": 1,
+        "stdout": [
+          "トレース 0（種 3）"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/simulate.rs",
+      "crates/uso800-cli/tests/simulate_cmd.rs"
+    ],
+    "gap": "版をまたぐ再現は乱数の列（操作の選び方）までで、SAT が選ぶ次の状態の細部は保証しない（conformance.md 11.2 の限界）",
+    "decision": ""
+  },
+  {
+    "id": "QN-22",
+    "tool": "Quint",
+    "name": "--max-steps と --max-samples",
+    "source": "docs/research/14-quint.md の 3.2",
+    "status": "has",
+    "uso800": "`--steps M`（1 本あたりの操作の回数の上限。既定 30）と `--runs N`（トレースの本数。既定 20）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn20-simulate-bad.uso",
+        "run": [
+          "simulate",
+          "--seed",
+          "7",
+          "--steps",
+          "3"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例は見つかりませんでした",
+          "上限 3"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn20-simulate-bad.uso",
+        "run": [
+          "simulate",
+          "--seed",
+          "7",
+          "--steps",
+          "4"
+        ],
+        "exit": 1,
+        "stdout": [
+          "操作の列（4 回）",
+          "上限 4"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/simulate.rs",
+      "crates/uso800-cli/tests/simulate_cmd.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "QN-23",
+    "tool": "Quint",
+    "name": "--invariant(s)（検査する不変条件を選ぶ）",
+    "source": "docs/research/14-quint.md の 3.2",
+    "status": "has",
+    "uso800": "`invariant` は毎ステップ見る。`--assert NAME` で `always P` の形の assert を選ぶ。`--invariants claim|assume` は、不変条件を action が保つかを調べるか（`claim`）、前提にするか（`assume`）を選ぶ",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn23-assert-select.uso",
+        "run": [
+          "simulate",
+          "--seed",
+          "5",
+          "--assert",
+          "AtMostFive"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例は見つかりませんでした",
+          "assert 1 個"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn23-assert-select.uso",
+        "run": [
+          "simulate",
+          "--seed",
+          "5",
+          "--assert",
+          "AtMostTwo"
+        ],
+        "exit": 1,
+        "stdout": [
+          "表明 AtMostTwo",
+          "操作の列（3 回）"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/simulate.rs",
+      "crates/uso800-cli/tests/simulate_cmd.rs"
+    ],
+    "gap": "`invariant` の名前を `--invariant` で選ぶ指定はない（`invariant` は常に全部見る。選べるのは `assert`）",
+    "decision": ""
+  },
+  {
+    "id": "QN-24",
+    "tool": "Quint",
+    "name": "どの不変条件が破れたかの報告と、番号つきの状態の列",
+    "source": "docs/research/14-quint.md の 3.2（反例の見せ方）と 5 節 B5",
+    "status": "has",
+    "uso800": "反例に、破れた `invariant`・`assert` の名前・状態の番号・操作の列（JSON は `violation.log`）が付く。`check` は番号つきの状態（`state 0`…）と変化（`0 → 1`）を出す",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn24-which-invariant.uso",
+        "run": [
+          "simulate",
+          "--seed",
+          "3"
+        ],
+        "exit": 1,
+        "stdout": [
+          "invariant Small が成り立ちません",
+          "invariant 2 個"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn13-invariant-bad.uso",
+        "run": [
+          "check"
+        ],
+        "exit": 1,
+        "stdout": [
+          "state 0",
+          "c.n",
+          "破れます"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/simulate.rs",
+      "crates/uso800-core/tests/results.rs"
+    ],
+    "gap": "`--verbosity` 0〜5 のような詳しさの段階はない（`--plain`・`--json` の 2 通り）",
+    "decision": ""
+  },
+  {
+    "id": "QN-25",
+    "tool": "Quint",
+    "name": "観測（observation・--witnesses）と到達の数え方",
+    "source": "docs/research/14-quint.md の 3.2（観測の数え方）と 5 節 B4",
+    "status": "partial",
+    "uso800": "`uso800 simulate --observe EXPR`（成り立つ状態に着いたトレースの本数を数え、1 本も着かなければ「仕様が空かもしれません」と警告。失敗にはしない）。有界の版は `assert P is consistent with Q`（grammar.md 19 章。到達できないと空振り `vacuous` で不合格）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn25-observe.uso",
+        "run": [
+          "simulate",
+          "--seed",
+          "5",
+          "--observe",
+          "some c: Ctr | c.n = 3"
+        ],
+        "exit": 0,
+        "stdout": [
+          "観測 `some c: Ctr | c.n = 3`: 13 本のトレースで着きました"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn25-observe.uso",
+        "run": [
+          "simulate",
+          "--seed",
+          "5",
+          "--observe",
+          "some c: Ctr | c.n = 4"
+        ],
+        "exit": 0,
+        "stdout": [
+          "1 本のトレースでも着きませんでした"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn25-consistent.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 0,
+        "stdout": [
+          "PASS  ShippedReached is consistent with StartsUnpaid"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn25-consistent-vacuous.uso",
+        "run": [
+          "test"
+        ],
+        "exit": 1,
+        "stdout": [
+          "[vacuous]",
+          "E0352"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/simulate.rs",
+      "crates/uso800-core/tests/relation.rs"
+    ],
+    "gap": "`observation 名前 = …` を仕様の中に宣言する構文はない（CLI の `--observe EXPR` か、テストの `is consistent with`）。「N 本のうち M 本（P%）」の割合の表示はなく、着いた本数・延べ状態数・最初の状態の番号を出す。`--observation`（到達した最初のトレースで止まる）や `quint verify --search-observations`（SMT で到達を探す）に当たる動きはなく、有界の到達は `run` と `is consistent with` で代える",
+    "decision": ""
+  },
+  {
+    "id": "QN-26",
+    "tool": "Quint",
+    "name": "複数のトレースの作成（--n-traces・--out-itf）",
+    "source": "docs/research/14-quint.md の 3.2",
+    "status": "partial",
+    "uso800": "`simulate --runs N` が N 本を作る。反例のあった実行は `--out FILE` にログで書き、`--cases FILE` で accept・reject のケース（`testgen` と同じ形）を書く。ITF は `testgen --format itf`",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn26-multi-traces.uso",
+        "run": [
+          "simulate",
+          "--runs",
+          "5",
+          "--seed",
+          "3"
+        ],
+        "exit": 0,
+        "stdout": [
+          "トレース 5 本（頼んだのは 5）"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-cli/tests/simulate_cmd.rs",
+      "crates/uso800-core/tests/simulate.rs"
+    ],
+    "gap": "`simulate` は ITF を直接は書かない（`--cases` は uso800 のログ形式）。`--n-traces`（最も長いトレース N 本を残す）に当たる絞り込みと `--out-itf` はない。ITF にするには `uso800 itf export` か `testgen --format itf` を使う",
+    "decision": ""
+  },
+  {
+    "id": "QN-27",
+    "tool": "Quint",
+    "name": "有界のモデル検査（quint verify。Apalache の SMT）",
+    "source": "docs/research/14-quint.md の 3.2",
+    "status": "has",
+    "uso800": "`uso800 check`（SAT。有界。範囲は `for 3 Order, 4 bits, 8 steps`）。結果に、どこまで調べたか（`bounds`・`complete: false`）が出る",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn13-invariant-good.uso",
+        "run": [
+          "check"
+        ],
+        "exit": 0,
+        "stdout": [
+          "反例なし",
+          "6 steps"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn13-invariant-bad.uso",
+        "run": [
+          "check"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: Small"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/temporal.rs",
+      "crates/uso800-core/tests/alloy_trace.rs",
+      "crates/uso800-core/tests/differential.rs"
+    ],
+    "gap": "`--random-transitions`（記号的なシミュレーション）に当たるものはない。検査器は uso800 自身の SAT で、Apalache・TLC ではない（QN-29）",
+    "decision": ""
+  },
+  {
+    "id": "QN-28",
+    "tool": "Quint",
+    "name": "帰納的不変条件・無界の検査（--inductive-invariant）",
+    "source": "docs/research/14-quint.md の 3.2",
+    "status": "has",
+    "uso800": "`check inductive 名前 for …`（base と step を調べ、CTI を出す。grammar.md 12 章）、`check 名前 for …, unbounded steps`（k-帰納法。17 章）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn28-inductive.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 0,
+        "stdout": [
+          "帰納的"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn28-inductive.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1"
+        ],
+        "exit": 1,
+        "stdout": [
+          "帰納的でない: step",
+          "P が破れる"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn28-unbounded.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "0"
+        ],
+        "exit": 0,
+        "stdout": [
+          "どの長さのトレースでも成り立つ"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn28-unbounded.uso",
+        "run": [
+          "check",
+          "--cmd",
+          "1"
+        ],
+        "exit": 1,
+        "stdout": [
+          "違反: NotTwo"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/inductive.rs",
+      "crates/uso800-core/tests/unbounded.rs",
+      "crates/uso800-cli/tests/unbounded.rs"
+    ],
+    "gap": "無界なのはトレースの長さだけ。原子のスコープは有限のまま（`bounds.complete` は false）",
+    "decision": ""
+  },
+  {
+    "id": "QN-29",
+    "tool": "Quint",
+    "name": "Apalache・TLC の呼び出し（--backend=tlc・quint verify の実行）",
+    "source": "docs/research/14-quint.md の 3.2 と 6 節",
+    "status": "not_added",
+    "uso800": "",
+    "witness": [],
+    "tests": [],
+    "gap": "外部の検査器は呼ばない（Java に依存しない方針）。uso800 自身の SAT（BatSat・CaDiCaL）で有界の検査をする。必要なら ITF で結果だけ受ける（QN-30）",
+    "decision": "docs/research/14-quint.md の 6 節「Apalache・TLC への書き出し・呼び出し」と docs/research/15-round18-summary.md の 4 節「外部の検査器（nuXmv・Apalache・TLC・Z3 の SMT）を uso800 から呼ぶこと」。docs/decisions.md の Round 18「足さないもの」（Round 18 の「足さないもの」。2026-12-01 にユーザーが [決定] にした）"
+  },
+  {
+    "id": "QN-30",
+    "tool": "Quint",
+    "name": "ITF の読み込み（Quint・Apalache のトレースを検査する）",
+    "source": "docs/research/14-quint.md の 3.3 と 5 節 B1",
+    "status": "has",
+    "uso800": "`uso800 trace SPEC --itf trace.itf.json [--map map.json]`（`#bigint`・`#set`・`#map`・`#tup`・レコード・`loop`・`mbt::actionTaken`・`mbt::nondetPicks`。conformance.md 12 章）。実物の Quint の `--mbt` のトレースでの確認は `scripts/quint-itf-test.sh`（Quint がある環境）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn30-order.uso",
+        "run": [
+          "trace",
+          "--itf",
+          "selfcheck/features/quint/qn30-order.itf.json",
+          "--map",
+          "selfcheck/features/quint/qn30-order.map.json"
+        ],
+        "exit": 0,
+        "stdout": [
+          "適合: ログは仕様で許されます"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn30-order.uso",
+        "run": [
+          "trace",
+          "--itf",
+          "selfcheck/features/quint/qn30-order-run.itf.json",
+          "--map",
+          "selfcheck/features/quint/qn30-order-run.map.json"
+        ],
+        "exit": 0,
+        "stdout": [
+          "適合: ログは仕様で許されます",
+          "状態 5 個"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn30-order.uso",
+        "run": [
+          "trace",
+          "--itf",
+          "selfcheck/features/quint/qn30-order-bad.itf.json",
+          "--map",
+          "selfcheck/features/quint/qn30-order-run.map.json"
+        ],
+        "exit": 1,
+        "stdout": [
+          "不一致: 遷移 2→3",
+          "action cancel"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/itf.rs",
+      "crates/uso800-cli/tests/itf_cmd.rs",
+      "crates/uso800-mcp/tests/itf.rs",
+      "scripts/quint-itf-test.sh",
+      "scripts/itf-order-impl-test.sh"
+    ],
+    "gap": "集合の集合・集合の中のマップ・payload のある和型・無限の整数は写せず、診断（E0722・E0723）で断る。変数と uso800 のフィールドの対応は、名前が違えば写像ファイルを利用者が書く",
+    "decision": ""
+  },
+  {
+    "id": "QN-31",
+    "tool": "Quint",
+    "name": "ITF の書き出し（トレースを ITF にする）",
+    "source": "docs/research/14-quint.md の 3.3 と 5 節 B1",
+    "status": "has",
+    "uso800": "`uso800 testgen SPEC --format itf [--out DIR]`、`uso800 itf export SPEC log.json`。往復（ログ → ITF → ログ）はテストで一致を確かめている（conformance.md 12.6）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn30-order.uso",
+        "run": [
+          "testgen",
+          "--format",
+          "itf",
+          "--count",
+          "1",
+          "--steps",
+          "3"
+        ],
+        "exit": 0,
+        "stdout": [
+          "\"format\": \"ITF\"",
+          "mbt::actionTaken",
+          "#map"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn30-order.uso",
+        "run": [
+          "trace",
+          "--itf",
+          "selfcheck/features/quint/qn31-testgen-accept.itf.json"
+        ],
+        "exit": 0,
+        "stdout": [
+          "適合: ログは仕様で許されます",
+          "状態 3 個"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/itf.rs",
+      "crates/uso800-cli/tests/itf_cmd.rs",
+      "scripts/itf-order-impl-test.sh"
+    ],
+    "gap": "`#meta.varTypes`（Apalache への入力に要る）は埋めない。reject のケースは、ITF では前置きのトレースと `#meta.uso800.log_meta.attempt` になる（ITF に「拒む」を表す標準の欄はない）",
+    "decision": ""
+  },
+  {
+    "id": "QN-32",
+    "tool": "Quint",
+    "name": "--mbt（mbt::actionTaken・mbt::nondetPicks）",
+    "source": "docs/research/14-quint.md の 3.3",
+    "status": "has",
+    "uso800": "ITF の状態の `mbt::actionTaken`（遷移の action 名）と `mbt::nondetPicks`（引数）を読み、`actions`・`args` の写像で仕様の名前に直す。書く側（`testgen --format itf`）も同じキーを出す（conformance.md 12.4）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn30-order.uso",
+        "run": [
+          "trace",
+          "--itf",
+          "selfcheck/features/quint/qn30-order-run.itf.json",
+          "--map",
+          "selfcheck/features/quint/qn30-order-run.map.json"
+        ],
+        "exit": 0,
+        "stdout": [
+          "ログの action 指定つき"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn30-order.uso",
+        "run": [
+          "trace",
+          "--itf",
+          "selfcheck/features/quint/qn30-order-bad.itf.json",
+          "--map",
+          "selfcheck/features/quint/qn30-order-run.map.json"
+        ],
+        "exit": 1,
+        "stdout": [
+          "ログが示す action cancel では説明できません"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/itf.rs",
+      "scripts/quint-itf-test.sh"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "QN-33",
+    "tool": "Quint",
+    "name": "モデルベーステストのケースの生成",
+    "source": "docs/research/14-quint.md の 3.3 と 4 節",
+    "status": "has",
+    "uso800": "`uso800 testgen SPEC [--count N] [--steps K] [--rejects M]`。accept（実装が受け入れるべき操作の列）と reject（拒むべき操作）。出す前に `trace` で自己検査する（conformance.md 4 章）。実装の例は `examples/order-impl`",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn30-order.uso",
+        "run": [
+          "testgen",
+          "--count",
+          "2",
+          "--steps",
+          "3",
+          "--rejects",
+          "2"
+        ],
+        "exit": 0,
+        "stdout": [
+          "accept 2 件",
+          "reject 8 件",
+          "で pay[o=Order$0] は拒む"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/conformance.rs",
+      "crates/uso800-cli/tests/conformance_cmd.rs",
+      "examples/order-impl/tests/replay_cases.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "QN-34",
+    "tool": "Quint",
+    "name": "Quint Connect（Driver・State で実装と仕様を各ステップで比べる）",
+    "source": "docs/research/14-quint.md の 3.3 と 5 節 B6",
+    "status": "partial",
+    "uso800": "仕様側は `testgen`（accept・reject）と `trace`（ずれの報告・`diverges`）。実装側の使い方は `docs/guide/implementation-testing.md` と例 `examples/order-impl`（Rust）・`examples/order-impl-ts`（TypeScript）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn30-order.uso",
+        "run": [
+          "testgen",
+          "--count",
+          "1",
+          "--steps",
+          "2"
+        ],
+        "exit": 0,
+        "stdout": [
+          "accept 1 件"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn30-order.uso",
+        "run": [
+          "trace",
+          "selfcheck/features/quint/qn34-order-log-bad.json"
+        ],
+        "exit": 1,
+        "stdout": [
+          "不一致: 遷移 2→3",
+          "action ごとに、合わない理由"
+        ]
+      }
+    ],
+    "tests": [
+      "examples/order-impl/tests/replay_cases.rs",
+      "examples/order-impl/tests/random_diff.rs",
+      "crates/uso800-cli/tests/conformance_cmd.rs"
+    ],
+    "gap": "`Driver`・`State` に当たる言語ごとのライブラリ（`#[quint_test]` のようなテストの雛形）はない。利用者が手引きと例を見て書く",
+    "decision": "docs/research/15-round18-summary.md の 3 節の表（B6）は優先度「低」。作るとは決めていない（docs/decisions.md の Round 18 の表も「低」）"
+  },
+  {
+    "id": "QN-35",
+    "tool": "Quint",
+    "name": "実装のログの検査（トレースの検証。逆向き）",
+    "source": "docs/research/14-quint.md の 3.3（トレースの検証）と 4 節",
+    "status": "has",
+    "uso800": "`uso800 trace SPEC log.json`（部分ログ・並行のログ・ITF も）。ずれた遷移と、仕様がその状態で許す操作（`allowed`）を報告する",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn30-order.uso",
+        "run": [
+          "trace",
+          "selfcheck/features/quint/qn34-order-log-ok.json"
+        ],
+        "exit": 0,
+        "stdout": [
+          "適合: ログは仕様で許されます",
+          "状態 5 個"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn30-order.uso",
+        "run": [
+          "trace",
+          "selfcheck/features/quint/qn34-order-log-bad.json"
+        ],
+        "exit": 1,
+        "stdout": [
+          "不一致: 遷移 2→3",
+          "ガードが偽です"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/conformance.rs",
+      "crates/uso800-core/tests/partial_log.rs",
+      "crates/uso800-core/tests/concurrent_log.rs",
+      "crates/uso800-cli/tests/conformance_cmd.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "QN-36",
+    "tool": "Quint",
+    "name": "型検査（quint typecheck）",
+    "source": "docs/research/14-quint.md の 3.2 と 4 節",
+    "status": "partial",
+    "uso800": "`uso800 parse SPEC`（構文解析と型検査だけ。診断の番号つき。grammar.md 6 章・9 章）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn36-typecheck-good.uso",
+        "run": [
+          "parse"
+        ],
+        "exit": 0,
+        "stdout": [
+          "OK: 宣言 3"
+        ]
+      },
+      {
+        "spec": "selfcheck/features/quint/qn36-typecheck-bad.uso",
+        "run": [
+          "parse"
+        ],
+        "exit": 2,
+        "stdout": [
+          "E0307",
+          "colour"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-core/tests/typeck.rs",
+      "crates/uso800-core/tests/typeck_errors.rs",
+      "crates/uso800-cli/tests/parse.rs"
+    ],
+    "gap": "uso800 の型は sig と関係の項数・sig の包含の検査で、Quint の値の型（`int`・`Set[T]`・マップ・和型・多相）ではない。効果（QN-37）の検査もない",
+    "decision": ""
+  },
+  {
+    "id": "QN-37",
+    "tool": "Quint",
+    "name": "効果（effect）システム",
+    "source": "docs/research/14-quint.md の 3.1 と 6 節",
+    "status": "missing",
+    "uso800": "",
+    "witness": [],
+    "tests": [],
+    "gap": "action が読み書きする変数の整合を検査する仕組みはない。uso800 は行単位のフレーム規則で書き忘れを防ぎ、診断 E0410（残りの部分が決まっていないかもしれない）などを出す。調査（docs/research の 6 節）は足さないほうがよいと勧めているが、decisions.md の決定にはなっていない。",
+    "decision": ""
+  },
+  {
+    "id": "QN-38",
+    "tool": "Quint",
+    "name": "LSP と VS Code の拡張・ITF Trace Viewer",
+    "source": "docs/research/14-quint.md の 3.2 と 6 節",
+    "status": "missing",
+    "uso800": "",
+    "witness": [],
+    "tests": [],
+    "gap": "診断は CLI・MCP・ブラウザ（Web Worker）で出す。エディタの LSP はない。調査（docs/research の 6 節）は足さないほうがよいと勧めているが、decisions.md の決定にはなっていない。",
+    "decision": ""
+  },
+  {
+    "id": "QN-39",
+    "tool": "Quint",
+    "name": "Choreo（分散プロトコルを書く枠組み）",
+    "source": "docs/research/14-quint.md の 3.3 と 6 節",
+    "status": "missing",
+    "uso800": "",
+    "witness": [],
+    "tests": [],
+    "gap": "message soup・listener・環境の分離のライブラリはない。分散・並行の実装のログの検査は `trace` の並行のログ（conformance.md 9 章）にある。調査（docs/research の 6 節）は足さないほうがよいと勧めているが、decisions.md の決定にはなっていない。",
+    "decision": ""
+  },
+  {
+    "id": "QN-40",
+    "tool": "Quint",
+    "name": "無限の値の世界（無限の整数・入れ子のマップ・集合の集合）",
+    "source": "docs/research/14-quint.md の 3.1 と 6 節",
+    "status": "not_added",
+    "uso800": "",
+    "witness": [],
+    "tests": [],
+    "gap": "uso800 は関係論理と有界の原子。ITF に入れるときも、集合の集合・payload のある和型は E0722 で断る",
+    "decision": "docs/research/15-round18-summary.md の 4 節「Quint の値の世界（無限の整数・マップ・和型）をそのまま入れること」は足さない（docs/research/14-quint.md の 6 節「Quint の構文・型の取り込み」も同じ）（Round 18 の「足さないもの」。2026-12-01 にユーザーが [決定] にした）"
+  },
+  {
+    "id": "QN-41",
+    "tool": "Quint",
+    "name": "compile（TLA+・JSON への変換）",
+    "source": "docs/research/14-quint.md の 3.2",
+    "status": "missing",
+    "uso800": "",
+    "witness": [],
+    "tests": [],
+    "gap": "TLA+ への書き出しはない。書き出せるのは Lean 4（`uso800 lean`）と Alloy（MCP の `alloy_export`）。調査のまとめの 4 節は「外部の検査器を呼ぶこと」は足さないとするが、「書き出して CI の差分テストで使うのはよい」としている（decisions.md の優先度の表では「低」）。",
+    "decision": ""
+  },
+  {
+    "id": "QN-42",
+    "tool": "Quint",
+    "name": "LLM との連携（Quint LLM Kit・Agent Skills）",
+    "source": "docs/research/14-quint.md の 3.2 と 4 節",
+    "status": "has",
+    "uso800": "MCP サーバー（`uso800 mcp`）。CLI の `--json` は MCP と同じ結果 JSON（反例が正本）",
+    "witness": [
+      {
+        "spec": "selfcheck/features/quint/qn42-json-for-agents.uso",
+        "run": [
+          "check",
+          "--json"
+        ],
+        "exit": 1,
+        "stdout": [
+          "\"schema_version\": \"0.1\"",
+          "\"status\": \"violation\"",
+          "\"complete\": false"
+        ]
+      }
+    ],
+    "tests": [
+      "crates/uso800-mcp/tests/protocol.rs"
+    ],
+    "gap": "",
+    "decision": ""
+  },
+  {
+    "id": "QN-43",
+    "tool": "Quint",
+    "name": "q::debug（実行の途中の値を出力する）・--hide",
+    "source": "docs/research/14-quint.md の 3（Quint の言語・道具の機能。研究の表には載っていない）",
+    "status": "missing",
+    "uso800": "",
+    "witness": [],
+    "tests": [],
+    "gap": "仕様の式の途中で値を印字する機能はない。値は反例・例の表示と `uso800 eval` で見る。`--hide`（表示する変数を絞る）に当たるオプションもない。研究 14 の表にも載っておらず、足すかどうかを決めていない",
+    "decision": ""
+  },
+  {
+    "id": "QN-44",
+    "tool": "Quint",
+    "name": "--witnesses（非推奨）",
+    "source": "docs/research/14-quint.md の 3.2 と 6 節",
+    "status": "missing",
+    "uso800": "",
+    "witness": [],
+    "tests": [],
+    "gap": "Quint 自身が v0.34.0 で非推奨にした。観測（QN-25）で置き換える。調査（docs/research の 6 節）は足さないほうがよいと勧めているが、decisions.md の決定にはなっていない。",
+    "decision": ""
+  }
+]

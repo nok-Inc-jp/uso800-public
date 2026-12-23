@@ -1,0 +1,176 @@
+// 生成したファイルです。手で直さないでください（node scripts/feature-coverage.mjs が書き出します）
+// Forge・Electrum・Quint の機能の一覧（selfcheck/features/*.json）と、証拠を動かした結果
+open coverage
+
+one sig FG02_w1, FG03_w1, FG04_w1, FG04_w2, FG04_w3, FG04_w4, FG05_w1, FG05_w2 extends Witness {}
+one sig FG06_w1, FG06_w2, FG08_w1, FG08_w2, FG09_w1, FG09_w2, FG09_w3, FG10_w1 extends Witness {}
+one sig FG10_w2, FG10_w3, FG11_w1, FG11_w2, FG13_w1, FG13_w2, FG13_w3, FG14_w1 extends Witness {}
+one sig FG14_w2, FG14_w3, FG15_w1, FG16_w1, FG16_w2, FG16_w3, FG17_w1, FG18_w1 extends Witness {}
+one sig FG19_w1, FG19_w2, FG20_w1, FG22_w1, FG23_w1, FG24_w1, FG24_w2, FG26_w1 extends Witness {}
+one sig FG26_w2, FG27_w1, FG27_w2, FG27_w3, FG27_w4, FG28_w1, FG28_w2, FG32_w1 extends Witness {}
+one sig FG33_w1, FG33_w2, FG33_w3, FG33_w4, FG34_w1, FG35_w1, FG36_w1, EL01_w1 extends Witness {}
+one sig EL02_w1, EL03_w1, EL03_w2, EL03_w3, EL03_w4, EL04_w1, EL04_w2, EL04_w3 extends Witness {}
+one sig EL05_w1, EL05_w2, EL05_w3, EL06_w1, EL06_w2, EL06_w3, EL07_w1, EL07_w2 extends Witness {}
+one sig EL07_w3, EL08_w1, EL08_w2, EL08_w3, EL08_w4, EL11_w1, EL11_w2, EL11_w3 extends Witness {}
+one sig EL12_w1, EL12_w2, EL13_w1, EL13_w2, EL13_w3, EL14_w1, EL14_w2, EL14_w3 extends Witness {}
+one sig EL14_w4, EL14_w5, EL14_w6, EL15_w1, EL15_w2, EL15_w3, EL16_w1, EL16_w2 extends Witness {}
+one sig EL17_w1, EL17_w2, EL17_w3, EL17_w4, EL18_w1, EL18_w2, EL18_w3, EL18_w4 extends Witness {}
+one sig EL18_w5, EL19_w1, EL19_w2, EL19_w3, EL20_w1, EL20_w2, EL20_w3, EL21_w1 extends Witness {}
+one sig EL21_w2, EL21_w3, EL21_w4, EL22_w1, EL22_w2, EL23_w1, EL23_w2, EL24_w1 extends Witness {}
+one sig EL24_w2, EL24_w3, EL25_w1, EL25_w2, EL26_w1, EL29_w1, EL29_w2, EL29_w3 extends Witness {}
+one sig EL29_w4, EL32_w1, EL33_w1, QN01_w1, QN01_w2, QN02_w1, QN03_w1, QN04_w1 extends Witness {}
+one sig QN05_w1, QN06_w1, QN07_w1, QN08_w1, QN09_w1, QN09_w2, QN09_w3, QN10_w1 extends Witness {}
+one sig QN10_w2, QN10_w3, QN11_w1, QN11_w2, QN11_w3, QN12_w1, QN12_w2, QN12_w3 extends Witness {}
+one sig QN13_w1, QN13_w2, QN14_w1, QN14_w2, QN14_w3, QN15_w1, QN15_w2, QN15_w3 extends Witness {}
+one sig QN15_w4, QN16_w1, QN16_w2, QN16_w3, QN17_w1, QN18_w1, QN18_w2, QN19_w1 extends Witness {}
+one sig QN19_w2, QN19_w3, QN20_w1, QN20_w2, QN21_w1, QN21_w2, QN22_w1, QN22_w2 extends Witness {}
+one sig QN23_w1, QN23_w2, QN24_w1, QN24_w2, QN25_w1, QN25_w2, QN25_w3, QN25_w4 extends Witness {}
+one sig QN26_w1, QN27_w1, QN27_w2, QN28_w1, QN28_w2, QN28_w3, QN28_w4, QN30_w1 extends Witness {}
+one sig QN30_w2, QN30_w3, QN31_w1, QN31_w2, QN32_w1, QN32_w2, QN33_w1, QN34_w1 extends Witness {}
+one sig QN34_w2, QN35_w1, QN35_w2, QN36_w1, QN36_w2, QN42_w1 extends Witness {}
+one sig FG01, FG02, FG03, FG04, FG05, FG06, FG07, FG08 extends Feature {}
+one sig FG09, FG10, FG11, FG12, FG13, FG14, FG15, FG16 extends Feature {}
+one sig FG17, FG18, FG19, FG20, FG21, FG22, FG23, FG24 extends Feature {}
+one sig FG25, FG26, FG27, FG28, FG29, FG30, FG31, FG32 extends Feature {}
+one sig FG33, FG34, FG35, FG36, EL01, EL02, EL03, EL04 extends Feature {}
+one sig EL05, EL06, EL07, EL08, EL09, EL10, EL11, EL12 extends Feature {}
+one sig EL13, EL14, EL15, EL16, EL17, EL18, EL19, EL20 extends Feature {}
+one sig EL21, EL22, EL23, EL24, EL25, EL26, EL27, EL28 extends Feature {}
+one sig EL29, EL30, EL31, EL32, EL33, EL34, EL35, EL36 extends Feature {}
+one sig QN01, QN02, QN03, QN04, QN05, QN06, QN07, QN08 extends Feature {}
+one sig QN09, QN10, QN11, QN12, QN13, QN14, QN15, QN16 extends Feature {}
+one sig QN17, QN18, QN19, QN20, QN21, QN22, QN23, QN24 extends Feature {}
+one sig QN25, QN26, QN27, QN28, QN29, QN30, QN31, QN32 extends Feature {}
+one sig QN33, QN34, QN35, QN36, QN37, QN38, QN39, QN40 extends Feature {}
+one sig QN41, QN42, QN43, QN44 extends Feature {}
+
+invariant listed {
+  Witness = FG02_w1 + FG03_w1 + FG04_w1 + FG04_w2 + FG04_w3 + FG04_w4 + FG05_w1 + FG05_w2 + FG06_w1 + FG06_w2 + FG08_w1 + FG08_w2 + FG09_w1 + FG09_w2 + FG09_w3 + FG10_w1 + FG10_w2 + FG10_w3 + FG11_w1 + FG11_w2 + FG13_w1 + FG13_w2 + FG13_w3 + FG14_w1 + FG14_w2 + FG14_w3 + FG15_w1 + FG16_w1 + FG16_w2 + FG16_w3 + FG17_w1 + FG18_w1 + FG19_w1 + FG19_w2 + FG20_w1 + FG22_w1 + FG23_w1 + FG24_w1 + FG24_w2 + FG26_w1 + FG26_w2 + FG27_w1 + FG27_w2 + FG27_w3 + FG27_w4 + FG28_w1 + FG28_w2 + FG32_w1 + FG33_w1 + FG33_w2 + FG33_w3 + FG33_w4 + FG34_w1 + FG35_w1 + FG36_w1 + EL01_w1 + EL02_w1 + EL03_w1 + EL03_w2 + EL03_w3 + EL03_w4 + EL04_w1 + EL04_w2 + EL04_w3 + EL05_w1 + EL05_w2 + EL05_w3 + EL06_w1 + EL06_w2 + EL06_w3 + EL07_w1 + EL07_w2 + EL07_w3 + EL08_w1 + EL08_w2 + EL08_w3 + EL08_w4 + EL11_w1 + EL11_w2 + EL11_w3 + EL12_w1 + EL12_w2 + EL13_w1 + EL13_w2 + EL13_w3 + EL14_w1 + EL14_w2 + EL14_w3 + EL14_w4 + EL14_w5 + EL14_w6 + EL15_w1 + EL15_w2 + EL15_w3 + EL16_w1 + EL16_w2 + EL17_w1 + EL17_w2 + EL17_w3 + EL17_w4 + EL18_w1 + EL18_w2 + EL18_w3 + EL18_w4 + EL18_w5 + EL19_w1 + EL19_w2 + EL19_w3 + EL20_w1 + EL20_w2 + EL20_w3 + EL21_w1 + EL21_w2 + EL21_w3 + EL21_w4 + EL22_w1 + EL22_w2 + EL23_w1 + EL23_w2 + EL24_w1 + EL24_w2 + EL24_w3 + EL25_w1 + EL25_w2 + EL26_w1 + EL29_w1 + EL29_w2 + EL29_w3 + EL29_w4 + EL32_w1 + EL33_w1 + QN01_w1 + QN01_w2 + QN02_w1 + QN03_w1 + QN04_w1 + QN05_w1 + QN06_w1 + QN07_w1 + QN08_w1 + QN09_w1 + QN09_w2 + QN09_w3 + QN10_w1 + QN10_w2 + QN10_w3 + QN11_w1 + QN11_w2 + QN11_w3 + QN12_w1 + QN12_w2 + QN12_w3 + QN13_w1 + QN13_w2 + QN14_w1 + QN14_w2 + QN14_w3 + QN15_w1 + QN15_w2 + QN15_w3 + QN15_w4 + QN16_w1 + QN16_w2 + QN16_w3 + QN17_w1 + QN18_w1 + QN18_w2 + QN19_w1 + QN19_w2 + QN19_w3 + QN20_w1 + QN20_w2 + QN21_w1 + QN21_w2 + QN22_w1 + QN22_w2 + QN23_w1 + QN23_w2 + QN24_w1 + QN24_w2 + QN25_w1 + QN25_w2 + QN25_w3 + QN25_w4 + QN26_w1 + QN27_w1 + QN27_w2 + QN28_w1 + QN28_w2 + QN28_w3 + QN28_w4 + QN30_w1 + QN30_w2 + QN30_w3 + QN31_w1 + QN31_w2 + QN32_w1 + QN32_w2 + QN33_w1 + QN34_w1 + QN34_w2 + QN35_w1 + QN35_w2 + QN36_w1 + QN36_w2 + QN42_w1
+  Feature = FG01 + FG02 + FG03 + FG04 + FG05 + FG06 + FG07 + FG08 + FG09 + FG10 + FG11 + FG12 + FG13 + FG14 + FG15 + FG16 + FG17 + FG18 + FG19 + FG20 + FG21 + FG22 + FG23 + FG24 + FG25 + FG26 + FG27 + FG28 + FG29 + FG30 + FG31 + FG32 + FG33 + FG34 + FG35 + FG36 + EL01 + EL02 + EL03 + EL04 + EL05 + EL06 + EL07 + EL08 + EL09 + EL10 + EL11 + EL12 + EL13 + EL14 + EL15 + EL16 + EL17 + EL18 + EL19 + EL20 + EL21 + EL22 + EL23 + EL24 + EL25 + EL26 + EL27 + EL28 + EL29 + EL30 + EL31 + EL32 + EL33 + EL34 + EL35 + EL36 + QN01 + QN02 + QN03 + QN04 + QN05 + QN06 + QN07 + QN08 + QN09 + QN10 + QN11 + QN12 + QN13 + QN14 + QN15 + QN16 + QN17 + QN18 + QN19 + QN20 + QN21 + QN22 + QN23 + QN24 + QN25 + QN26 + QN27 + QN28 + QN29 + QN30 + QN31 + QN32 + QN33 + QN34 + QN35 + QN36 + QN37 + QN38 + QN39 + QN40 + QN41 + QN42 + QN43 + QN44
+  FG01.tool = Forge and FG01.status = NotAdded and FG01.witnesses = none
+  FG02.tool = Forge and FG02.status = Has and FG02.witnesses = FG02_w1
+  FG03.tool = Forge and FG03.status = Has and FG03.witnesses = FG03_w1
+  FG04.tool = Forge and FG04.status = Has and FG04.witnesses = FG04_w1 + FG04_w2 + FG04_w3 + FG04_w4
+  FG05.tool = Forge and FG05.status = Has and FG05.witnesses = FG05_w1 + FG05_w2
+  FG06.tool = Forge and FG06.status = Has and FG06.witnesses = FG06_w1 + FG06_w2
+  FG07.tool = Forge and FG07.status = Missing and FG07.witnesses = none
+  FG08.tool = Forge and FG08.status = Has and FG08.witnesses = FG08_w1 + FG08_w2
+  FG09.tool = Forge and FG09.status = Has and FG09.witnesses = FG09_w1 + FG09_w2 + FG09_w3
+  FG10.tool = Forge and FG10.status = Has and FG10.witnesses = FG10_w1 + FG10_w2 + FG10_w3
+  FG11.tool = Forge and FG11.status = Has and FG11.witnesses = FG11_w1 + FG11_w2
+  FG12.tool = Forge and FG12.status = Missing and FG12.witnesses = none
+  FG13.tool = Forge and FG13.status = Has and FG13.witnesses = FG13_w1 + FG13_w2 + FG13_w3
+  FG14.tool = Forge and FG14.status = Partial and FG14.witnesses = FG14_w1 + FG14_w2 + FG14_w3
+  FG15.tool = Forge and FG15.status = Partial and FG15.witnesses = FG15_w1
+  FG16.tool = Forge and FG16.status = Has and FG16.witnesses = FG16_w1 + FG16_w2 + FG16_w3
+  FG17.tool = Forge and FG17.status = Has and FG17.witnesses = FG17_w1
+  FG18.tool = Forge and FG18.status = Has and FG18.witnesses = FG18_w1
+  FG19.tool = Forge and FG19.status = Has and FG19.witnesses = FG19_w1 + FG19_w2
+  FG20.tool = Forge and FG20.status = Partial and FG20.witnesses = FG20_w1
+  FG21.tool = Forge and FG21.status = NotAdded and FG21.witnesses = none
+  FG22.tool = Forge and FG22.status = Partial and FG22.witnesses = FG22_w1
+  FG23.tool = Forge and FG23.status = Has and FG23.witnesses = FG23_w1
+  FG24.tool = Forge and FG24.status = Has and FG24.witnesses = FG24_w1 + FG24_w2
+  FG25.tool = Forge and FG25.status = Missing and FG25.witnesses = none
+  FG26.tool = Forge and FG26.status = Has and FG26.witnesses = FG26_w1 + FG26_w2
+  FG27.tool = Forge and FG27.status = Has and FG27.witnesses = FG27_w1 + FG27_w2 + FG27_w3 + FG27_w4
+  FG28.tool = Forge and FG28.status = Has and FG28.witnesses = FG28_w1 + FG28_w2
+  FG29.tool = Forge and FG29.status = Missing and FG29.witnesses = none
+  FG30.tool = Forge and FG30.status = NotAdded and FG30.witnesses = none
+  FG31.tool = Forge and FG31.status = Missing and FG31.witnesses = none
+  FG32.tool = Forge and FG32.status = Partial and FG32.witnesses = FG32_w1
+  FG33.tool = Forge and FG33.status = Has and FG33.witnesses = FG33_w1 + FG33_w2 + FG33_w3 + FG33_w4
+  FG34.tool = Forge and FG34.status = Partial and FG34.witnesses = FG34_w1
+  FG35.tool = Forge and FG35.status = Partial and FG35.witnesses = FG35_w1
+  FG36.tool = Forge and FG36.status = Has and FG36.witnesses = FG36_w1
+  EL01.tool = Electrum and EL01.status = Has and EL01.witnesses = EL01_w1
+  EL02.tool = Electrum and EL02.status = Has and EL02.witnesses = EL02_w1
+  EL03.tool = Electrum and EL03.status = Has and EL03.witnesses = EL03_w1 + EL03_w2 + EL03_w3 + EL03_w4
+  EL04.tool = Electrum and EL04.status = Has and EL04.witnesses = EL04_w1 + EL04_w2 + EL04_w3
+  EL05.tool = Electrum and EL05.status = Has and EL05.witnesses = EL05_w1 + EL05_w2 + EL05_w3
+  EL06.tool = Electrum and EL06.status = Has and EL06.witnesses = EL06_w1 + EL06_w2 + EL06_w3
+  EL07.tool = Electrum and EL07.status = Has and EL07.witnesses = EL07_w1 + EL07_w2 + EL07_w3
+  EL08.tool = Electrum and EL08.status = Has and EL08.witnesses = EL08_w1 + EL08_w2 + EL08_w3 + EL08_w4
+  EL09.tool = Electrum and EL09.status = Missing and EL09.witnesses = none
+  EL10.tool = Electrum and EL10.status = NotAdded and EL10.witnesses = none
+  EL11.tool = Electrum and EL11.status = Has and EL11.witnesses = EL11_w1 + EL11_w2 + EL11_w3
+  EL12.tool = Electrum and EL12.status = Has and EL12.witnesses = EL12_w1 + EL12_w2
+  EL13.tool = Electrum and EL13.status = Has and EL13.witnesses = EL13_w1 + EL13_w2 + EL13_w3
+  EL14.tool = Electrum and EL14.status = Has and EL14.witnesses = EL14_w1 + EL14_w2 + EL14_w3 + EL14_w4 + EL14_w5 + EL14_w6
+  EL15.tool = Electrum and EL15.status = Has and EL15.witnesses = EL15_w1 + EL15_w2 + EL15_w3
+  EL16.tool = Electrum and EL16.status = Has and EL16.witnesses = EL16_w1 + EL16_w2
+  EL17.tool = Electrum and EL17.status = Has and EL17.witnesses = EL17_w1 + EL17_w2 + EL17_w3 + EL17_w4
+  EL18.tool = Electrum and EL18.status = Has and EL18.witnesses = EL18_w1 + EL18_w2 + EL18_w3 + EL18_w4 + EL18_w5
+  EL19.tool = Electrum and EL19.status = Has and EL19.witnesses = EL19_w1 + EL19_w2 + EL19_w3
+  EL20.tool = Electrum and EL20.status = Has and EL20.witnesses = EL20_w1 + EL20_w2 + EL20_w3
+  EL21.tool = Electrum and EL21.status = Has and EL21.witnesses = EL21_w1 + EL21_w2 + EL21_w3 + EL21_w4
+  EL22.tool = Electrum and EL22.status = Has and EL22.witnesses = EL22_w1 + EL22_w2
+  EL23.tool = Electrum and EL23.status = Partial and EL23.witnesses = EL23_w1 + EL23_w2
+  EL24.tool = Electrum and EL24.status = Has and EL24.witnesses = EL24_w1 + EL24_w2 + EL24_w3
+  EL25.tool = Electrum and EL25.status = Partial and EL25.witnesses = EL25_w1 + EL25_w2
+  EL26.tool = Electrum and EL26.status = Partial and EL26.witnesses = EL26_w1
+  EL27.tool = Electrum and EL27.status = NotAdded and EL27.witnesses = none
+  EL28.tool = Electrum and EL28.status = Missing and EL28.witnesses = none
+  EL29.tool = Electrum and EL29.status = Has and EL29.witnesses = EL29_w1 + EL29_w2 + EL29_w3 + EL29_w4
+  EL30.tool = Electrum and EL30.status = NotAdded and EL30.witnesses = none
+  EL31.tool = Electrum and EL31.status = NotAdded and EL31.witnesses = none
+  EL32.tool = Electrum and EL32.status = Has and EL32.witnesses = EL32_w1
+  EL33.tool = Electrum and EL33.status = Has and EL33.witnesses = EL33_w1
+  EL34.tool = Electrum and EL34.status = Missing and EL34.witnesses = none
+  EL35.tool = Electrum and EL35.status = Missing and EL35.witnesses = none
+  EL36.tool = Electrum and EL36.status = NotAdded and EL36.witnesses = none
+  QN01.tool = Quint and QN01.status = Has and QN01.witnesses = QN01_w1 + QN01_w2
+  QN02.tool = Quint and QN02.status = Partial and QN02.witnesses = QN02_w1
+  QN03.tool = Quint and QN03.status = Has and QN03.witnesses = QN03_w1
+  QN04.tool = Quint and QN04.status = Partial and QN04.witnesses = QN04_w1
+  QN05.tool = Quint and QN05.status = Has and QN05.witnesses = QN05_w1
+  QN06.tool = Quint and QN06.status = Partial and QN06.witnesses = QN06_w1
+  QN07.tool = Quint and QN07.status = Partial and QN07.witnesses = QN07_w1
+  QN08.tool = Quint and QN08.status = Partial and QN08.witnesses = QN08_w1
+  QN09.tool = Quint and QN09.status = Has and QN09.witnesses = QN09_w1 + QN09_w2 + QN09_w3
+  QN10.tool = Quint and QN10.status = Has and QN10.witnesses = QN10_w1 + QN10_w2 + QN10_w3
+  QN11.tool = Quint and QN11.status = Has and QN11.witnesses = QN11_w1 + QN11_w2 + QN11_w3
+  QN12.tool = Quint and QN12.status = Has and QN12.witnesses = QN12_w1 + QN12_w2 + QN12_w3
+  QN13.tool = Quint and QN13.status = Has and QN13.witnesses = QN13_w1 + QN13_w2
+  QN14.tool = Quint and QN14.status = Has and QN14.witnesses = QN14_w1 + QN14_w2 + QN14_w3
+  QN15.tool = Quint and QN15.status = Has and QN15.witnesses = QN15_w1 + QN15_w2 + QN15_w3 + QN15_w4
+  QN16.tool = Quint and QN16.status = Partial and QN16.witnesses = QN16_w1 + QN16_w2 + QN16_w3
+  QN17.tool = Quint and QN17.status = Partial and QN17.witnesses = QN17_w1
+  QN18.tool = Quint and QN18.status = Partial and QN18.witnesses = QN18_w1 + QN18_w2
+  QN19.tool = Quint and QN19.status = Partial and QN19.witnesses = QN19_w1 + QN19_w2 + QN19_w3
+  QN20.tool = Quint and QN20.status = Has and QN20.witnesses = QN20_w1 + QN20_w2
+  QN21.tool = Quint and QN21.status = Has and QN21.witnesses = QN21_w1 + QN21_w2
+  QN22.tool = Quint and QN22.status = Has and QN22.witnesses = QN22_w1 + QN22_w2
+  QN23.tool = Quint and QN23.status = Has and QN23.witnesses = QN23_w1 + QN23_w2
+  QN24.tool = Quint and QN24.status = Has and QN24.witnesses = QN24_w1 + QN24_w2
+  QN25.tool = Quint and QN25.status = Partial and QN25.witnesses = QN25_w1 + QN25_w2 + QN25_w3 + QN25_w4
+  QN26.tool = Quint and QN26.status = Partial and QN26.witnesses = QN26_w1
+  QN27.tool = Quint and QN27.status = Has and QN27.witnesses = QN27_w1 + QN27_w2
+  QN28.tool = Quint and QN28.status = Has and QN28.witnesses = QN28_w1 + QN28_w2 + QN28_w3 + QN28_w4
+  QN29.tool = Quint and QN29.status = NotAdded and QN29.witnesses = none
+  QN30.tool = Quint and QN30.status = Has and QN30.witnesses = QN30_w1 + QN30_w2 + QN30_w3
+  QN31.tool = Quint and QN31.status = Has and QN31.witnesses = QN31_w1 + QN31_w2
+  QN32.tool = Quint and QN32.status = Has and QN32.witnesses = QN32_w1 + QN32_w2
+  QN33.tool = Quint and QN33.status = Has and QN33.witnesses = QN33_w1
+  QN34.tool = Quint and QN34.status = Partial and QN34.witnesses = QN34_w1 + QN34_w2
+  QN35.tool = Quint and QN35.status = Has and QN35.witnesses = QN35_w1 + QN35_w2
+  QN36.tool = Quint and QN36.status = Partial and QN36.witnesses = QN36_w1 + QN36_w2
+  QN37.tool = Quint and QN37.status = Missing and QN37.witnesses = none
+  QN38.tool = Quint and QN38.status = Missing and QN38.witnesses = none
+  QN39.tool = Quint and QN39.status = Missing and QN39.witnesses = none
+  QN40.tool = Quint and QN40.status = NotAdded and QN40.witnesses = none
+  QN41.tool = Quint and QN41.status = Missing and QN41.witnesses = none
+  QN42.tool = Quint and QN42.status = Has and QN42.witnesses = QN42_w1
+  QN43.tool = Quint and QN43.status = Missing and QN43.witnesses = none
+  QN44.tool = Quint and QN44.status = Missing and QN44.witnesses = none
+  Run.passed = FG02_w1 + FG03_w1 + FG04_w1 + FG04_w2 + FG04_w3 + FG04_w4 + FG05_w1 + FG05_w2 + FG06_w1 + FG06_w2 + FG08_w1 + FG08_w2 + FG09_w1 + FG09_w2 + FG09_w3 + FG10_w1 + FG10_w2 + FG10_w3 + FG11_w1 + FG11_w2 + FG13_w1 + FG13_w2 + FG13_w3 + FG14_w1 + FG14_w2 + FG14_w3 + FG15_w1 + FG16_w1 + FG16_w2 + FG16_w3 + FG17_w1 + FG18_w1 + FG19_w1 + FG19_w2 + FG20_w1 + FG22_w1 + FG23_w1 + FG24_w1 + FG24_w2 + FG26_w1 + FG26_w2 + FG27_w1 + FG27_w2 + FG27_w3 + FG27_w4 + FG28_w1 + FG28_w2 + FG32_w1 + FG33_w1 + FG33_w2 + FG33_w3 + FG33_w4 + FG34_w1 + FG35_w1 + FG36_w1 + EL01_w1 + EL02_w1 + EL03_w1 + EL03_w2 + EL03_w3 + EL03_w4 + EL04_w1 + EL04_w2 + EL04_w3 + EL05_w1 + EL05_w2 + EL05_w3 + EL06_w1 + EL06_w2 + EL06_w3 + EL07_w1 + EL07_w2 + EL07_w3 + EL08_w1 + EL08_w2 + EL08_w3 + EL08_w4 + EL11_w1 + EL11_w2 + EL11_w3 + EL12_w1 + EL12_w2 + EL13_w1 + EL13_w2 + EL13_w3 + EL14_w1 + EL14_w2 + EL14_w3 + EL14_w4 + EL14_w5 + EL14_w6 + EL15_w1 + EL15_w2 + EL15_w3 + EL16_w1 + EL16_w2 + EL17_w1 + EL17_w2 + EL17_w3 + EL17_w4 + EL18_w1 + EL18_w2 + EL18_w3 + EL18_w4 + EL18_w5 + EL19_w1 + EL19_w2 + EL19_w3 + EL20_w1 + EL20_w2 + EL20_w3 + EL21_w1 + EL21_w2 + EL21_w3 + EL21_w4 + EL22_w1 + EL22_w2 + EL23_w1 + EL23_w2 + EL24_w1 + EL24_w2 + EL24_w3 + EL25_w1 + EL25_w2 + EL26_w1 + EL29_w1 + EL29_w2 + EL29_w3 + EL29_w4 + EL32_w1 + EL33_w1 + QN01_w1 + QN01_w2 + QN02_w1 + QN03_w1 + QN04_w1 + QN05_w1 + QN06_w1 + QN07_w1 + QN08_w1 + QN09_w1 + QN09_w2 + QN09_w3 + QN10_w1 + QN10_w2 + QN10_w3 + QN11_w1 + QN11_w2 + QN11_w3 + QN12_w1 + QN12_w2 + QN12_w3 + QN13_w1 + QN13_w2 + QN14_w1 + QN14_w2 + QN14_w3 + QN15_w1 + QN15_w2 + QN15_w3 + QN15_w4 + QN16_w1 + QN16_w2 + QN16_w3 + QN17_w1 + QN18_w1 + QN18_w2 + QN19_w1 + QN19_w2 + QN19_w3 + QN20_w1 + QN20_w2 + QN21_w1 + QN21_w2 + QN22_w1 + QN22_w2 + QN23_w1 + QN23_w2 + QN24_w1 + QN24_w2 + QN25_w1 + QN25_w2 + QN25_w3 + QN25_w4 + QN26_w1 + QN27_w1 + QN27_w2 + QN28_w1 + QN28_w2 + QN28_w3 + QN28_w4 + QN30_w1 + QN30_w2 + QN30_w3 + QN31_w1 + QN31_w2 + QN32_w1 + QN32_w2 + QN33_w1 + QN34_w1 + QN34_w2 + QN35_w1 + QN35_w2 + QN36_w1 + QN36_w2 + QN42_w1
+  Notes.gap = FG04 + FG06 + FG07 + FG08 + FG09 + FG11 + FG12 + FG13 + FG14 + FG15 + FG17 + FG19 + FG20 + FG22 + FG23 + FG24 + FG25 + FG26 + FG28 + FG29 + FG31 + FG32 + FG34 + FG35 + FG36 + EL09 + EL10 + EL23 + EL25 + EL26 + EL28 + EL34 + EL35 + QN02 + QN04 + QN05 + QN06 + QN07 + QN08 + QN10 + QN11 + QN12 + QN14 + QN16 + QN17 + QN18 + QN19 + QN20 + QN21 + QN23 + QN24 + QN25 + QN26 + QN27 + QN28 + QN29 + QN30 + QN31 + QN34 + QN36 + QN37 + QN38 + QN39 + QN40 + QN41 + QN43 + QN44
+  Notes.decision = FG01 + FG21 + FG30 + EL10 + EL27 + EL30 + EL31 + EL36 + QN04 + QN06 + QN07 + QN08 + QN10 + QN29 + QN34 + QN40
+}
+
+// 一覧が作れること（空振りの検出）
+run Consistent {} for 3 but 206 Witness, 116 Feature
+// 主張に証拠か理由があること（REQ-FC-02〜07）
+check ClaimsBacked for 3 but 206 Witness, 116 Feature
+check EveryToolListed for 3 but 206 Witness, 116 Feature
+check NoOrphanWitness for 3 but 206 Witness, 116 Feature

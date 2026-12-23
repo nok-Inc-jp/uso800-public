@@ -1,0 +1,27 @@
+// Round 25: 時相の演算子を含む述語に、`var` を読む式を引数として渡す呼び出し。引数は「呼び出しの時刻の値」で
+// 束縛され（`∃ s ∈ Uso800.subsetFns …, AtNow … (s = 引数) ∧ 本体`）、本体の中の別の時刻では、その値が定数として使われる。
+sig Item {}
+sig Box { var held: set Item, var pick: lone Item }
+pred hadAll[b: Box, s: set Item] { once (s in b.held) }
+pred hadOne[i: set Item, b: Box] { before (some (i & b.held)) }
+pred twice[b: Box, s: set Item] { hadAll[b, s] and historically (some s implies some b.held) }
+init { no held  no pick }
+action put[b: Box, i: Item] { not (i in b.held)  b.held' = b.held + i }
+action drop[b: Box, i: Item] { i in b.held  b.held' = b.held - i }
+action choose[b: Box, i: Item] { b.pick' = i }
+// 呼び出しの時刻の値で渡すので、いまの持ち物は、過去のどこか（いま）に持っている
+assert A { always (all b: Box | hadAll[b, b.held]) }
+// 選んだものを、いままでに持っていたとは限らない（反例あり）
+assert B { always (all b: Box | some b.pick implies hadAll[b, b.pick]) }
+// 持ち物を渡した時点の値で、前の状態を見る（反例あり）
+assert C { always (all b: Box | hadOne[b.pick, b] implies some b.held) }
+// 次の状態の値を引数にする
+assert D { always (all b: Box | twice[b, b.held'] implies once (some b.held')) }
+// 入れ子の呼び出し（引数がそのまま渡される）
+assert E { always (all b: Box | twice[b, b.pick] implies hadAll[b, b.pick]) }
+check A for exactly 1 Box, 2 Item, 4 steps
+check B for exactly 1 Box, 2 Item, 4 steps
+check C for exactly 1 Box, 2 Item, 4 steps
+check D for exactly 1 Box, 2 Item, 4 steps
+check E for exactly 1 Box, 2 Item, 4 steps
+run { eventually (some b: Box | twice[b, b.held] and some b.pick) } for exactly 1 Box, 2 Item, 4 steps

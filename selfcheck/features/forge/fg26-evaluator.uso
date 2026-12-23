@@ -1,0 +1,8 @@
+// 目的: Sterling の評価器（現在のインスタンスで式を評価する）に当たる uso800 eval --expr の意味を確かめます。
+// 例の中の原子は 3 個の Person で、その間の friend は p0 -> p1（出力では p0 -> p1。inst の名前で出る）だけと決めてあります（inst で固定）。
+sig Person { friend: set Person }
+inst Fixed {
+  Person = `p0 + `p1 + `p2
+  friend = `p0 -> `p1
+}
+run { some friend } for inst Fixed

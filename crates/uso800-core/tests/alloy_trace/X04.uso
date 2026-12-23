@@ -1,0 +1,16 @@
+// alloy: X04 公平性（weak fairness。`fair action`・`fair any action`）
+// expect: ok, violation, violation, ok
+// 2 つのプロセスが 1 度ずつ動く。`fair action` は引数の組ごとの弱い公平性なので、どのプロセスにもいつかは順番が回る。
+// 公平性を切る（`option fairness = off`）と、動かないまま止まり続ける反例が出る（alloy_trace.rs が確かめる）。
+one sig Flag {}
+sig P { var ran: set Flag }
+init { no ran }
+fair action step[p: P] {
+  no p.ran
+  p.ran' = Flag
+}
+assert AllRun { eventually (all p: P | some p.ran) }
+check AllRun for exactly 2 P, 4 steps                          // 公平なので、全員が動く
+check { always (some p: P | some p.ran) } for exactly 2 P, 4 steps   // 最初の状態では誰も動いていない（公平でも破れる）
+check { eventually always (some p: P | no p.ran) } for exactly 2 P, 4 steps // 全員が動くので、ずっと動かないプロセスはいない
+check { eventually always (all p: P | some p.ran) } for exactly 2 P, 4 steps

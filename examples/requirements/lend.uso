@@ -1,0 +1,47 @@
+// 図書の貸し出し（要件は lend.requirements.md）
+sig Member {}
+
+sig Book {
+  var holder: lone Member,
+}
+
+// REQ-LEND-01 本は、はじめは誰にも貸していない
+init {
+  no Book.holder
+}
+
+// REQ-LEND-02 貸していない本だけを、会員に貸せる
+action borrow[b: Book, m: Member] {
+  no b.holder
+  b.holder' = m
+}
+
+// REQ-LEND-03 借りている本だけを返せる。返すと、その本は誰にも貸していない状態に戻る
+// REQ-LEND-06 会員は、借りた本をいつまでも返さないままにはしない（弱い公平性）
+fair action giveBack[b: Book] {
+  some b.holder
+  no b.holder'
+}
+
+// REQ-LEND-04 1 冊の本を、同時に 2 人へ貸さない
+assert OneHolder {
+  always all b: Book | lone b.holder
+}
+
+// REQ-LEND-05 貸した本は、いつか返ってくる
+assert NoBookLost {
+  always all b: Book | some b.holder implies eventually no b.holder
+}
+
+check OneHolder for 3 Book, 2 Member, 6 steps
+check NoBookLost for 2 Book, 2 Member, 6 steps
+
+test expect {
+  startsEmpty:     { no Book.holder } for 2 Book, 2 Member, 3 steps is sat
+  startsLent:      { some Book.holder } for 2 Book, 2 Member, 3 steps is unsat
+  canBorrow:       { eventually some Book.holder } for 2 Book, 2 Member, 3 steps is sat
+  borrowLentBook:  { eventually some b: Book | some b.holder and some b.holder' and b.holder' != b.holder } for 2 Book, 2 Member, 6 steps is unsat
+  canGiveBack:     { eventually (some Book.holder and eventually no Book.holder) } for 1 Book, 1 Member, 4 steps is sat
+  twoHolders:      { eventually some b: Book | not lone b.holder } for 2 Book, 2 Member, 6 steps is unsat
+  lentForever:     { eventually some b: Book | always some b.holder } for 2 Book, 2 Member, 6 steps is unsat
+}

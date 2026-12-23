@@ -1,0 +1,6 @@
+// QN-24: どの不変条件が破れたかを名前で報告します（複数の invariant のうち Small だけが破れる）。
+sig Ctr { var n: one Int }
+init { all c: Ctr | c.n = 0 }
+invariant NonNegative { all c: Ctr | c.n >= 0 }
+invariant Small { all c: Ctr | c.n <= 3 }
+action inc[c: Ctr] { c.n' = plus[c.n, 1] }

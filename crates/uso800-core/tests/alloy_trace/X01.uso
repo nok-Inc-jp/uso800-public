@@ -1,0 +1,13 @@
+// alloy: X01 具体例とテスト（test expect と example）
+// expect: sat
+// expect-tests: pass, pass, fail
+// expect-examples: pass, fail
+sig A {}
+run { some A } for 1
+test expect {
+  a: { some A } for 2 is sat
+  b: { some A and no A } for 2 is unsat
+  c: { lone A } for 2 is theorem
+}
+example e is { some A } for { A = `A0 }
+example f is { no A } for { A = `A0 }

@@ -1,0 +1,9 @@
+enum Pos { A, B }
+one sig Run { var pos: one Pos }
+init { Run.pos = A }
+action go { Run.pos' = B }
+assert Never { always Run.pos = A }
+// `after` を含むので、`--unbounded` にできない（有界で調べる）
+assert Next { always (Run.pos = B implies after Run.pos = B) }
+check Never for 3 steps
+check Next for 3 steps

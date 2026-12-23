@@ -1,0 +1,14 @@
+// EL-24（Electrum E11 の「いま有効なイベント」の一覧）の証拠。`uso800 enabled`（反例・例の状態で、起こせる操作と引数）。
+// 確かめる意味: 状態ごとに、その状態でガードを満たす操作だけが列に出る（出ない操作は 0 通り）。
+// 成り立つべき: 閉じた扉（Closed）では open と lock が有効。成り立たないべき: 鍵のかかった扉（Locked）で open は有効ではない。
+
+enum St { Locked, Closed, Open }
+one sig Door { var st: one St }
+init { Door.st = Locked }
+action unlock[d: Door] { d.st = Locked and d.st' = Closed }
+action open[d: Door]   { d.st = Closed and d.st' = Open }
+action close[d: Door]  { d.st = Open   and d.st' = Closed }
+action lock[d: Door]   { d.st = Closed and d.st' = Locked }
+
+assert NeverOpen { always (Door.st != Open) }
+check NeverOpen for 1 Door, 5 steps

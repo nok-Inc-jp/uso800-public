@@ -1,0 +1,8 @@
+// expect: unsat, unsat
+// `lone sig` の「高々 1」は、子の `one sig` に合わせて広がらない（スコープが決める上限だけが広がる）。
+// `lone sig A` の下に `one sig` が 2 つあると、スコープによらず矛盾する（Alloy と同じ）
+lone sig A {}
+one sig A1 extends A {}
+one sig A2 extends A {}
+run { some A1 } for 1
+run { some A1 } for 3

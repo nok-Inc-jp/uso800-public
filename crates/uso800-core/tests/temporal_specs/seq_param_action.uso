@@ -1,0 +1,13 @@
+// 操作の引数に seq を書ける（Round 17）。load は列そのものを引数に取る
+// expect: ok, violation, sat, ok
+sig Item {}
+sig Queue { var items: seq Item }
+pred isShort[s: seq Item] { #s <= 2 }
+init { all q: Queue | isEmpty[q.items] }
+action load[q: Queue, s: seq Item] { #s <= 2 and q.items' = s }
+action pop[q: Queue] { some q.items and q.items' = rest[q.items] }
+
+check { always all q: Queue | isShort[q.items] } for 1 Queue, 2 Item, 4 steps, 3 seq
+check { always all q: Queue | #q.items <= 1 } for 1 Queue, 2 Item, 4 steps, 3 seq
+run { eventually some q: Queue | #q.items = 2 and after #q.items = 1 } for 1 Queue, 2 Item, 4 steps, 3 seq
+check { always all q: Queue | some q.items implies one first[q.items] } for 1 Queue, 2 Item, 4 steps, 3 seq

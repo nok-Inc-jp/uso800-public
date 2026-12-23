@@ -1,0 +1,5 @@
+// alloy: C07 名前つきコマンド（run name { ... }）
+// expect: sat, violation
+sig A {}
+run foo { some A } for 2
+check { lone A } for 2

@@ -1,0 +1,8 @@
+// alloy: L02 包含・等価
+// expect: ok, ok, violation, ok, violation
+sig A { r: set A }
+check { r in A -> A } for 3
+check { A in A } for 3
+check { r != A -> A } for 3
+check { r = r } for 3
+check { A != A } for 3

@@ -1,0 +1,14 @@
+// expect: unsat, sat, ok, ok, unsat, sat, ok
+// known: 有限集合上で、どの要素にも後ろがあり（全域的）、循環のない関係は、空でない集合では作れない（後ろをたどり続けると、有限個の要素のどこかに戻るため）
+// known: 空の集合なら、どちらの条件も空に成り立つ（1 番）。2 番は「全域的かつ循環なしなら要素がない」の check 版（反例なし）
+// known: 後ろがあるという条件（全域的）を外すと、鎖ができる（5 番は 1 要素で全域的は unsat、6 番は循環なしだけなら sat）。6 番の check は「循環のない有限の関係には、後ろのない要素（行き止まり）がある」（反例なし）
+sig Node { next: set Node }
+pred total { all n: Node | some n.next }
+pred acyclic { no n: Node | n in n >> ^next }
+run { total and acyclic and some Node } for exactly 4 Node
+run { total and acyclic } for 4
+check { (total and acyclic) implies no Node } for 6 Node
+check { (total and acyclic) implies no Node } for 3 Node
+run { total and acyclic and some Node } for exactly 1 Node
+run { acyclic and some Node } for exactly 3 Node
+check { (acyclic and some Node) implies some n: Node | no n.next } for 5 Node

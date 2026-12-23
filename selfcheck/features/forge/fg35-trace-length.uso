@@ -1,0 +1,17 @@
+// 目的: Forge の max_tracelength に当たる、N steps（トレースの長さの上限）の意味を確かめます。
+// 3 steps では 3 回の遷移では届かない状態に着けず、5 steps なら着ける。
+enum Level { L0, L1, L2, L3, L4 }
+one sig C { var lv: one Level }
+init { C.lv = L0 }
+action up {
+  C.lv = L0 implies C.lv' = L1
+  C.lv = L1 implies C.lv' = L2
+  C.lv = L2 implies C.lv' = L3
+  C.lv = L3 implies C.lv' = L4
+  C.lv = L4 implies C.lv' = L4
+}
+test expect {
+  reachL3in4:  { eventually C.lv = L3 } for 4 steps is sat
+  reachL4in3:  { eventually C.lv = L4 } for 3 steps is unsat
+  reachL4in5:  { eventually C.lv = L4 } for 5 steps is sat
+}

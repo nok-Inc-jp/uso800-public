@@ -1,0 +1,7 @@
+enum Pos { A, B }
+enum Mode { Fast, Slow }
+one sig Run { var pos: one Pos, mode: one Mode }
+init { Run.pos = A }
+action go { Run.pos' = B }
+assert Stay { always Run.pos = A }
+check Stay for 3 steps

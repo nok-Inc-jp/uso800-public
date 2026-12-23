@@ -1,0 +1,14 @@
+// alloy: T07 フレーム条件（action の行単位の自動フレーム）
+// expect: ok, ok, ok, ok, violation, sat, unsat, sat
+enum S { U, V, W }
+sig O { var st: one S, var n: lone O }
+init { all o: O | o.st = U and no o.n }
+action go[o: O] { o.st = U  o.st' = V }
+check { always all o: O | o.n' = o.n } for 3, 4 steps      // 触れなかった n は変わらない
+check { always all o, p: O | (o != p and o.st = U and o.st' = V) implies p.st' = p.st } for 3, 4 steps   // ほかの注文の行は変わらない
+check { always ((all o: O | o.st' = o.st) or (some o: O | o.st = U and o.st' = V)) } for 3, 4 steps
+check { always ((all o: O | o.st' = o.st) or (one o: O | o.st != o.st')) } for 3, 4 steps
+check { eventually some o: O | o.st = V } for 3, 4 steps    // 何も起きないステップがある
+run { eventually some o: O | o.st = V } for 3, 4 steps
+run { eventually some o: O | o.st = W } for 3, 4 steps       // W へ行く action がない
+run { eventually (some o, p: O | o != p and o.st = V and p.st = V) } for 3, 5 steps

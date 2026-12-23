@@ -1,0 +1,7 @@
+// expect: E0316
+sig A {}
+sig B {}
+example ex is { some A } for {
+  A = `X
+  B = `X
+}

@@ -1,0 +1,13 @@
+{
+  "description": "order.uso に沿った実装の部分ログ。status は状態 1 だけ記録していない（null）。refunded は全状態で記録していない（unobserved）。記録されていない値を埋めると仕様どおりになる（refunded は最後の遷移が refund か stutter かで 2 通りあるので、埋め方は 1 通りに決まらない）",
+  "sigs": { "Order": ["o1", "o2"], "Item": ["i1"] },
+  "static": { "items": [["o1", "i1"], ["o2", "i1"]] },
+  "unobserved": ["refunded"],
+  "states": [
+    { "status": [["o1", "Unpaid"], ["o2", "Unpaid"]] },
+    { "status": null },
+    { "status": [["o1", "Shipped"], ["o2", "Unpaid"]] },
+    { "status": [["o1", "Shipped"], ["o2", "Cancelled"]] },
+    { "status": [["o1", "Shipped"], ["o2", "Cancelled"]] }
+  ]
+}

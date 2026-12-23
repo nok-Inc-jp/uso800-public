@@ -1,0 +1,23 @@
+// 参照から init を落とした時相の仕様（はじめの状態が何でもよい）
+sig Item {}
+one sig Box { var items: set Item }
+
+action add[i: Item] {
+  not (i in Box.items)
+  Box.items' = Box.items + i
+}
+
+action remove[i: Item] {
+  i in Box.items
+  Box.items' = Box.items - i
+}
+
+test expect {
+  canFill: { eventually (some Box.items) } for 2 but 4 steps is sat
+  canEmptyAgain: { eventually (some Box.items and after no Box.items) } for 2 but 4 steps is sat
+  startsEmpty: { some Box.items } for 2 but 3 steps is unsat
+  grow2: { eventually (#Box.items = 2) } for 2 but 4 steps is sat
+  neverOverflows: { always (#Box.items <= 2) } for 2 but 4 steps is theorem
+}
+
+assert { eventually (some Box.items) } is consistent with { eventually (no Box.items and after some Box.items) } for 2 but 4 steps

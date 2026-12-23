@@ -1,0 +1,11 @@
+// expect: violated:3, ok, violation
+// enter にガードがない。2 つの process が続けて入ると破れる（状態は 3 個。2 steps では見逃す）。
+enum St { Idle, Crit }
+sig P { var st: one St }
+init { all p: P | p.st = Idle }
+action enter[p: P] { p.st = Idle  p.st' = Crit }
+action leave[p: P] { p.st = Crit  p.st' = Idle }
+assert Mutex { always (all p, q: P | (p.st = Crit and q.st = Crit) implies p = q) }
+check Mutex for 3 P, unbounded steps
+check Mutex for 3 P, 2 steps
+check Mutex for 3 P, 3 steps

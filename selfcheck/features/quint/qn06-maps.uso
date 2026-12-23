@@ -1,0 +1,14 @@
+// QN-06: マップ（Quint の Map[K, V]）。有限の領域をもつ関係 K -> lone V（フィールド）で表し、更新は ++（override）です。
+// 高階の量化（マップそのものを全称で束縛すること）はできないので、マップを持つ sig の原子 b の上で量化します。
+sig K {}
+sig V {}
+sig Box { m: K -> lone V }
+
+test expect {
+  // m.put(k, v) に当たる m ++ (k -> v): k の値は v になる
+  putSetsKey: { all b: Box, k: K, v: V | k >> (b.m ++ (k -> v)) = v } for 3 is theorem
+  // 他のキーは変わらない
+  putKeepsOthers: { all b: Box, k, k2: K, v: V | k2 != k implies k2 >> (b.m ++ (k -> v)) = k2 >> b.m } for 3 is theorem
+  // 成り立ってはいけない: put したのに他のキーが変わる
+  putChangesOthers: { some b: Box, k, k2: K, v: V | k2 != k and k2 >> (b.m ++ (k -> v)) != k2 >> b.m } for 3 is unsat
+}

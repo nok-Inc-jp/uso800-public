@@ -1,0 +1,4 @@
+// 目的: check に minimize を付けると、最小の反例（原子の数が最小）が返ることを確かめます。
+sig O {}
+assert AtMostTwo { #O <= 2 }
+check AtMostTwo for 5 minimize atoms

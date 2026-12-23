@@ -1,0 +1,12 @@
+// 列の演算と util/ordering の名前が同じ（first・last）でも、引数の数で見分ける（Round 16 で直した）。
+// 修飾なしの first・last は順序の側（引数 0 個）、first[s]・last[s] は列の側。
+// expect: ok, ok, ok, violation
+open util/ordering[Step]
+sig Step {}
+sig Item {}
+sig Box { items: seq Item }
+
+check { no first >> prev and no last >> next } for 3 but 3 seq
+check { all b: Box | some b.items implies first[b.items] in elems[b.items] } for 3 but 3 seq
+check { all b: Box | some b.items implies last[b.items] in elems[b.items] } for 3 but 3 seq
+check { all b: Box | some b.items implies first[b.items] = last[b.items] } for 3 but 3 seq

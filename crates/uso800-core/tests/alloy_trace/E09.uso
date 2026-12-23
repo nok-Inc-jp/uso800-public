@@ -1,0 +1,7 @@
+// alloy: E09 条件式
+// expect: ok, ok, ok, violation
+sig A { r: set A }
+check { (some A => A else none) = A } for 3
+check { (no A => A else none) = none } for 3
+check { (some A implies A else none) = A } for 3
+check { (some A => A else none) = none } for 3

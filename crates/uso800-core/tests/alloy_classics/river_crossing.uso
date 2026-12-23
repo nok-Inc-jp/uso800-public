@@ -1,0 +1,40 @@
+// expect: unsat, sat, ok, violation, ok
+// states: 1=8, 3=8
+// known: 川渡りの問題（農夫・狐・鶏・穀物。船には農夫のほかに 1 つだけ載せられる。農夫がいない岸に、狐と鶏、または鶏と穀物だけを残してはいけない）。
+//   最短の解は 7 回の渡り（鶏を渡す、農夫が戻る、狐（または穀物）を渡す、鶏を連れて戻る、穀物（または狐）を渡す、農夫が戻る、鶏を渡す）で、
+//   状態は 8 個（初期状態 + 7 回）。解は最短で 2 通り（狐と穀物の順）
+// known: したがって、状態が 7 個以下なら全員が対岸に着く例はなく（0・2 番）、8 個ならある（1 番）。反例（目標に着く道）も 8 状態で初めて出る（3 番）
+// known: どの状態でも、農夫のいない岸に狐と鶏だけ（または鶏と穀物だけ）が残らない（安全。4 番、反例なし。invariant で課している）
+enum Side { West, East }
+one sig S { var farmer: one Side, var fox: one Side, var hen: one Side, var grain: one Side }
+
+init { S.farmer = West and S.fox = West and S.hen = West and S.grain = West }
+invariant Safe {
+  (S.fox = S.hen implies S.farmer = S.hen) and (S.hen = S.grain implies S.farmer = S.hen)
+}
+pred goal { S.farmer = East and S.fox = East and S.hen = East and S.grain = East }
+
+action cross_alone[s: S] {
+  s.farmer' != s.farmer
+}
+action cross_fox[s: S] {
+  s.fox = s.farmer
+  s.farmer' != s.farmer
+  s.fox' != s.fox
+}
+action cross_hen[s: S] {
+  s.hen = s.farmer
+  s.farmer' != s.farmer
+  s.hen' != s.hen
+}
+action cross_grain[s: S] {
+  s.grain = s.farmer
+  s.farmer' != s.farmer
+  s.grain' != s.grain
+}
+
+run { eventually goal } for 7 steps
+run { eventually goal } for 8 steps
+check { always not goal } for 7 steps
+check { always not goal } for 8 steps
+check { always (S.fox = S.hen implies S.farmer = S.hen) } for 10 steps

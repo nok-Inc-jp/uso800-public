@@ -1,0 +1,19 @@
+name = "certcheck"
+version = "0.1.0"
+defaultTargets = ["uso800-lrat-check", "uso800-cnf-check", "Uso800Cert"]
+
+# uso800 の「反例なし」の証明書（DIMACS + LRAT）を、Lean 4 core の検証済み LRAT 検査器で確かめる。
+# Lean の core と Std だけを使う（Mathlib・外のパッケージは使わない）。
+
+[[lean_exe]]
+name = "uso800-lrat-check"
+root = "Main"
+
+# 変換の検算: 回路（Circuit-IR）の書き出しから CNF を作り直して、uso800 の CNF と節の集まりが一致することを確かめる。
+[[lean_exe]]
+name = "uso800-cnf-check"
+root = "CnfCheck"
+
+# カーネルだけで確かめる検査（`uso800 check --certify=kernel`）の駆動部と健全性の証明。
+[[lean_lib]]
+name = "Uso800Cert"

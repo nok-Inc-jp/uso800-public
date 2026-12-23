@@ -1,0 +1,18 @@
+// 整数の原子が宇宙に入る仕様での `univ`・`iden`・`Sig + Int`（Round 14）
+// 整数と sig の原子が混ざる列は、`α ⊕ BitVec N`（`m.allM`）の上で量化する
+sig Acct { bal: one Int, tags: set (Acct + Int) }
+check { all x: univ | x in Acct + Int } for 2 Acct, 3 bits
+check { all x: univ | x in Acct } for 2 Acct, 3 bits
+run { some x: Int | x = 2 and x in univ } for 1 Acct, 3 bits
+check { Acct + Int = univ } for 2 Acct, 3 bits
+check { univ - Int = Acct } for 2 Acct, 3 bits
+check { #univ = plus[#Acct, 8] } for 2 Acct, 4 bits
+check { all a: Acct | a.bal in univ and a.tags in univ } for 2 Acct, 3 bits
+run { some a: Acct | some a.tags & Int and some a.tags & Acct } for 2 Acct, 3 bits
+check { all a: Acct | a.tags in Acct implies no a.tags & Int } for 2 Acct, 3 bits
+check { all x: Int | x >> iden = x } for 1 Acct, 3 bits
+check { all x: Acct | x >> iden = x } for 2 Acct, 3 bits
+run { some iden & (Int -> Int) and some (Acct <: iden) } for 2 Acct, 3 bits
+check { no x: univ | not (x in univ) } for 2 Acct, 3 bits
+check { all a: Acct | a.tags + a.bal in univ } for 2 Acct, 3 bits
+check { all a: Acct, x: Int | x in a.tags implies a.bal = x } for 2 Acct, 3 bits

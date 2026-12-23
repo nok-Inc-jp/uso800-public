@@ -1,0 +1,25 @@
+// EL-06（Electrum E03 の連接 `;`）の証拠。
+// 確かめる意味: `F ; G` は `F and after G`（今 F、次の状態で G）。右結合で、`and` より強く `until` より弱い。
+// 成り立つべき: `F ; G` と `F and after G` が同値、右結合 `F ; G ; H` = `F and after (G and after H)`。
+// 成り立たないべき: `F ; G` は「今 G」でも「2 つ先で G」でもない。
+
+one sig S { var p: lone S, var q: lone S, var r: lone S }
+
+test expect {
+  SeqIsAndAfter: { ((some S.p) ; (some S.q)) iff ((some S.p) and after (some S.q)) } for 1 S, 4 steps is theorem
+  SeqRightAssoc: { ((some S.p) ; (some S.q) ; (some S.r)) iff ((some S.p) and after ((some S.q) and after (some S.r))) } for 1 S, 4 steps is theorem
+  // 連接の実行はある
+  SeqSat: { (some S.p) ; (some S.q) } for 1 S, 4 steps is sat
+  // 「今 G」は連接ではない: p と q が今同時に成り立っても、次で q でなければ偽
+  SeqNotNow: { (some S.p) and (some S.q) and (after no S.q) and ((some S.p) ; (some S.q)) } for 1 S, 4 steps is unsat
+  // 「2 つ先で G」でもない
+  SeqNotTwoAhead: { (some S.p) and (after no S.q) and (after after some S.q) and ((some S.p) ; (some S.q)) } for 1 S, 4 steps is unsat
+  // 連接は次の状態を見るので、p ; not p と p ; p のどちらも作れる（p と not p は区別される）
+  SeqPNotP: { (some S.p) ; (no S.p) } for 1 S, 4 steps is sat
+  SeqContradiction: { (some S.p) ; (some S.p and no S.p) } for 1 S, 4 steps is unsat
+}
+
+assert SeqCommutes { ((some S.p) ; (some S.q)) implies ((some S.q) ; (some S.p)) }
+assert SeqImpliesNow { ((some S.p) ; (some S.q)) implies some S.p }
+check SeqCommutes for 1 S, 4 steps
+check SeqImpliesNow for 1 S, 4 steps

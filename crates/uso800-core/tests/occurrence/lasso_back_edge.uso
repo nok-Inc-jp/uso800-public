@@ -1,0 +1,15 @@
+// expect: unsat, sat, sat, ok
+// ラッソの最後の位置の発生は、輪の戻り辺（最後の状態 → 戻り先）を読む（grammar 21 章）。
+one sig L { var on: lone L }
+init { no L.on }
+option stutter = off
+action up { no L.on and L.on' = L }
+action down { some L.on and no L.on' }
+// 状態 1 つの輪は、自分に戻る遷移（変わらない）なので up にも down にもなれない
+run { always up } for 1 L, 1 steps
+// 状態 2 つの輪（off → on → off）: 最後の位置の down が戻り辺
+run { always (up or down) } for 1 L, 2 steps
+run { up and after down and after (after up) } for 1 L, 4 steps
+// 操作しかない（stuttering なし）ので、up と down は必ず交互に起きる
+assert Alternate { always ((up implies after down) and (down implies after up)) }
+check Alternate for 1 L, 6 steps

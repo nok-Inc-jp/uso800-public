@@ -1,0 +1,10 @@
+// alloy: L01 論理結合子
+// expect: ok, ok, ok, ok, ok, ok, violation
+sig A {}
+check { not (some A and no A) } for 2
+check { (some A or no A) } for 2
+check { (some A implies some A) } for 2
+check { (some A iff not no A) } for 2
+check { (some A and lone A) implies one A } for 2
+check { some A or lone A } for 2
+check { some A implies no A } for 2

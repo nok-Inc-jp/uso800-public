@@ -1,0 +1,6 @@
+// expect: E0305, E0340, E0340, E0340, E0340, E0340
+sig Item {}
+sig Box { items: seq Item, pairs: seq Item -> Item }
+check { all s: seq Item | some s }
+check { first[Item] = first[Item] }
+check { all b: Box | first[b.items, b.items] = first[Item] }

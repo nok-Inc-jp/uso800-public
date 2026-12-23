@@ -1,0 +1,183 @@
+{
+ "#meta": {
+  "format": "ITF",
+  "format-description": "https://apalache-mc.org/docs/adr/015adr-trace.html",
+  "description": "order-cancel-shipped.qnt が出しうる、仕様からずれるトレースの手書き（出荷済みの o1 をキャンセルしている）"
+ },
+ "vars": [
+  "status",
+  "refunded",
+  "stepCount",
+  "mbt::actionTaken",
+  "mbt::nondetPicks"
+ ],
+ "states": [
+  {
+   "#meta": {
+    "index": 0
+   },
+   "status": {
+    "#map": [
+     [
+      "o1",
+      "UNPAID"
+     ],
+     [
+      "o2",
+      "UNPAID"
+     ]
+    ]
+   },
+   "refunded": {
+    "#map": [
+     [
+      "o1",
+      {
+       "#set": []
+      }
+     ],
+     [
+      "o2",
+      {
+       "#set": []
+      }
+     ]
+    ]
+   },
+   "stepCount": {
+    "#bigint": "0"
+   },
+   "mbt::actionTaken": "init",
+   "mbt::nondetPicks": {}
+  },
+  {
+   "#meta": {
+    "index": 1
+   },
+   "status": {
+    "#map": [
+     [
+      "o1",
+      "PAID"
+     ],
+     [
+      "o2",
+      "UNPAID"
+     ]
+    ]
+   },
+   "refunded": {
+    "#map": [
+     [
+      "o1",
+      {
+       "#set": []
+      }
+     ],
+     [
+      "o2",
+      {
+       "#set": []
+      }
+     ]
+    ]
+   },
+   "stepCount": {
+    "#bigint": "1"
+   },
+   "mbt::actionTaken": "payAction",
+   "mbt::nondetPicks": {
+    "order": {
+     "tag": "Some",
+     "value": "o1"
+    }
+   }
+  },
+  {
+   "#meta": {
+    "index": 2
+   },
+   "status": {
+    "#map": [
+     [
+      "o1",
+      "SHIPPED"
+     ],
+     [
+      "o2",
+      "UNPAID"
+     ]
+    ]
+   },
+   "refunded": {
+    "#map": [
+     [
+      "o1",
+      {
+       "#set": []
+      }
+     ],
+     [
+      "o2",
+      {
+       "#set": []
+      }
+     ]
+    ]
+   },
+   "stepCount": {
+    "#bigint": "2"
+   },
+   "mbt::actionTaken": "shipAction",
+   "mbt::nondetPicks": {
+    "order": {
+     "tag": "Some",
+     "value": "o1"
+    }
+   }
+  },
+  {
+   "#meta": {
+    "index": 3
+   },
+   "status": {
+    "#map": [
+     [
+      "o1",
+      "CANCELLED"
+     ],
+     [
+      "o2",
+      "UNPAID"
+     ]
+    ]
+   },
+   "refunded": {
+    "#map": [
+     [
+      "o1",
+      {
+       "#set": []
+      }
+     ],
+     [
+      "o2",
+      {
+       "#set": []
+      }
+     ]
+    ]
+   },
+   "stepCount": {
+    "#bigint": "3"
+   },
+   "mbt::actionTaken": "cancelAction",
+   "mbt::nondetPicks": {
+    "order": {
+     "tag": "Some",
+     "value": "o1"
+    }
+   }
+  }
+ ]
+}

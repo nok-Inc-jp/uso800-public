@@ -1,0 +1,7 @@
+// 目的: Sterling の Time ドロワー（状態を前後に動かす）と Next / Next Config に当たる機能の意味を確かめます。
+// eval --state N は状態 N の値を評価し、--next は別の解、--new config は構造の違う解を返します。
+sig Light { var on: lone Light }
+init { all l: Light | no l.on }
+action toggle[l: Light] { no l.on implies l.on' = l else no l.on' }
+run { some l: Light | eventually some l.on } for 1 Light, 3 steps
+run { some Light } for 2 Light

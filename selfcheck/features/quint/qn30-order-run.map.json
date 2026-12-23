@@ -1,0 +1,41 @@
+{
+  "description": "order.qnt（と order-cancel-shipped.qnt）が `quint run --mbt` で出す ITF の写像。status・refunded は名前が同じなので自動で対応する。stepCount は Quint だけの変数なので無視。items は ITF にないので、記録されていない値（部分ログ）として SAT で埋める。UNPAID などは仕様の enum の値に直す",
+  "sigs": {
+    "Order": [
+      "o1",
+      "o2"
+    ],
+    "Item": [
+      "i1"
+    ]
+  },
+  "ignore": [
+    "stepCount"
+  ],
+  "atoms": {
+    "UNPAID": "Unpaid",
+    "PAID": "Paid",
+    "SHIPPED": "Shipped",
+    "CANCELLED": "Cancelled"
+  },
+  "actions": {
+    "payAction": "pay",
+    "shipAction": "ship",
+    "cancelAction": "cancel",
+    "refundAction": "refund"
+  },
+  "args": {
+    "pay": {
+      "o": "order"
+    },
+    "ship": {
+      "o": "order"
+    },
+    "cancel": {
+      "o": "order"
+    },
+    "refund": {
+      "o": "order"
+    }
+  }
+}

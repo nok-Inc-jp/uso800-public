@@ -1,0 +1,18 @@
+{
+  "description": "order.uso に沿った実装のログ。注文 o1 は支払い・出荷、o2 はキャンセルして返金した",
+  "sigs": { "Order": ["o1", "o2"], "Item": ["i1"] },
+  "static": { "items": [["o1", "i1"], ["o2", "i1"]] },
+  "states": [
+    { "status": [["o1", "Unpaid"], ["o2", "Unpaid"]], "refunded": [] },
+    { "status": [["o1", "Paid"], ["o2", "Unpaid"]], "refunded": [] },
+    { "status": [["o1", "Shipped"], ["o2", "Unpaid"]], "refunded": [] },
+    { "status": [["o1", "Shipped"], ["o2", "Cancelled"]], "refunded": [] },
+    { "status": [["o1", "Shipped"], ["o2", "Cancelled"]], "refunded": [["o2", "o2"]] }
+  ],
+  "actions": [
+    { "name": "pay", "args": { "o": "o1" } },
+    { "name": "ship", "args": { "o": "o1" } },
+    { "name": "cancel", "args": { "o": "o2" } },
+    { "name": "refund", "args": { "o": "o2" } }
+  ]
+}

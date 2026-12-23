@@ -1,0 +1,3 @@
+// QN-09: const（var でないフィールド）に ' を付けると型検査が断ります。定数は次の状態でも同じ値だからです。
+sig Acct { cap: one Int }
+action touch[a: Acct] { a.cap' = 4 }

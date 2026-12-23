@@ -1,0 +1,66 @@
+// uso800 export の題材: 図書館の貸出（Round 29）。
+// enum・根の sig・one / lone / set の var フィールド・引数が 2 つの操作・invariant・過去の演算子（監視器）を使う。
+// `uso800 export kani|ts` の差分テスト（scripts/export-ts-test.mjs）にも使う。
+
+enum State { Free, OnLoan, Lost }
+
+sig Member {}
+
+sig Book {
+  var state: one State,
+  var holder: lone Member,
+  var waiting: set Member,
+}
+
+init {
+  all b: Book | b.state = Free and no b.holder and no b.waiting
+}
+
+// 貸出中の本には借り手がいる（それ以外の本にはいない）
+invariant HolderIffOnLoan {
+  all b: Book | b.state = OnLoan iff some b.holder
+}
+
+action lend[b: Book, m: Member] {
+  b.state = Free
+  b.state' = OnLoan
+  b.holder' = m
+  b.waiting' = b.waiting - m       // 借りた人は予約の列から外れる
+}
+
+action giveBack[b: Book] {
+  b.state = OnLoan
+  b.state' = Free
+  no b.holder'
+}
+
+action reserve[b: Book, m: Member] {
+  b.state != Lost
+  m not in b.waiting
+  b.waiting' = b.waiting + m
+}
+
+action lose[b: Book] {
+  b.state = OnLoan
+  b.state' = Lost
+  no b.holder'
+  no b.waiting'
+}
+
+// 過去の演算子（実行時の監視器に入る）: 紛失した本は、貸出中だったことがある
+assert LostWasOnLoan {
+  always all b: Book | b.state = Lost implies once b.state = OnLoan
+}
+
+// 貸出中になった本は、その直前の状態では空きだった
+assert OnLoanAfterFree {
+  always all b: Book | (b.state = OnLoan and before b.state != OnLoan) implies before b.state = Free
+}
+
+// 紛失した本は、紛失してからずっと紛失のまま
+assert LostStaysLost {
+  always all b: Book | b.state = Lost implies (b.state = Lost since b.state = Lost)
+}
+
+check LostWasOnLoan for 2 Book, 2 Member, 6 steps
+run { some b: Book | eventually b.state = Lost } for 2 Book, 2 Member, 6 steps

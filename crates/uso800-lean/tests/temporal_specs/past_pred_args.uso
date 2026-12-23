@@ -1,0 +1,19 @@
+// Round 20: 時相の演算子を含む述語の引数。原子・集合（sig）・`disj`・入れ子の呼び出し。引数は状態に依らない値だけ
+// （`var` を読む式は E0612。export.rs の `past_operators_with_var_arguments_keep_counterexamples_out`）。
+sig Item {}
+sig Box { var held: set Item }
+pred hasAny[b: Box, s: set Item] { once (some (b.held & s)) }
+pred hadBoth[disj a, b: Box] { hasAny[a, Item] and hasAny[b, Item] }
+pred grewTo[b: Box, i: Item] { before (not (i in b.held)) and i in b.held }
+init { no held }
+action put[b: Box, i: Item] { not (i in b.held)  b.held' = b.held + i }
+action drop[b: Box, i: Item] { i in b.held  b.held' = b.held - i }
+assert A { always (all b: Box | hasAny[b, Item] implies (some b.held or once (some b.held))) }
+assert B { always (all a, b: Box | hadBoth[a, b] implies a != b) }
+assert C { always (all b: Box, i: Item | grewTo[b, i] implies once (no b.held)) }
+assert D { always (all b: Box, i: Item | grewTo[b, i] implies after (some b.held)) }
+check A for 2 Box, 2 Item, 4 steps
+check B for 2 Box, 2 Item, 4 steps
+check C for 2 Box, 2 Item, 4 steps
+check D for 2 Box, 2 Item, 4 steps
+run { eventually (some disj a, b: Box | hadBoth[a, b]) } for 2 Box, 2 Item, 5 steps

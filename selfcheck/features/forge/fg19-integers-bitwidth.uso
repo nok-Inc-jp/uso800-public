@@ -1,0 +1,16 @@
+// 目的: Forge の整数（ビット幅つきの 2 の補数）の意味を確かめます。3 bits は -4〜3 です。
+// uso800 の既定は桁あふれした解を満たさないものとして除きます（Forge の既定は巻き戻し）。option overflow = wrap で巻き戻しにできます。
+sig A { n: Int }
+test expect {
+  // 範囲内の値は表せる
+  maxOk:      { some a: A | a.n = 3 } for 1 A, 3 bits is sat
+  minOk:      { some a: A | a.n = -4 } for 1 A, 3 bits is sat
+  // 範囲の外の値（4）は 3 bits では表せない
+  tooBig:     { some a: A | a.n = 4 } for 1 A, 3 bits is unsat
+  // 4 bits なら 7 まで表せる
+  wider:      { some a: A | a.n = 7 } for 1 A, 4 bits is sat
+  // 3 + 1 は 3 bits では桁あふれ。既定では桁あふれした解は満たさない扱いなので sat にならない
+  noWrapByDefault: { some a: A | a.n = 3 and plus[a.n, 1] = -4 } for 1 A, 3 bits is unsat
+  // 足し算そのものは範囲内なら正しい
+  addOk:      { some a: A | a.n = 2 and plus[a.n, 1] = 3 } for 1 A, 3 bits is sat
+}

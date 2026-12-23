@@ -1,0 +1,8 @@
+// expect: ok, ok, ok, sat
+// `exactly` の引数に渡した sig は、スコープがちょうどの数になる
+open lib/exact[Slot]
+sig Slot {}
+check { #Slot = 3 } for 3
+check { #Slot = 3 } for 2 but 3 Slot
+check { #Slot = 5 } for 5
+run { #Slot = 3 } for 5 but exactly 3 Slot

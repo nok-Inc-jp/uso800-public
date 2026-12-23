@@ -1,0 +1,30 @@
+// 集合を引数に取る操作のある時相の仕様（Round 15）。引数は範囲（`A`）の部分集合を列挙して存在量化する
+// （`Uso800.subsetFns`）ので、時相の反例・例も `decide` で確かめられる。
+enum St { P, Q }
+sig A { var st: one St }
+
+init { all a: A | a.st = P }
+
+// `some`: 空でない部分集合をまとめて Q にする
+action flip_some[s: some A] {
+  all a: s | a.st = P
+  all a: s | a.st' = Q
+}
+// `set`: 空でもよい（Q から P へ戻す）
+action reset[s: set A] {
+  all a: s | a.st = Q
+  all a: s | a.st' = P
+}
+// `lone`: 高々 1 つ
+action flip_one[s: lone A] {
+  all a: s | a.st = P
+  all a: s | a.st' = Q
+}
+
+assert NeverQ { always (all a: A | a.st = P) }
+check NeverQ for exactly 2 A, 4 steps
+
+assert NotAllQ { always (some a: A | a.st = P) }
+check NotAllQ for exactly 2 A, 4 steps
+
+run { eventually (all a: A | a.st = Q) and eventually (all a: A | a.st = P) } for exactly 2 A, 5 steps

@@ -1,0 +1,8 @@
+// QN-04: 整数。uso800 の整数は有界（ビット幅つき）で、Quint の無限の int とは違います。範囲内の算術は同じ答えです。
+test expect {
+  addSub: { plus[2, 3] = 5 and minus[2, 3] = -1 and mul[3, 2] = 6 } for 4 bits is theorem
+  // 4 ビットの範囲（-8..7）の外には出せない: 7 + 1 は桁あふれで、この式を満たす整数がない
+  overflowRejected: { plus[7, 1] = 8 } for 4 bits is unsat
+  // 5 ビットなら 8 は表せる
+  wider: { plus[7, 1] = 8 } for 5 bits is sat
+}

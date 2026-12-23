@@ -1,0 +1,12 @@
+// Round 20: 列（seq）を引数に取る操作。反例・例は、操作の引数の列を `Uso800.seqFns`（長さ seqN 以下の並びの列挙）で
+// 存在量化して、Lean の `decide` で確かめる。
+sig Item {}
+sig Box { var items: seq Item }
+action load[b: Box, s: seq Item] { b.items' = s }
+action push[b: Box, i: Item] { b.items' = add[b.items, i] }
+init { all b: Box | no b.items }
+assert Some { always (all b: Box | some b.items implies some elems[b.items]) }
+assert Never2 { always (all b: Box | #b.items < 2) }
+check Some for 2 but 2 seq, 3 steps
+check Never2 for 2 but 2 seq, 3 steps
+run { eventually (some b: Box | #b.items = 2) } for 2 but 2 seq, 3 steps

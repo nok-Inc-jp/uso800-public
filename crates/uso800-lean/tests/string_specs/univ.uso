@@ -1,0 +1,18 @@
+// 文字列の原子も宇宙に入る（`univ`・`iden`）。整数は使わない
+sig User { name: one String }
+sig Group { title: lone String, members: set User }
+
+invariant Titles { all g: Group | g.title != "none" }
+
+check { all x: univ | x in User + Group + String } for 2
+check { univ = User + Group + String } for 2
+check { all x: univ | x in User + Group } for 2
+check { iden = (User <: iden) + (Group <: iden) + (String <: iden) } for 2
+run { some x: univ | x in String and x != "none" } for 2
+run { some iden & (String -> String) } for 2
+check { no (String & (User + Group)) } for 2
+check { all u: User | u.name in univ and u.name in String } for 2
+check { String in univ - User - Group } for 2
+run { #univ > 4 } for 2
+check { all disj x, y: String | x != y } for 2
+check { all x: String | x >> iden = x } for 2

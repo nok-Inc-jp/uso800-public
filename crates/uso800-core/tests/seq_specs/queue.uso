@@ -1,0 +1,13 @@
+// 時相の列: var な seq のフィールド（キュー）。0 から連続している制約は、すべての状態で成り立つ
+// expect: ok, ok, violation, sat
+sig Item {}
+sig Queue { var items: seq Item }
+
+init { all q: Queue | isEmpty[q.items] }
+action push[q: Queue, e: Item] { q.items' = add[q.items, e] }
+action pop[q: Queue] { some q.items and q.items' = rest[q.items] }
+
+check { always all q: Queue | #q.items <= 3 } for 1 Queue, 2 Item, 4 steps, 3 seq
+check { always all q: Queue | some q.items implies one first[q.items] } for 1 Queue, 2 Item, 4 steps, 3 seq
+check { always all q: Queue | isEmpty[q.items] } for 1 Queue, 2 Item, 4 steps, 3 seq
+run { eventually some q: Queue | #q.items = 2 and after #q.items = 1 } for 1 Queue, 2 Item, 4 steps, 3 seq

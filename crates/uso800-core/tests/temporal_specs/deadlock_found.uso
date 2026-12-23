@@ -1,0 +1,15 @@
+// expect: deadlock, ok
+// 行き止まり: A → B のあと、どの操作も実行できない
+enum C { A, B }
+one sig S { var v: one C }
+
+init { S.v = A }
+
+action to_b {
+  S.v = A
+  S.v' = B
+}
+
+check deadlock for 4 steps
+// 状態が 1 つ（steps 1）の範囲では、道は init の状態だけで、to_b が実行できるので行き止まりではない
+check deadlock for 1 steps

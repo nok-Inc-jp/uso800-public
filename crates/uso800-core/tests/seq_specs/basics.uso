@@ -1,0 +1,23 @@
+// 列（seq）の基本: フィールド・first・last・rest・butlast・elems・inds・isEmpty・hasDups
+// expect: ok, ok, ok, ok, ok, ok, ok, ok, ok, ok, violation, violation, violation, sat, sat, unsat, sat
+sig Item {}
+sig Box { items: seq Item }
+
+check { all b: Box | some b.items implies first[b.items] in elems[b.items] } for 3 but 3 seq
+check { all b: Box | #elems[b.items] <= #inds[b.items] and #inds[b.items] = #b.items } for 3 but 3 seq
+check { all b: Box | isEmpty[b.items] iff no b.items } for 3 but 3 seq
+check { all b: Box | some b.items implies one lastIdx[b.items] and lastIdx[b.items] = minus[#b.items, 1] } for 3 but 3 seq
+check { all b: Box | some b.items implies #rest[b.items] = minus[#b.items, 1] and #butlast[b.items] = minus[#b.items, 1] } for 3 but 3 seq
+check { all b: Box | some b.items implies last[b.items] in elems[b.items] and one last[b.items] } for 3 but 3 seq
+check { all b: Box | no b.items implies no first[b.items] and no last[b.items] and no rest[b.items] and no lastIdx[b.items] } for 3 but 3 seq
+check { all b: Box | not hasDups[b.items] implies #elems[b.items] = #b.items } for 3 but 3 seq
+check { all b: Box | hasDups[b.items] implies #b.items >= 2 } for 3 but 3 seq
+check { all b: Box | #b.items <= 3 and inds[b.items] in {i: Int | i >= 0 and i < 3} } for 3 but 3 seq
+// わざと間違えた性質
+check { all b: Box | some b.items implies first[b.items] = last[b.items] } for 3 but 3 seq
+check { all b: Box | #rest[b.items] = #b.items } for 3 but 3 seq
+check { all b: Box | not hasDups[b.items] } for 3 but 3 seq
+run { some b: Box | #b.items = 3 and not hasDups[b.items] } for 3 but 3 seq
+run { some b: Box | hasDups[b.items] } for 3 but 3 seq
+run { some b: Box | #b.items = 4 } for 3 but 3 seq
+run { some b: Box | #b.items = 4 } for 3 but 4 seq

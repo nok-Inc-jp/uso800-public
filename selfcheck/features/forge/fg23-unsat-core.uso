@@ -1,0 +1,8 @@
+// 目的: Forge の unsat core（MiniSatProver・core の可視化）に当たる、矛盾の原因の表示を確かめます。
+// 前提（invariant）どうしが矛盾する run は、原因の宣言（must）を名指しして「例なし」になります。
+// 矛盾に関係ない invariant（Unrelated）は原因に出ません。
+sig A {}
+invariant NeedSome { some A }
+invariant NeedNone { no A }
+invariant Unrelated { all a: A | a = a }
+run { } for 2

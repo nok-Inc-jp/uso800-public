@@ -1,0 +1,13 @@
+[package]
+name = "uso800-lean"
+description = "uso800 の仕様と反例を Lean 4 のコードに書き出す（L1・L2）"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+uso800-core.workspace = true
+uso800-syntax.workspace = true
+sha2.workspace = true

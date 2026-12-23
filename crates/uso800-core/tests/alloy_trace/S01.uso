@@ -1,0 +1,6 @@
+// alloy: S01 シグネチャ宣言
+// expect: sat, ok, violation
+sig A {}
+run { some A } for 3
+check { lone A } for 1      // 1 個までなら高々 1 個
+check { lone A } for 2      // 2 個あれば 2 個目が反例

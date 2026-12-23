@@ -1,0 +1,6 @@
+// expect: E0317
+sig A { f: set univ }
+example ex is { some A } for {
+  A = `A0
+  f = `A0 -> `X
+}

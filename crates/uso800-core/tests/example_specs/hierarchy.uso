@@ -1,0 +1,52 @@
+// example: 部分 sig・親 sig・abstract・`one sig` を含む例
+// expect-examples: pass, pass, fail, fail, fail, pass, fail
+// core sibling_overlap: sig Person
+// core dean_missing: sig Prof
+// core one_sig_two: sig Dean
+// core dean_not_in_person: sig Person
+abstract sig Person {}
+sig Student extends Person { advisor: lone Prof }
+sig Prof extends Person {}
+one sig Dean extends Prof {}
+
+// 子の代入が親（Person）に反映される。Dean は `one sig` なので、その sig の原子の名前をつける
+example family is { #Student = 1 and some Dean } for {
+  Student = `S0
+  Dean = `D
+  Prof = `D + `P0
+  advisor = `S0 -> `P0
+}
+
+// 親（abstract）を代入すると、子はその部分集合として自由に決まる
+example parent_only is { some Student and some Prof } for {
+  Person = `X0 + `X1 + `D
+  Dean = `D
+}
+
+// 兄弟（Student と Prof）は重ならない
+example sibling_overlap is { some Student } for {
+  Student = `X
+  Prof = `X
+}
+
+// Dean（`one sig`）は Prof に入るので、Prof を代入するなら Dean も含めなければならない
+example dean_missing is { some Prof } for {
+  Prof = `P0
+}
+
+// `one sig` に 2 つの atom は入らない
+example one_sig_two is { some Dean } for {
+  Dean = `D0 + `D1
+}
+
+// 親（abstract）に名前だけの atom を足す。Dean は `one sig` で Person にも入るので、Person の代入に含める
+example abstract_only is { #Person = 3 and #Student = 0 } for {
+  Person = `A + `B + `D
+  Dean = `D
+  Student = none
+}
+
+// 含めないと、Person が Dean を含むことと食い違う
+example dean_not_in_person is { some Person } for {
+  Person = `A + `B + `C
+}

@@ -1,0 +1,14 @@
+// expect: ok, ok
+// expect-off: violation, violation
+// door_weak.uso の pass を強い公平性にしたもの。開く状態が何度も来るので、pass がいつかは実行される。
+one sig Flag {}
+one sig Door { var open: set Flag, var passed: set Flag }
+init { no Door.open  no Door.passed }
+fair action toggle[d: Door] { d.open' = Flag - d.open }
+strong fair action pass[d: Door] {
+  some d.open
+  d.passed' = Flag
+}
+assert Passes { eventually some Door.passed }
+check Passes for 5 steps
+check { eventually some Door.open } for 5 steps

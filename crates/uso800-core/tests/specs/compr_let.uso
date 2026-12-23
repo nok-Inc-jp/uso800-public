@@ -1,0 +1,11 @@
+// 内包と let
+// expect: ok, ok, ok, sat, ok, ok, unsat
+sig Q { e: set Q }
+
+check { { x: Q | some x >> e } = { y: Q | some y.e } } for 3
+check { all q: Q | (let s = q.e | s in Q) } for 3
+check { all q: Q | (let s = q.e | some s) iff some q.e } for 3
+run { some { x, y: Q | y in x.e } } for 3
+check { { x, y: Q | y in x.e } = e } for 3
+check { let r = e | r = e } for 3
+run { some q: Q | let s = q.e | some s and no s } for 3

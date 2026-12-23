@@ -1,0 +1,13 @@
+// expect: ok, violation
+// expect-off: violation, violation
+// 公平性（fair action）と発生の組み合わせ（公平性の意味は今までどおり。grammar 21 章）。
+// 公平な ship があれば、支払われた注文はいつか出荷される。公平性なしなら出荷されない反例がある。
+// 支払いそのものはいつ起きてもよい（公平にしていない）ので、`SomePay` は破れる。
+sig Order { var paid: lone Order, var shipped: lone Order }
+init { no Order.paid and no Order.shipped }
+action pay[o: Order] { no o.paid and o.paid' = o }
+strong fair action ship[o: Order] { some o.paid and no o.shipped and o.shipped' = o }
+assert PaidShips { always (all o: Order | pay[o] implies eventually ship[o]) }
+assert SomePay { eventually (some o: Order | pay[o]) }
+check PaidShips for 2 Order, 6 steps
+check SomePay for 2 Order, 4 steps

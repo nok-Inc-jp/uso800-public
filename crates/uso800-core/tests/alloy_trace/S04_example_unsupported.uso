@@ -1,0 +1,6 @@
+// alloy: S04 部分集合シグネチャ（example はまだ使えない）
+// expect-diag: E0390
+// expect: -
+sig A {}
+sig B in A {}
+example e1 is { some A } for { A = `A0 + `A1 }

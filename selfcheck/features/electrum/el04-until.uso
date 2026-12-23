@@ -1,0 +1,25 @@
+// EL-04（Electrum E03 の `until`）の証拠。
+// 確かめる意味: `P until Q` は強い until。Q が（今を含めて）いつか成り立ち、それまでの状態では P が成り立つ。
+// 成り立つべき: until の展開式、Q implies (P until Q)、(P until Q) implies eventually Q。
+// 成り立たないべき: 「P がずっと」だけでは until にならない（Q が一度も起きない列は反例）。
+
+one sig S { var p: lone S, var q: lone S }
+
+test expect {
+  UntilExpansion: { ((some S.p) until (some S.q)) iff (some S.q or (some S.p and after ((some S.p) until (some S.q)))) } for 1 S, 4 steps is theorem
+  QNowImpliesUntil: { (some S.q) implies ((some S.p) until (some S.q)) } for 1 S, 4 steps is theorem
+  StrongUntilNeedsQ: { ((some S.p) until (some S.q)) implies eventually (some S.q) } for 1 S, 4 steps is theorem
+  // P がずっと成り立っても、Q が起きなければ until は偽（強い until）
+  AlwaysPNoQ: { (always some S.p) and (always no S.q) and ((some S.p) until (some S.q)) } for 1 S, 4 steps is unsat
+  AlwaysPDoesNotGiveUntil: { (always some S.p) and not ((some S.p) until (some S.q)) } for 1 S, 4 steps is sat
+  AlwaysPImpliesUntilIsNotTheorem: { not ((always some S.p) implies ((some S.p) until (some S.q))) } for 1 S, 4 steps is sat
+  // Q が来る前に P が途切れたら until は偽
+  PBreaksBeforeQ: { (some S.p) and (no S.q) and (after no S.q) and (after no S.p) and (after after some S.q) and ((some S.p) until (some S.q)) } for 1 S, 4 steps is unsat
+  // P が Q の直前まで続く実行はある
+  PThenQ: { (some S.p) and (after some S.p) and (after after some S.q) and ((some S.p) until (some S.q)) } for 1 S, 4 steps is sat
+}
+
+assert UntilHolds { (some S.p and (after some S.q)) implies ((some S.p) until (some S.q)) }
+assert UntilFalselyHolds { (some S.p) implies ((some S.p) until (some S.q)) }
+check UntilHolds for 1 S, 4 steps
+check UntilFalselyHolds for 1 S, 4 steps

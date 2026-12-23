@@ -1,0 +1,8 @@
+// QN-15: 公平性なし。同じ仕様から fair を外すと、finish を永遠に選ばない（stuttering の）トレースが反例になります。
+enum Phase { Idle, Done }
+one sig J { var ph: one Phase }
+init { J.ph = Idle }
+action finish[j: J] { j.ph = Idle  j.ph' = Done }
+
+assert Terminates { eventually J.ph = Done }
+check Terminates for 2, 6 steps

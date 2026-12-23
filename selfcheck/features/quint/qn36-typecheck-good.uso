@@ -1,0 +1,4 @@
+// QN-36: 型検査（quint typecheck）。型の合った仕様は uso800 parse が受け付けます。
+sig Item { price: one Int, tags: set Tag }
+sig Tag {}
+fun priceOf[i: Item]: one Int { i.price }

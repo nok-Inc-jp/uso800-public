@@ -1,0 +1,8 @@
+// alloy: S10 列挙
+// expect: ok, ok, ok, ok, violation
+enum Color { R, G, B }
+check { #Color = 3 } for 3
+check { R != G } for 3
+check { Color = R + G + B } for 3
+check { all c: Color | one c } for 3
+check { R = G } for 3

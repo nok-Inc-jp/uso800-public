@@ -1,0 +1,5 @@
+// expect: ok, sat
+// private の宣言は、そのモジュールの中では使える（公開の述語から呼べる）
+open lib/secret
+check { all x: Public | visible[x] }
+run { some Public }

@@ -1,0 +1,112 @@
+name: Fuzz
+
+# ファジング（docs/spec/selfcheck.md の 2 章）。PR ごとには回さない。
+# - 手で起動するだけ（workflow_dispatch。秒数・種を選べる）。schedule は入れない（Actions の利用枠のため）
+# - seeded: stable。リポジトリの中のファザー（種を固定した決定的な入力）を、テストより長く回す
+# - libfuzzer: nightly の cargo-fuzz（カバレッジ誘導）を、標的ごとに時間を区切って回す
+
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: "libFuzzer の標的 1 つあたりの秒数"
+        default: "300"
+      iters:
+        description: "seeded: 入力の数"
+        default: "60000"
+      seed:
+        description: "seeded: 乱数の種（空なら実行番号）"
+        default: ""
+
+# トークンは読み取りだけ（OpenSSF Scorecard の Token-Permissions）。書き込みが要るジョブだけ、ジョブの中で足す
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  seeded:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: run the in-repo fuzzers (specs, logs, ITF, MCP, wasm entry points, CLI)
+        env:
+          USO800_FUZZ_ITERS: ${{ inputs.iters || '60000' }}
+          USO800_FUZZ_SEED: ${{ inputs.seed || github.run_id }}
+          USO800_FUZZ_OUT: ${{ github.workspace }}/fuzz-findings
+          USO800_FUZZ_TIMEOUT: "120"
+        run: |
+          cargo test -p uso800-fuzz --release -- --nocapture
+          cargo test -p uso800-mcp --release --test fuzz_mcp -- --nocapture
+          cargo test -p uso800-wasm --release fuzz -- --nocapture
+          USO800_FUZZ_ITERS=3000 cargo test -p uso800-cli --release --test fuzz_cli -- --nocapture
+      - name: upload the inputs that broke something
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-findings-seeded
+          path: fuzz-findings
+          if-no-files-found: ignore
+
+  libfuzzer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [spec, log, itf, spec_and_log, req]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # nightly branch
+        with:
+          toolchain: nightly
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: fuzz
+      - name: install cargo-fuzz
+        run: cargo install cargo-fuzz --locked
+      - name: seed corpus (the repository's specs and logs)
+        run: |
+          mkdir -p fuzz/corpus/${{ matrix.target }}
+          case "${{ matrix.target }}" in
+            spec)
+              find examples crates -name '*.uso' -size -12k -exec sh -c 'cp "$1" "fuzz/corpus/spec/$(echo "$1" | tr / _)"' _ {} \;
+              ;;
+            log)
+              cp examples/conformance/order-ok.json examples/conformance/order-bad.json examples/conformance/order-partial-ok.json examples/conformance/order-nodes-ok.json fuzz/corpus/log/
+              ;;
+            itf)
+              cp examples/conformance/*.itf.json fuzz/corpus/itf/
+              ;;
+            req)
+              i=0
+              for f in examples/requirements/*.requirements.md; do
+                { printf "\\00$i"; cat "$f"; } > "fuzz/corpus/req/$(basename "$f")"
+                i=$((i+1))
+              done
+              ;;
+            spec_and_log)
+              for f in examples/conformance/order-ok.json examples/conformance/order-partial-ok.json; do
+                { cat examples/order.uso; printf '\0\0\0'; cat "$f"; } > "fuzz/corpus/spec_and_log/$(basename "$f")"
+              done
+              ;;
+          esac
+      - name: fuzz
+        run: |
+          cargo +nightly fuzz run ${{ matrix.target }} -- \
+            -max_total_time=${{ inputs.seconds || '300' }} \
+            -timeout=30 -rss_limit_mb=4096 -max_len=20000 \
+            -dict=fuzz/uso.dict
+      - name: upload crashes
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-crashes-${{ matrix.target }}
+          path: fuzz/artifacts
+          if-no-files-found: ignore

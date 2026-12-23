@@ -1,0 +1,18 @@
+// alloy: S07 矢印の多重度（入れ子の解の数）
+// expect: sat, sat, sat, sat
+// 対称性の除去を切って数えた解の数（`extras` で確かめる）: 順に 4・4・3・4
+// - R1: `A one -> B lone -> C`。c ごとに B から A への全単射（2 通り）が 2 つの c で 4 通り
+// - R2: `A -> (B one -> lone C)`。a ごとに C から B への全単射（2 通り）が 2 つの a で 4 通り
+// - R3: `A some -> B -> C`。各 (b, c) に A が 1 つ以上。2 つの A のどちらか（または両方）で 3 通り
+// - R4: `A -> B -> one C`。各 (a, b) に C がちょうど 1 つ。2 つの組それぞれ 2 通りで 4 通り
+sig A {}
+sig B {}
+sig C {}
+sig R1 { f: A one -> B lone -> C }
+sig R2 { g: A -> (B one -> lone C) }
+sig R3 { h: A some -> B -> C }
+sig R4 { k: A -> B -> one C }
+run { some R1 } for 0 but exactly 1 R1, exactly 2 A, exactly 2 B, exactly 2 C
+run { some R2 } for 0 but exactly 1 R2, exactly 2 A, exactly 2 B, exactly 2 C
+run { some R3 } for 0 but exactly 1 R3, exactly 2 A, exactly 1 B, exactly 1 C
+run { some R4 } for 0 but exactly 1 R4, exactly 2 A, exactly 1 B, exactly 2 C

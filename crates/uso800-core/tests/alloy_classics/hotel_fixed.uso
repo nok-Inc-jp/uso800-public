@@ -1,0 +1,45 @@
+// expect: ok, ok, sat, sat
+// known: hotel_naive.uso の直した版: フロントは、チェックインとチェックアウトのたびに、まだ誰にも渡していない新しい鍵に錠を替える（古い鍵はすべて無効になる）。
+//   客が持つのは、その客のチェックインで錠が替わった鍵だけ。範囲内（客 2 人・部屋 1 つ・鍵 5 本）で、部屋にいる客が今の客でない状態はない（0・1 番、反例なし）
+// known: 素朴な版と同じ範囲（4 ステップ）で反例が出ない（0 番）ことと、より長い範囲（7 ステップ）でも出ない（1 番）こと。正規の客は入室できる（2 番）。客が交代する道もある（3 番）
+sig Key {}
+sig Guest { var keys: set Key, var inside: lone Room }
+sig Room { var lock: one Key, var occ: lone Guest }
+one sig Desk { var issued: set Key }
+
+init {
+  (all g: Guest | no g.keys and no g.inside) and (all r: Room | no r.occ)
+  and (all disj r, s: Room | r.lock != s.lock) and Desk.issued = Room.lock
+}
+action checkin[g: Guest, r: Room, k: Key, d: Desk] {
+  no r.occ
+  not (k in d.issued)
+  r.occ' = g
+  r.lock' = k
+  g.keys' = g.keys + k
+  d.issued' = d.issued + k
+}
+// チェックアウトで、誰にも渡していない鍵に錠を替える
+action checkout[g: Guest, r: Room, k: Key, d: Desk] {
+  r.occ = g
+  not (k in d.issued)
+  r.occ' = none
+  r.lock' = k
+  g.inside' = none
+  d.issued' = d.issued + k
+}
+action enter[g: Guest, r: Room, k: Key] {
+  no g.inside
+  k in g.keys
+  k = r.lock
+  g.inside' = r
+}
+action leave[g: Guest] {
+  some g.inside
+  g.inside' = none
+}
+pred safe { all g: Guest | some g.inside implies g.inside.occ = g }
+check { always safe } for exactly 2 Guest, exactly 1 Room, exactly 5 Key, 1 Desk, 4 steps
+check { always safe } for exactly 2 Guest, exactly 1 Room, exactly 5 Key, 1 Desk, 7 steps
+run { eventually some g: Guest | some g.inside } for exactly 2 Guest, exactly 1 Room, exactly 5 Key, 1 Desk, 3 steps
+run { some disj g, h: Guest, r: Room | eventually (r.occ = g and eventually r.occ = h) } for exactly 2 Guest, exactly 1 Room, exactly 5 Key, 1 Desk, 5 steps

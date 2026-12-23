@@ -1,0 +1,11 @@
+// option overflow = wrap: 巻き戻した値をそのまま使う
+// expect: violation, violation, sat, sat, unsat, ok, sat
+option overflow = wrap
+sig A {}
+check { all x: Int | plus[x, 1] > x } for 4 bits
+check { not (some x: Int | plus[x, 1] < x) } for 4 bits
+run { some x: Int | not (plus[x, 1] > x) } for 4 bits
+run { 9 < 3 } for 4 bits
+run { not (9 < 3) } for 4 bits
+check { all x: Int | plus[x, 1] > x or plus[x, 1] <= x } for 4 bits
+run { some x: Int | mul[x, x] < 0 } for 4 bits

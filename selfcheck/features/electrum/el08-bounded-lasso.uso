@@ -1,0 +1,23 @@
+// EL-08（Electrum E04）ラッソと有界の検査 `N steps`・最短の反例 の証拠。
+// 確かめる意味: `N steps` は N 個の状態のラッソ（最後の状態の次はどれかの状態へ戻る）を調べる。
+// 反例があれば短い長さから探し直して最短のものを返す（`bounds.steps` は頼んだ N のまま）。
+// 成り立つべき: 3 個の状態では L3 に届かない（反例なし）。成り立たないべき: 4 個以上の状態なら、最短 4 状態の反例が出る。
+
+enum Lvl { L0, L1, L2, L3 }
+one sig C { var at: one Lvl }
+init { C.at = L0 }
+action up[c: C] { (c.at = L0 and c.at' = L1) or (c.at = L1 and c.at' = L2) or (c.at = L2 and c.at' = L3) }
+
+assert NeverL3 { always (C.at != L3) }
+check NeverL3 for 3 steps
+check NeverL3 for 4 steps
+check NeverL3 for 10 steps
+
+// 輪の確認: eventually は輪の中のどこかで成り立てばよい（L3 に着いたあとは戻れず、自分に戻るか stutter）
+assert EventuallyL3 { eventually (C.at = L3) }
+check EventuallyL3 for 10 steps
+
+test expect {
+  ReachesL3: { eventually C.at = L3 } for 4 steps is sat
+  TooShortForL3: { eventually C.at = L3 } for 3 steps is unsat
+}

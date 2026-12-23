@@ -1,0 +1,7 @@
+// alloy: I06 seq を書けない場所（量化子。述語・操作の引数は Round 17 から書ける）と、演算の引数の形
+// expect: -
+// expect-diag: E0305, E0340, E0340
+sig Item {}
+sig Box { items: seq Item }
+check { all b: Box | all s: seq Item | some b.items }
+check { all b: Box | first[b.items, b.items] = first[Item] }

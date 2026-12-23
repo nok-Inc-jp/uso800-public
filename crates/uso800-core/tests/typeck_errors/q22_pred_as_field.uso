@@ -1,0 +1,5 @@
+// expect: E0307
+sig A {}
+pred p {}
+sig B { f: set A }
+pred q { some B.p }

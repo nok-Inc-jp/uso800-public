@@ -1,0 +1,8 @@
+// alloy: L05 disj 量化
+// expect: ok, violation, violation, ok, ok
+sig A { r: set A }
+check { (all disj x, y: A | x != y) } for 3
+check { (all x, y: A | x != y) } for 3
+check { (some disj x, y: A | x = y) } for 3
+check { (some disj x, y: A | x != y) iff #A >= 2 } for 3 but 3 bits
+check { (no disj x, y: A | some x.r & y.r) implies (all disj x, y: A | no (x.r & y.r)) } for 3

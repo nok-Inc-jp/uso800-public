@@ -1,0 +1,7 @@
+// alloy: S02 抽象シグネチャ
+// expect: sat, ok, violation
+abstract sig A {}
+sig B extends A {}
+run { some A } for 3
+check { A = B } for 3        // 抽象 sig は子の和集合
+check { no A } for 3

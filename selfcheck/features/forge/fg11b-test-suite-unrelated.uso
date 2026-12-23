@@ -1,0 +1,10 @@
+// 目的: test suite の中のテストが、スイートの述語を使っていないと警告 E0350 が出ることを確かめます。
+sig A { x: set A }
+pred Used { some A }
+pred Other { some x }
+run Used for 2
+test suite for Used {
+  test expect {
+    unrelated: { Other } for 2 is sat
+  }
+}

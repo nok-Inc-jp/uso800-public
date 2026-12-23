@@ -1,0 +1,19 @@
+// 時相の仕様で、整数の原子が宇宙に入る（`univ`・`Sig + Int`）。`var` の sig と `var` のフィールドも
+var sig Acct { var bal: one Int, var tags: set (Acct + Int) }
+
+init { no Acct }
+
+action open[x: Int] {
+  some a: Acct' - Acct | a.bal' = x and Acct' = Acct + a
+}
+
+action tag[a: Acct] {
+  a.tags' = a.tags + a.bal
+  Acct' = Acct
+}
+
+check { always (all x: univ | x in Acct + Int) } for 2 Acct, 3 steps, 3 bits
+check { always (all x: univ | x in Int) } for 2 Acct, 3 steps, 3 bits
+run { eventually (some a: Acct | some a.tags & Int) } for 2 Acct, 4 steps, 3 bits
+check { always (all a: Acct | a.tags in univ) } for 2 Acct, 3 steps, 3 bits
+check { always (Acct + Int = univ) } for 2 Acct, 3 steps, 3 bits

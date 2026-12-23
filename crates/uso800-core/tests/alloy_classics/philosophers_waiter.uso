@@ -1,0 +1,32 @@
+// expect: ok, ok, ok, sat, sat
+// known: 食事する哲学者の標準的な直し方の 1 つ「給仕係」: 最初のフォークを取れるのは、ほかに（まだフォークを持っていない）哲学者が 1 人以上いるときだけ。
+//   全員が同時にフォークを持つ状態がなくなるので、必ずだれか 1 人は両方のフォークを取れる。範囲内でデッドロックに至る道はない（0 番、ok。素朴な版と同じ範囲）
+// known: 素朴な版と同様、フォークは同時に 2 人が持てない（1 番）。全員が左のフォークを 1 本ずつ持つ状態には到達しない（2 番）
+// known: 食べられる（3 番）。全員が一度は両方のフォークを持つ（食べる）道もある（4 番、sat）。1 人あたり 取る・取る・置く の 3 操作で、全員で 9 操作 = 10 状態に収まる
+sig Fork {}
+sig Phil { left: one Fork, right: one Fork, var holds: set Fork }
+invariant Table {
+  (all disj p, q: Phil | p.left != q.left and p.right != q.right) and (all p: Phil | p.left != p.right)
+}
+init { all p: Phil | no p.holds }
+action takeLeft[p: Phil] {
+  no p.holds
+  not (p.left in Phil.holds)
+  // 給仕係: 自分以外に、まだ何も持っていない人がいなければ取れない
+  some q: Phil - p | no q.holds
+  p.holds' = p.left
+}
+action takeRight[p: Phil] {
+  p.holds = p.left
+  not (p.right in Phil.holds)
+  p.holds' = p.holds + p.right
+}
+action putDown[p: Phil] {
+  p.holds = p.left + p.right
+  p.holds' = none
+}
+check deadlock for exactly 3 Phil, exactly 3 Fork, 12 steps
+check { always all disj p, q: Phil | no p.holds & q.holds } for exactly 3 Phil, exactly 3 Fork, 10 steps
+check { always not (all p: Phil | one p.holds) } for exactly 3 Phil, exactly 3 Fork, 10 steps
+run { eventually some p: Phil | p.holds = p.left + p.right } for exactly 3 Phil, exactly 3 Fork, 4 steps
+run { all p: Phil | eventually p.holds = p.left + p.right } for exactly 3 Phil, exactly 3 Fork, 10 steps

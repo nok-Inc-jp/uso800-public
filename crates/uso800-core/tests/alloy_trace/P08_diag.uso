@@ -1,0 +1,8 @@
+// alloy: P08 モジュール（ファイルがない・標準ライブラリにない・別名の誤り）
+// expect: -
+// expect-diag: E0801, E0801, E0804, E0804
+open lib/missing
+open util/nothing
+open util/boolean as b
+check { some x/True }
+check { some b/Nothing }

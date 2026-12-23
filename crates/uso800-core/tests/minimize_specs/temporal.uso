@@ -1,0 +1,11 @@
+// 最小の反例・例: 時相（var sig の原子は、どれかの状態に存在すれば数える）
+// expect: sat, violation, sat
+// value: 2; 2; 1
+one sig F {}
+var sig V { var on: set F }
+init { no V }
+action add { some v: V' - V | v.on' = F and V' = V + v }
+action drop[v: V] { V' = V - v }
+run { eventually (#V = 2) } for 2 V, 5 steps minimize atoms
+check { always (#V < 2) } for 2 V, 5 steps minimize atoms
+run { eventually some V } for 2 V, 4 steps minimize atoms

@@ -1,0 +1,19 @@
+// inst: var のフィールドは状態 0 だけを決める（init と同じ意味）
+// expect: sat, violation, ok, unsat, deadlock, ok
+enum St { Idle, Busy, Done }
+sig Job { var st: one St }
+init { all j: Job | j.st = Idle }
+action start[j: Job] { j.st = Idle  j.st' = Busy }
+action finish[j: Job] { j.st = Busy  j.st' = Done }
+
+inst Pair {
+  Job = `j1 + `j2
+  st ni `j1 -> Idle
+}
+
+run { eventually all j: Job | j.st = Done } for 3, 8 steps, inst Pair
+check { always all j: Job | j.st != Done } for 3, 8 steps, inst Pair
+check { always all j: Job | j.st = Done implies once j.st = Busy } for 3, 8 steps, inst Pair
+run { #Job = 3 } for 3, 4 steps, inst Pair
+check deadlock for 3, 8 steps, inst Pair
+check deadlock for 3, 3 steps, inst Pair

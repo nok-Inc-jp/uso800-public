@@ -1,0 +1,32 @@
+// expect: deadlock, ok, ok, violation, sat
+// states: 0=4
+// known: 食事する哲学者（3 人が円卓に座り、隣り合う 2 人の間にフォークが 1 本ずつ）。素朴な手順「まず自分の左のフォークを取り、次に右のフォークを取って食べ、両方置く」は
+//   デッドロックする（3 人が同時に左のフォークを取ると、全員が右のフォークを待つ）。最短は 3 回の操作で、状態は 4 個（0 番）。状態 3 個以内では行き止まりにならない（1 番）
+// known: フォークは同時に 2 人が持てない（相互排除。2 番、反例なし）。「全員がフォークを 1 本ずつ持つ」状態に到達できる（3 番、反例あり。これがデッドロックの状態）
+// known: 手順がデッドロックするだけで、食べられる道もある（4 番。誰かが両方のフォークを持つ状態に到達できる、sat）
+sig Fork {}
+sig Phil { left: one Fork, right: one Fork, var holds: set Fork }
+// 左のフォークも右のフォークも、1 人ずつがもつ円卓（左右がちがう）
+invariant Table {
+  (all disj p, q: Phil | p.left != q.left and p.right != q.right) and (all p: Phil | p.left != p.right)
+}
+init { all p: Phil | no p.holds }
+action takeLeft[p: Phil] {
+  no p.holds
+  not (p.left in Phil.holds)
+  p.holds' = p.left
+}
+action takeRight[p: Phil] {
+  p.holds = p.left
+  not (p.right in Phil.holds)
+  p.holds' = p.holds + p.right
+}
+action putDown[p: Phil] {
+  p.holds = p.left + p.right
+  p.holds' = none
+}
+check deadlock for exactly 3 Phil, exactly 3 Fork, 4 steps
+check deadlock for exactly 3 Phil, exactly 3 Fork, 3 steps
+check { always all disj p, q: Phil | no p.holds & q.holds } for exactly 3 Phil, exactly 3 Fork, 8 steps
+check { always not (all p: Phil | one p.holds) } for exactly 3 Phil, exactly 3 Fork, 4 steps
+run { eventually some p: Phil | p.holds = p.left + p.right } for exactly 3 Phil, exactly 3 Fork, 4 steps

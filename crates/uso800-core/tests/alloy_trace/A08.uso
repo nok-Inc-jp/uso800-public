@@ -1,0 +1,4 @@
+// alloy: A08 ソルバーの選択（既定は BatSat。CaDiCaL は feature cadical）
+// expect: sat
+sig A {}
+run { some A } for 2

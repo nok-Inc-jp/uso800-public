@@ -1,0 +1,13 @@
+// expect: unsat, sat, unsat, ok, ok, violation
+// known: 鳩ノ巣原理: n+1 羽を n 個の巣に入れると、同じ巣に 2 羽入る。単射は作れない（0・2 番）
+// known: 羽の数が巣の数以下なら単射が作れる（1 番）
+// known: 3 番・4 番は同じ主張の check 版（反例なし）。5 番は羽が 3 羽で巣が 3 個のとき「同じ巣に 2 羽」は成り立たない（反例あり）
+sig Hole {}
+sig Pigeon { hole: one Hole }
+pred injective { all disj p, q: Pigeon | p.hole != q.hole }
+run { injective } for exactly 4 Pigeon, exactly 3 Hole
+run { injective } for exactly 3 Pigeon, exactly 3 Hole
+run { injective } for exactly 6 Pigeon, exactly 5 Hole
+check { injective implies not (#Pigeon > #Hole) } for 6 Pigeon, 5 Hole, 4 bits
+check { #Pigeon > #Hole implies some disj p, q: Pigeon | p.hole = q.hole } for 6 Pigeon, 5 Hole, 4 bits
+check { some disj p, q: Pigeon | p.hole = q.hole } for exactly 3 Pigeon, exactly 3 Hole

@@ -1,0 +1,11 @@
+// expect: holds:13, violated:13, ok, violation
+// 4 ビットのカウンタが 12 で止まる（公平な inc）。いつか 12 になるが、0 には戻らない。反例は 13 状態（12 steps では見逃す）。
+one sig S { var b0: lone S, var b1: lone S, var b2: lone S, var b3: lone S }
+init { no S.b0 and no S.b1 and no S.b2 and no S.b3 }
+fair action inc[s: S] { not (no S.b0 and no S.b1 and some S.b2 and some S.b3)  (some s.b0') iff (not ((some S.b0) iff ((some S.b0 or no S.b0))))  (some s.b1') iff (not ((some S.b1) iff (some S.b0)))  (some s.b2') iff (not ((some S.b2) iff (some S.b0 and some S.b1)))  (some s.b3') iff (not ((some S.b3) iff (some S.b0 and some S.b1 and some S.b2))) }
+assert Reach { eventually (no S.b0 and no S.b1 and some S.b2 and some S.b3) }
+check Reach for 1 S, unbounded steps
+assert Return { always eventually (no S.b0 and no S.b1 and no S.b2 and no S.b3) }
+check Return for 1 S, unbounded steps
+check Return for 1 S, 12 steps
+check Return for 1 S, 13 steps

@@ -1,0 +1,9 @@
+// expect: unsupported, unsupported
+// 不変条件・action の本体に時相演算子があると、無界の検査は断る（現在の状態だけを見る制約が前提）。
+enum Bit { O, I }
+one sig C { var b0: one Bit }
+action inc[c: C] { c.b0 = O  c.b0' = I }
+invariant Hist { always (C.b0 = I implies C.b0 = I) }
+assert Any { always (C.b0 = O or C.b0 = I) }
+check Any for 1 C, unbounded steps
+check Any for 1 but unbounded steps

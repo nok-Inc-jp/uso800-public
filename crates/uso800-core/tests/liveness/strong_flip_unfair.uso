@@ -1,0 +1,9 @@
+// expect: violated:1
+// go は強い公平性だが、flip が公平でない。何もせずに止まり続けるトレースでは go が一度も実行できない
+// （「何度も実行できる」が成り立たない）ので、強い公平性は満たされ、反例になる。
+one sig S { var t: lone S, var done: lone S }
+init { no S.t  no S.done }
+action flip[s: S] { (some s.t) iff (no s.t') }
+strong fair action go[s: S] { some s.t  no s.done  s.done' = s }
+assert Done { eventually (some S.done) }
+check Done for 1 S, unbounded steps

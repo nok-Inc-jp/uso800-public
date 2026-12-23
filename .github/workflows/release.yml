@@ -1,0 +1,76 @@
+name: release
+
+# 公開版だけのワークフロー（開発用のリポジトリの scripts/public-overlay から入る。docs/decisions.md の Round 123）。
+# 版のタグ（v0.1.1 など）とリリースを作り、次を添付する。手動（workflow_dispatch）でだけ起動する。
+#   - uso800-vX.Y.Z-x86_64-unknown-linux-gnu.tar.gz: `uso800` コマンド（Linux x86_64）と LICENSE・README・CHANGELOG
+#   - uso800.cdx.json・uso800.spdx.json: 部品表（SBOM。CycloneDX 1.6・SPDX 2.3）
+#   - SHA256SUMS: 上のファイルの SHA-256
+#   - uso800-vX.Y.Z.sigstore.json: 上のファイルすべての来歴（SLSA の build provenance）の Sigstore の署名つきの束
+# 来歴は GitHub の attestation にも残る。確かめ方: gh attestation verify <ファイル> --repo nok-Inc-jp/uso800-public
+# リリースノートは CHANGELOG.md のその版の節（[決定] r121-002）。マージの前の関門（sh scripts/check-all.sh）は手元で済ませておく。
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "版（例: 0.1.1。Cargo.toml と CHANGELOG.md の版と同じもの。v は付けない）"
+        required: true
+        type: string
+
+permissions: read-all
+
+jobs:
+  release:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write # タグとリリースを作る
+      id-token: write # Sigstore の署名（keyless）
+      attestations: write # 来歴を GitHub の attestation に残す
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+        with:
+          toolchain: stable
+      - name: 版・CHANGELOG・部品表を確かめる
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "版の形が違います: $VERSION"; exit 1; }
+          grep -q "^version = \"$VERSION\"$" Cargo.toml || { echo "Cargo.toml の版が $VERSION ではありません"; exit 1; }
+          grep -q "^## \[$VERSION\] - " CHANGELOG.md || { echo "CHANGELOG.md に $VERSION の節がありません"; exit 1; }
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" >/dev/null 2>&1; then echo "タグ v$VERSION はもうあります"; exit 1; fi
+          node scripts/sbom.mjs --check
+      - name: ビルド
+        run: cargo build --release --locked -p uso800-cli
+      - name: 添付するファイルをまとめる
+        run: |
+          name="uso800-v$VERSION-x86_64-unknown-linux-gnu"
+          mkdir -p "dist/$name"
+          cp target/release/uso800 LICENSE README.md CHANGELOG.md "dist/$name/"
+          tar -C dist --owner=0 --group=0 --numeric-owner -czf "dist/$name.tar.gz" "$name"
+          rm -r "dist/$name"
+          cp sbom/uso800.cdx.json sbom/uso800.spdx.json dist/
+          (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
+          # リリースノート: CHANGELOG.md のその版の節（見出しの次の行から、次の版の見出しの前まで）
+          awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 {f=1; next} /^## / || /^\[[^]]*\]: / {f=0} f' CHANGELOG.md > notes.md
+          test -s notes.md
+      - name: 来歴（SLSA の build provenance）を作って署名する
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: "dist/*"
+      - name: タグとリリースを作る
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          cp "$BUNDLE" "dist/uso800-v$VERSION.sigstore.json"
+          gh release create "v$VERSION" dist/* \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "v$VERSION" --notes-file notes.md

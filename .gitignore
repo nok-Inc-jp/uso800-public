@@ -1,0 +1,6 @@
+/target
+/web/uso800.wasm
+/lean/.lake
+/lean/certcheck/.lake
+node_modules/
+__pycache__/

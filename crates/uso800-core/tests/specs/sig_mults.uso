@@ -1,0 +1,17 @@
+// one / lone / some sig
+// expect: ok, ok, ok, sat, sat, violation, violation, unsat, unsat, unsat, sat
+one sig O {}
+lone sig L {}
+some sig M {}
+
+check { one O } for 3
+check { lone L } for 3
+check { some M } for 3
+run { no L } for 3
+run { some L } for 3
+check { some L } for 3
+check { no M } for 3
+run { no M } for 3
+run { no O } for 3
+run { some L and no L } for 3
+run { some M and some L and some O } for 3

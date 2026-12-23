@@ -1,0 +1,27 @@
+// expect: ok, ok
+// known: 補助の関係「p が Crit ⇔ p がロックの持ち主」を invariant にすると（どの状態でも成り立つ前提）、相互排除は 1 歩で崩れない（0 番、step も通る）。
+//   Lock の持ち主は高々 1 人なので、Crit は 1 人以下。init も補助の関係を満たすので base も通る
+// known: invariant を前提にした check も反例なし（1 番）。check inductive は、invariant を s0 と s1 の両方で前提にする
+enum PState { Idle, Crit }
+sig Proc { var st: one PState }
+one sig Lock { var holder: lone Proc }
+invariant Link { all p: Proc | p.st = Crit iff Lock.holder = p }
+init {
+  all p: Proc | p.st = Idle
+  no Lock.holder
+}
+action enter[p: Proc] {
+  no Lock.holder
+  Lock.holder' = p
+  p.st' = Crit
+}
+action leave[p: Proc] {
+  Lock.holder = p
+  no Lock.holder'
+  p.st' = Idle
+}
+
+check inductive Mutex for 3 Proc
+check Mutex for 3 Proc, 8 steps
+
+assert Mutex { always (all p, q: Proc | (p.st = Crit and q.st = Crit) implies p = q) }

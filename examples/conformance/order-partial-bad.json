@@ -1,0 +1,13 @@
+{
+  "description": "order.uso とずれた実装の部分ログ。refunded は全状態で記録していない（unobserved）。記録されていない値をどう埋めても、出荷した o1 がキャンセルされた遷移 2→3 は仕様で許されない",
+  "sigs": { "Order": ["o1", "o2"], "Item": ["i1"] },
+  "static": { "items": [["o1", "i1"], ["o2", "i1"]] },
+  "unobserved": ["refunded"],
+  "states": [
+    { "status": [["o1", "Unpaid"], ["o2", "Unpaid"]] },
+    { "status": [["o1", "Paid"], ["o2", "Unpaid"]] },
+    { "status": [["o1", "Shipped"], ["o2", "Unpaid"]] },
+    { "status": [["o1", "Cancelled"], ["o2", "Unpaid"]] },
+    { "status": [["o1", "Cancelled"], ["o2", "Paid"]] }
+  ]
+}
